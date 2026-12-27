@@ -1,0 +1,1 @@
+export const AGORA_FICTICIO = '2026-12-26T14:32';

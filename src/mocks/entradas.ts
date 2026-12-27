@@ -1,0 +1,27 @@
+import type { EntradaResponseDTO } from '@/types/dto/portaria';
+
+export const ENTRADAS_DE_HOJE: readonly EntradaResponseDTO[] = [
+  { id: 23, nome: 'Rafael Nogueira', tipo: 'VISITANTE', empresa: null, placa: 'RKT4E29', unidade: { bloco: 'B', apartamento: '304' }, dataHora: '2026-12-26T14:21' },
+  { id: 22, nome: 'Diego Santana', tipo: 'ENTREGADOR', empresa: 'iFood', placa: null, unidade: { bloco: 'A', apartamento: '102' }, dataHora: '2026-12-26T14:08' },
+  { id: 21, nome: 'Luciana Prates', tipo: 'VISITANTE', empresa: null, placa: 'PQL-7720', unidade: { bloco: 'C', apartamento: '201' }, dataHora: '2026-12-26T13:52' },
+  { id: 20, nome: 'Wesley Moura', tipo: 'ENTREGADOR', empresa: 'Mercado Livre', placa: null, unidade: { bloco: 'B', apartamento: '702' }, dataHora: '2026-12-26T13:40' },
+  { id: 19, nome: 'Tainá Queiroz', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'A', apartamento: '503' }, dataHora: '2026-12-26T13:15' },
+  { id: 18, nome: 'Caio Bernardes', tipo: 'ENTREGADOR', empresa: 'iFood', placa: 'SDM8H15', unidade: { casa: '08' }, dataHora: '2026-12-26T12:58' },
+  { id: 17, nome: 'Igor Matos', tipo: 'ENTREGADOR', empresa: 'Rappi', placa: null, unidade: { bloco: 'C', apartamento: '604' }, dataHora: '2026-12-26T12:41' },
+  { id: 16, nome: 'Vera Assunção', tipo: 'VISITANTE', empresa: null, placa: 'DKR-2094', unidade: { bloco: 'A', apartamento: '306' }, dataHora: '2026-12-26T12:20' },
+  { id: 15, nome: 'Paulo Teodoro', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'B', apartamento: '101' }, dataHora: '2026-12-26T11:55' },
+  { id: 14, nome: 'Henrique Luz', tipo: 'VISITANTE', empresa: null, placa: 'BRA2E19', unidade: { bloco: 'C', apartamento: '402' }, dataHora: '2026-12-26T11:30' },
+  { id: 13, nome: 'Jonas Freire', tipo: 'ENTREGADOR', empresa: 'Correios', placa: null, unidade: { bloco: 'A', apartamento: '205' }, dataHora: '2026-12-26T11:12' },
+  { id: 12, nome: 'Lívia Duarte', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { casa: '03' }, dataHora: '2026-12-26T10:48' },
+  { id: 11, nome: 'Nelson Braga', tipo: 'ENTREGADOR', empresa: 'Amazon', placa: null, unidade: { bloco: 'B', apartamento: '304' }, dataHora: '2026-12-26T10:35' },
+  { id: 10, nome: 'Carla Viana', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'A', apartamento: '503' }, dataHora: '2026-12-26T10:10' },
+  { id: 9, nome: 'Samuel Pinto', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'C', apartamento: '201' }, dataHora: '2026-12-26T09:52' },
+  { id: 8, nome: 'Davi Rocha', tipo: 'ENTREGADOR', empresa: 'Jadlog', placa: null, unidade: { bloco: 'A', apartamento: '306' }, dataHora: '2026-12-26T09:40' },
+  { id: 7, nome: 'Rosana Melo', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'B', apartamento: '506' }, dataHora: '2026-12-26T09:21' },
+  { id: 6, nome: 'Tiago Alves', tipo: 'ENTREGADOR', empresa: 'Mercado Livre', placa: null, unidade: { bloco: 'C', apartamento: '105' }, dataHora: '2026-12-26T09:05' },
+  { id: 5, nome: 'Márcia Leal', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'A', apartamento: '102' }, dataHora: '2026-12-26T08:47' },
+  { id: 4, nome: 'Elias Couto', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'B', apartamento: '702' }, dataHora: '2026-12-26T08:30' },
+  { id: 3, nome: 'Sônia Batista', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'A', apartamento: '503' }, dataHora: '2026-12-26T08:05' },
+  { id: 2, nome: 'André Lopes', tipo: 'ENTREGADOR', empresa: 'Água Pura', placa: null, unidade: { casa: '08' }, dataHora: '2026-12-26T07:40' },
+  { id: 1, nome: 'Cícero Ramos', tipo: 'VISITANTE', empresa: null, placa: null, unidade: { bloco: 'C', apartamento: '604' }, dataHora: '2026-12-26T07:15' },
+];

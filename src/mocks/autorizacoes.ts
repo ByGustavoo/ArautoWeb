@@ -1,0 +1,58 @@
+import type { AutorizacaoResponseDTO } from '@/types/dto/portaria';
+
+export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
+  {
+    id: 1,
+    nome: 'Patrícia Lemos',
+    placa: 'FHN2B47',
+    unidade: { bloco: 'C', apartamento: '201' },
+    validade: { tipo: 'UM_DIA', dia: '2026-12-26' },
+    quemPediu: 'Regina Vasques',
+    entrouEm: null,
+  },
+  {
+    id: 2,
+    nome: 'Otávio Reis',
+    placa: 'JVA-3318',
+    unidade: { casa: '08' },
+    validade: { tipo: 'PERIODO', inicio: '2026-12-24', fim: '2026-12-28' },
+    quemPediu: 'Ivo Sampaio',
+    entrouEm: null,
+  },
+  {
+    id: 3,
+    nome: 'Bruno Carvalho',
+    placa: null,
+    unidade: { bloco: 'A', apartamento: '102' },
+    validade: { tipo: 'UM_DIA', dia: '2026-12-26' },
+    quemPediu: 'Célia Barros',
+    entrouEm: null,
+  },
+  {
+    id: 4,
+    nome: 'Elisa Moreira',
+    placa: null,
+    unidade: { bloco: 'B', apartamento: '702' },
+    validade: { tipo: 'PERIODO', inicio: '2026-12-26', fim: '2026-12-30' },
+    quemPediu: 'Rui Teixeira',
+    entrouEm: null,
+  },
+  {
+    id: 5,
+    nome: 'Rafael Nogueira',
+    placa: 'RKT4E29',
+    unidade: { bloco: 'B', apartamento: '304' },
+    validade: { tipo: 'UM_DIA', dia: '2026-12-26' },
+    quemPediu: 'Renata Dias',
+    entrouEm: '2026-12-26T14:21',
+  },
+  {
+    id: 6,
+    nome: 'Sônia Batista',
+    placa: null,
+    unidade: { bloco: 'A', apartamento: '503' },
+    validade: { tipo: 'DIAS_DA_SEMANA', dias: [2, 6] },
+    quemPediu: 'Lúcia Neri',
+    entrouEm: '2026-12-26T08:05',
+  },
+];

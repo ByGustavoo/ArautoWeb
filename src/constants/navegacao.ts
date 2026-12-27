@@ -1,0 +1,70 @@
+import type { LucideIcon } from 'lucide-react';
+import {
+  Building2,
+  ChartColumn,
+  DoorOpen,
+  FileSpreadsheet,
+  History,
+  LayoutDashboard,
+  LogIn,
+  NotebookPen,
+  Package,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { caminhos } from '@/routes/caminhos';
+import type { ResumoPortariaResponseDTO } from '@/types/dto/portaria';
+import type { PerfilUsuario } from '@/types/dto/usuario';
+
+export interface ItemNavegacao {
+  rotulo: string;
+  icone: LucideIcon;
+  destino: string;
+  soSindico?: boolean;
+  contagem?: keyof Pick<ResumoPortariaResponseDTO, 'encomendasPendentes' | 'recadosNaoLidos'>;
+}
+
+export interface SecaoNavegacao {
+  titulo?: string;
+  itens: ItemNavegacao[];
+}
+
+const SECOES: SecaoNavegacao[] = [
+  {
+    itens: [
+      { rotulo: 'Dashboard', icone: LayoutDashboard, destino: caminhos.dashboard, soSindico: true },
+      { rotulo: 'Portaria', icone: DoorOpen, destino: caminhos.portaria },
+    ],
+  },
+  {
+    titulo: 'Movimento',
+    itens: [
+      { rotulo: 'Entradas', icone: LogIn, destino: caminhos.entradas },
+      { rotulo: 'Encomendas', icone: Package, destino: caminhos.encomendas, contagem: 'encomendasPendentes' },
+      { rotulo: 'Autorizações e bloqueios', icone: ShieldCheck, destino: caminhos.autorizacoes },
+      { rotulo: 'Passagem de turno', icone: NotebookPen, destino: caminhos.passagemDeTurno, contagem: 'recadosNaoLidos' },
+    ],
+  },
+  {
+    titulo: 'Condomínio',
+    itens: [
+      { rotulo: 'Unidades e moradores', icone: Building2, destino: caminhos.unidades },
+      { rotulo: 'Importar planilha', icone: FileSpreadsheet, destino: caminhos.importar, soSindico: true },
+    ],
+  },
+  {
+    titulo: 'Gestão',
+    itens: [
+      { rotulo: 'Relatórios', icone: ChartColumn, destino: caminhos.relatorios, soSindico: true },
+      { rotulo: 'Registro de ações', icone: History, destino: caminhos.registroDeAcoes, soSindico: true },
+      { rotulo: 'Usuários do sistema', icone: Users, destino: caminhos.usuarios, soSindico: true },
+    ],
+  },
+];
+
+export function navegacaoDoPerfil(perfil: PerfilUsuario): SecaoNavegacao[] {
+  return SECOES.map((secao) => ({
+    ...secao,
+    itens: secao.itens.filter(({ soSindico }) => perfil === 'SINDICO' || !soSindico),
+  })).filter(({ itens }) => itens.length > 0);
+}

@@ -1,0 +1,44 @@
+.area {
+  position: relative;
+}
+
+.painel {
+  position: absolute;
+  top: calc(100% + var(--distancia-do-painel));
+  right: 0;
+  z-index: var(--z-popover);
+  width: var(--largura-do-painel);
+  max-height: calc(100dvh - var(--header-height) - var(--space-4));
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  outline: none;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  transform-origin: calc(100% - 18px) 0;
+  animation: abrir 160ms var(--ease-out);
+}
+
+.painel:focus-visible {
+  border-radius: 14px;
+  outline: none;
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (max-width: 767px) {
+  .area {
+    position: static;
+  }
+
+  .painel {
+    top: calc(100% - 6px);
+    right: var(--space-4);
+    width: min(var(--largura-do-painel), calc(100% - var(--space-4) * 2));
+  }
+}

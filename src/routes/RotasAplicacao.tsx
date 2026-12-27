@@ -1,0 +1,55 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { LayoutAplicacao } from '@/layouts/LayoutAplicacao';
+import { PaginaLogin } from '@/pages/login/PaginaLogin';
+import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
+import { PaginaProvisoria } from '@/pages/provisoria/PaginaProvisoria';
+import { useSessao } from '@/providers/ProvedorSessao';
+import { caminhos, telaInicial } from './caminhos';
+import { RotaProtegida } from './RotaProtegida';
+
+const PROVISORIAS = [
+  { caminho: caminhos.consulta, titulo: 'Consulta' },
+  { caminho: caminhos.registrarEntrada, titulo: 'Registrar entrada' },
+  { caminho: caminhos.entradas, titulo: 'Entradas' },
+  { caminho: caminhos.encomendas, titulo: 'Encomendas' },
+  { caminho: caminhos.autorizacoes, titulo: 'Autorizações e bloqueios' },
+  { caminho: caminhos.passagemDeTurno, titulo: 'Passagem de turno' },
+  { caminho: caminhos.unidades, titulo: 'Unidades e moradores' },
+];
+
+const PROVISORIAS_DO_SINDICO = [
+  { caminho: caminhos.dashboard, titulo: 'Dashboard' },
+  { caminho: caminhos.importar, titulo: 'Importar planilha' },
+  { caminho: caminhos.relatorios, titulo: 'Relatórios' },
+  { caminho: caminhos.registroDeAcoes, titulo: 'Registro de ações' },
+  { caminho: caminhos.usuarios, titulo: 'Usuários do sistema' },
+];
+
+export function RotasAplicacao() {
+  const { usuario } = useSessao();
+  const inicio = usuario ? telaInicial(usuario.perfil) : caminhos.login;
+
+  return (
+    <Routes>
+      <Route path={caminhos.login} element={usuario ? <Navigate to={inicio} replace /> : <PaginaLogin />} />
+      <Route element={<LayoutAplicacao />}>
+        <Route path={caminhos.portaria} element={<PaginaPortaria />} />
+        {PROVISORIAS.map(({ caminho, titulo }) => (
+          <Route key={caminho} path={caminho} element={<PaginaProvisoria titulo={titulo} />} />
+        ))}
+        {PROVISORIAS_DO_SINDICO.map(({ caminho, titulo }) => (
+          <Route
+            key={caminho}
+            path={caminho}
+            element={
+              <RotaProtegida perfis={['SINDICO']}>
+                <PaginaProvisoria titulo={titulo} />
+              </RotaProtegida>
+            }
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<Navigate to={inicio} replace />} />
+    </Routes>
+  );
+}

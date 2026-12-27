@@ -1,0 +1,110 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.rotulo {
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+.controle {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-md);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.grande {
+  height: 52px;
+}
+
+@media (hover: hover) {
+  .controle:hover {
+    border-color: var(--text-subtle);
+  }
+}
+
+.controle:has(.entrada:focus) {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.controle.comErro {
+  border-color: var(--negative);
+}
+
+.entrada {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-inline: 14px;
+  background: none;
+  border: none;
+  border-radius: inherit;
+}
+
+.entrada:focus {
+  outline: none;
+}
+
+.entrada::-ms-reveal,
+.entrada::-ms-clear {
+  display: none;
+}
+
+.entrada:-webkit-autofill,
+.entrada:-webkit-autofill:hover,
+.entrada:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition:
+    background-color 0s 600000s,
+    color 0s 600000s;
+}
+
+.acao {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-right: 1px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--text);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .acao:hover {
+    background-color: var(--surface-muted);
+  }
+}
+
+.acao:focus-visible {
+  outline-offset: -4px;
+}
+
+.erro {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-base);
+  color: var(--negative);
+}

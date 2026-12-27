@@ -1,0 +1,68 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Cabecalho } from '@/components/layout/Cabecalho';
+import { MenuLateral } from '@/components/layout/MenuLateral';
+import { CHAVE_MENU_LATERAL } from '@/constants/aplicacao';
+import { useArmazenamentoLocal } from '@/hooks/useArmazenamentoLocal';
+import { useEhTablet } from '@/hooks/useConsultaMidia';
+import { useTravarRolagem } from '@/hooks/useTravarRolagem';
+import { ProvedorResumo } from '@/providers/ProvedorResumo';
+import { useSessao } from '@/providers/ProvedorSessao';
+import { caminhos } from '@/routes/caminhos';
+import { juntarClasses } from '@/utils/juntarClasses';
+import styles from './LayoutAplicacao.module.css';
+
+const ID_CONTEUDO = 'conteudo';
+
+export function LayoutAplicacao() {
+  const { usuario } = useSessao();
+  const [preferenciaRecolhido, setRecolhido] = useArmazenamentoLocal(CHAVE_MENU_LATERAL, false);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const ehTablet = useEhTablet();
+  const { pathname } = useLocation();
+  const recolhido = preferenciaRecolhido && !ehTablet;
+  const fecharMenu = useCallback(() => setMenuAberto(false), []);
+
+  useEffect(() => {
+    setMenuAberto(false);
+    window.scrollTo(0, 0);
+  }, [pathname, ehTablet]);
+
+  useEffect(() => {
+    if (!menuAberto) return;
+    const aoTeclar = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') setMenuAberto(false);
+    };
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, [menuAberto]);
+
+  useTravarRolagem(menuAberto);
+
+  if (!usuario) return <Navigate to={caminhos.login} replace />;
+
+  return (
+    <ProvedorResumo>
+      <div className={juntarClasses(styles.shell, recolhido && styles.shellCollapsed)}>
+        <a className="skip-link" href={`#${ID_CONTEUDO}`}>
+          Pular para o conteúdo
+        </a>
+        <MenuLateral
+          perfil={usuario.perfil}
+          recolhido={recolhido}
+          abertoNoMobile={menuAberto}
+          aoAlternarRecolhido={() => setRecolhido(!recolhido)}
+          aoFecharMobile={fecharMenu}
+        />
+        <div className={styles.main}>
+          <Cabecalho usuario={usuario} aoAbrirMenu={() => setMenuAberto(true)} />
+          <main className={styles.content} id={ID_CONTEUDO} tabIndex={-1}>
+            <div className={styles.container}>
+              <Outlet />
+            </div>
+          </main>
+        </div>
+      </div>
+    </ProvedorResumo>
+  );
+}

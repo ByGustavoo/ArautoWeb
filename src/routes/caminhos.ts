@@ -1,0 +1,39 @@
+import type { TipoPessoa } from '@/types/dto/portaria';
+import type { PerfilUsuario } from '@/types/dto/usuario';
+
+export const caminhos = {
+  login: '/login',
+  portaria: '/portaria',
+  consulta: '/portaria/consulta',
+  registrarEntrada: '/portaria/registrar',
+  dashboard: '/dashboard',
+  entradas: '/entradas',
+  encomendas: '/encomendas',
+  autorizacoes: '/autorizacoes',
+  passagemDeTurno: '/passagem-de-turno',
+  unidades: '/unidades',
+  importar: '/importar',
+  relatorios: '/relatorios',
+  registroDeAcoes: '/registro-de-acoes',
+  usuarios: '/usuarios',
+} as const;
+
+export function telaInicial(perfil: PerfilUsuario): string {
+  return perfil === 'SINDICO' ? caminhos.dashboard : caminhos.portaria;
+}
+
+export function caminhoDaConsulta(busca: string): string {
+  return `${caminhos.consulta}?${new URLSearchParams({ busca })}`;
+}
+
+export function caminhoDoRegistro(tipo: TipoPessoa): string {
+  return `${caminhos.registrarEntrada}?tipo=${tipo.toLowerCase()}`;
+}
+
+export function caminhoDoRegistroAutorizado(idAutorizacao: number): string {
+  return `${caminhos.registrarEntrada}?autorizacao=${idAutorizacao}`;
+}
+
+export function caminhoDasEncomendas(painel: 'entrega' | 'chegada'): string {
+  return `${caminhos.encomendas}?painel=${painel}`;
+}

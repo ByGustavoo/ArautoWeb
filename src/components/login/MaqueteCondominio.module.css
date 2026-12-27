@@ -1,0 +1,305 @@
+.quadro {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(62% 58% at 50% 54%, var(--maquete-brilho), transparent),
+    var(--maquete-fundo);
+}
+
+.maquete {
+  position: absolute;
+  top: 9%;
+  left: 13%;
+  width: 74%;
+  max-width: none;
+  height: 82%;
+  overflow: visible;
+}
+
+.maquete :global(.janela) {
+  fill: var(--maquete-janela);
+  transition: fill 700ms;
+}
+
+.maquete :global(.janela.acesa) {
+  fill: var(--maquete-luz);
+}
+
+.maquete :global(.janela.chamada) {
+  fill: var(--maquete-luz);
+}
+
+.maquete :global(.noturno) {
+  opacity: var(--maquete-noite);
+}
+
+.maquete :global(.ondas) {
+  animation: ondular 3.4s ease-in-out infinite alternate;
+}
+
+.maquete :global(.aviso) {
+  animation: piscar 1.8s ease-in-out infinite;
+}
+
+.maquete :global(.peca) {
+  animation: erguer 800ms var(--ease-out) backwards;
+  animation-delay: calc(var(--ordem) * var(--stagger-step) + 150ms);
+}
+
+.maquete :global(.sombras),
+.maquete :global([data-camada]) {
+  animation: surgir 800ms 1s backwards;
+}
+
+.ligacoes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ligacoes path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 220ms cubic-bezier(.5,0,.4,1) 400ms,
+    opacity 1ms linear 620ms;
+}
+
+.ligacoes circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ponto {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2.5;
+  transform: scale(0);
+  transition: transform 160ms var(--ease-in) 580ms;
+}
+
+.onda {
+  fill: var(--accent);
+  opacity: 0;
+}
+
+.ligacoes .visivel .onda {
+  animation: propagar 1.7s var(--ease-out) 500ms infinite;
+}
+
+.aviso {
+  position: absolute;
+  top: 0;
+  left: 0;
+  filter: drop-shadow(0 14px 16px rgba(11, 21, 63, 0.16));
+}
+
+.cartao {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 16px 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  white-space: nowrap;
+  opacity: 0;
+  clip-path: inset(0 calc(100% - 62px) 0 0 round 14px);
+  transform-origin: 32px 50%;
+  transform: scale(.3);
+  transition:
+    clip-path 280ms cubic-bezier(.5,0,.3,1) 0ms,
+    transform 180ms var(--ease-in) 260ms,
+    opacity 120ms linear 320ms;
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: var(--warning-soft);
+  color: var(--warning);
+  transition:
+    background-color 260ms,
+    color 260ms;
+}
+
+.chamando {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.liberada .icone {
+  background-color: var(--positive-soft);
+  color: var(--positive);
+}
+
+.visivel.liberada .icone {
+  animation: confirmar 620ms var(--ease-out);
+}
+
+.visivel:not(.liberada) .chamando .espera {
+  animation: tocar 1.3s ease-in-out 700ms infinite;
+}
+
+.titulo {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.detalhes {
+  display: grid;
+  font-size: var(--fs-base);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.icone > *,
+.detalhes > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 380ms var(--ease-out);
+}
+
+.detalhes .resposta {
+  opacity: 0;
+  transform: translateY(9px);
+}
+
+.liberada .detalhes .espera {
+  opacity: 0;
+  transform: translateY(-9px);
+}
+
+.icone .resposta {
+  opacity: 0;
+  transform: scale(0.4) rotate(-30deg);
+}
+
+.liberada .icone .espera {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.liberada .resposta {
+  opacity: 1;
+  transform: none;
+}
+
+.ligacoes .visivel path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 360ms cubic-bezier(.45,0,.2,1) 120ms,
+    opacity 1ms linear 120ms;
+}
+
+.visivel .ponto {
+  transform: scale(1);
+  transition: transform 300ms var(--ease-spring) 0ms;
+}
+
+[data-lado='direita'] .cartao {
+  flex-direction: row-reverse;
+  padding: 11px 12px 11px 16px;
+  text-align: right;
+  clip-path: inset(0 0 0 calc(100% - 62px) round 14px);
+  transform-origin: calc(100% - 32px) 50%;
+}
+
+.aviso .cartao.visivel {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0 round 14px);
+  transition:
+    opacity 120ms linear 400ms,
+    transform 360ms var(--ease-spring) 400ms,
+    clip-path 480ms cubic-bezier(.3,0,.1,1) 760ms;
+}
+
+.cartao .texto {
+  opacity: 0;
+  transition: opacity 120ms linear 120ms;
+}
+
+.cartao.visivel .texto {
+  opacity: 1;
+  transition: opacity 240ms linear 860ms;
+}
+
+@keyframes propagar {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+@keyframes tocar {
+  0%,
+  45%,
+  to {
+    transform: rotate(0);
+  }
+
+  8%,
+  24% {
+    transform: rotate(-14deg);
+  }
+
+  16%,
+  32% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes confirmar {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--positive) 45%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+@keyframes erguer {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ondular {
+  to {
+    transform: translate(9px, 5px);
+  }
+}
+
+@keyframes piscar {
+  50% {
+    opacity: 0.15;
+  }
+}

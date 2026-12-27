@@ -1,0 +1,10 @@
+.placa {
+  position: relative;
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-figure);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}

@@ -1,0 +1,144 @@
+.area {
+  composes: area from '../ui/PainelFlutuante.module.css';
+}
+
+.sino {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.sino:active,
+.sino[aria-expanded='true'] {
+  background-color: var(--surface-muted);
+  color: var(--text);
+}
+
+.badgeCount {
+  --badge-ring: var(--canvas);
+  position: absolute;
+  top: calc(50% - 18px);
+  left: calc(50% + 9px);
+  translate: -50% 0;
+  width: calc(14px + (var(--badge-chars, 1) - 1) * 6px);
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--counter);
+  box-shadow: 0 0 0 2px var(--badge-ring);
+  color: var(--counter-contrast);
+  font-family: var(--font-figure);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.painel {
+  composes: painel from '../ui/PainelFlutuante.module.css';
+
+  --largura-do-painel: 430px;
+  --distancia-do-painel: 9px;
+}
+
+.topo {
+  padding: var(--space-4) 18px 14px;
+}
+
+.topo h2 {
+  font-size: 1.0625rem;
+}
+
+.topo p {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.lista {
+  padding: 0;
+  list-style: none;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.quem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.quem strong {
+  font-family: var(--font-figure);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.oQue {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.dias {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--warning);
+}
+
+.todas {
+  display: block;
+  padding: 13px;
+  border-top: 1px solid var(--border);
+  font-weight: 500;
+  text-align: center;
+  color: var(--accent);
+}
+
+.todas:focus-visible {
+  outline-offset: -3px;
+}
+
+.topo button {
+  margin-top: var(--space-3);
+}
+
+@media (hover: hover) {
+  .sino:hover {
+    background-color: var(--surface-muted);
+    color: var(--text);
+  }
+
+  .todas:hover {
+    background-color: var(--surface-muted);
+  }
+}
+
+@media (min-width: 1100px) {
+  .badgeCount {
+    --badge-ring: var(--surface);
+  }
+}
