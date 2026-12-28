@@ -1,11 +1,24 @@
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { ordenarUnidades } from '@/regras/unidades';
+import { guardarMorador as comMorador, precisaDeNovoTitular, removerMorador as semMorador } from '@/regras/moradia';
 import type { UnidadeResponseDTO } from '@/types/dto/consulta';
-import type { CadastrarUnidadeRequestDTO, UnidadeDaListaResponseDTO } from '@/types/dto/unidades';
+import type {
+  CadastrarUnidadeRequestDTO,
+  EditarUnidadeRequestDTO,
+  GuardarMoradorRequestDTO,
+  GuardarVeiculoRequestDTO,
+  PaginaDaUnidadeResponseDTO,
+  RemoverMoradorRequestDTO,
+  UnidadeDaListaResponseDTO,
+} from '@/types/dto/unidades';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
+import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
-import { listarEncomendasPendentes } from './encomendasService';
+import { mesmaPlaca, mesmoNome } from '@/utils/mesmaPessoa';
+import { listarEncomendasPendentes, listarRetiradas } from './encomendasService';
+import { listarMovimento } from './entradasService';
+import { listarBloqueios } from './regrasDeAcessoService';
 
 const DEMORA_FICTICIA_MS = 150;
 
@@ -20,15 +33,64 @@ export async function buscarUnidades(): Promise<UnidadeDaListaResponseDTO[]> {
   }));
 }
 
+function exigirSindico({ perfil }: UsuarioResponseDTO): void {
+  if (perfil !== 'SINDICO') throw new Error('Só o síndico pode cadastrar e editar unidades.');
+}
+
+function anotar(unidade: Unidade, acao: string, { nome }: UsuarioResponseDTO): void {
+  REGISTROS_DA_SESSAO.acoesEmUnidades.push({ unidade, acao, por: nome, em: AGORA_FICTICIO });
+}
+
+function achar(chave: string): UnidadeResponseDTO | null {
+  return REGISTROS_DA_SESSAO.unidades.find(({ unidade }) => chaveDaUnidade(unidade) === chave) ?? null;
+}
+
+function exigirUnidade(chave: string): UnidadeResponseDTO {
+  const unidade = achar(chave);
+  if (!unidade) throw new Error('A unidade não existe mais.');
+  return unidade;
+}
+
+function listarDaUnidade(chave: string) {
+  const daUnidade = ({ unidade }: { unidade: Unidade | null }) => unidade !== null && chaveDaUnidade(unidade) === chave;
+  const { autorizacoes, cancelamentos } = REGISTROS_DA_SESSAO;
+  return {
+    entradas: listarMovimento().filter(daUnidade),
+    encomendasPendentes: listarEncomendasPendentes().filter(daUnidade),
+    encomendasRetiradas: listarRetiradas().filter(daUnidade),
+    autorizacoes: [...autorizacoes, ...cancelamentos.map(({ autorizacao }) => autorizacao)].filter(daUnidade),
+  };
+}
+
+function podeExcluir({ unidade, moradores, veiculos }: UnidadeResponseDTO): boolean {
+  const historico = Object.values(listarDaUnidade(chaveDaUnidade(unidade)));
+  return moradores.length === 0 && veiculos.length === 0 && historico.every((lista) => lista.length === 0);
+}
+
+export async function buscarPaginaDaUnidade(chave: string): Promise<PaginaDaUnidadeResponseDTO | null> {
+  await esperar();
+  const unidade = achar(chave);
+  if (!unidade) return null;
+  const { entradas, encomendasPendentes, encomendasRetiradas } = listarDaUnidade(chave);
+  return {
+    unidade,
+    entradas,
+    encomendasPendentes,
+    encomendasRetiradas,
+    podeExcluir: podeExcluir(unidade),
+    unidades: [...REGISTROS_DA_SESSAO.unidades],
+    bloqueios: listarBloqueios(),
+  };
+}
+
 export async function cadastrarUnidade(
   { unidade, ramal, vagas, titular }: CadastrarUnidadeRequestDTO,
-  { nome, perfil }: UsuarioResponseDTO,
+  usuario: UsuarioResponseDTO,
 ): Promise<UnidadeResponseDTO> {
   await esperar();
-  if (perfil !== 'SINDICO') throw new Error('Só o síndico pode cadastrar unidades.');
+  exigirSindico(usuario);
   const sessao = REGISTROS_DA_SESSAO;
-  const chave = chaveDaUnidade(unidade);
-  if (sessao.unidades.some((existente) => chaveDaUnidade(existente.unidade) === chave || existente.ramal === ramal)) {
+  if (achar(chaveDaUnidade(unidade)) || sessao.unidades.some((existente) => existente.ramal === ramal)) {
     throw new Error('A unidade ou o ramal já existe.');
   }
 
@@ -40,6 +102,107 @@ export async function cadastrarUnidade(
     moradores: titular ? [{ ...titular, titular: true }] : [],
   };
   sessao.unidades = ordenarUnidades([...sessao.unidades, cadastrada]);
-  sessao.cadastrosDeUnidades.push({ unidade, por: nome, em: AGORA_FICTICIO });
+  anotar(unidade, 'Cadastrou a unidade', usuario);
   return cadastrada;
+}
+
+async function alterar(
+  chave: string,
+  usuario: UsuarioResponseDTO,
+  acao: string,
+  mudar: (atual: UnidadeResponseDTO) => Partial<UnidadeResponseDTO>,
+): Promise<UnidadeResponseDTO> {
+  await esperar();
+  exigirSindico(usuario);
+  const atual = exigirUnidade(chave);
+  const alterada = { ...atual, ...mudar(atual) };
+  const sessao = REGISTROS_DA_SESSAO;
+  sessao.unidades = sessao.unidades.map((unidade) => (unidade === atual ? alterada : unidade));
+  anotar(atual.unidade, acao, usuario);
+  return alterada;
+}
+
+export function guardarMorador(
+  chave: string,
+  dados: GuardarMoradorRequestDTO,
+  usuario: UsuarioResponseDTO,
+): Promise<UnidadeResponseDTO> {
+  const { nomeAtual, nome } = dados;
+  return alterar(chave, usuario, `${nomeAtual ? 'Editou' : 'Adicionou'} o cadastro de ${nome}`, ({ moradores }) => {
+    if (nomeAtual && !moradores.some((morador) => morador.nome === nomeAtual)) {
+      throw new Error('A pessoa não mora mais na unidade.');
+    }
+    if (moradores.some((morador) => morador.nome !== nomeAtual && mesmoNome(morador.nome, nome))) {
+      throw new Error('A pessoa já mora na unidade.');
+    }
+    return { moradores: comMorador(moradores, dados) };
+  });
+}
+
+export function removerMorador(
+  chave: string,
+  { nome, novoTitular }: RemoverMoradorRequestDTO,
+  usuario: UsuarioResponseDTO,
+): Promise<UnidadeResponseDTO> {
+  return alterar(chave, usuario, `Removeu ${nome}`, ({ moradores }) => {
+    const assume = moradores.some((morador) => morador.nome === novoTitular && morador.nome !== nome);
+    if (precisaDeNovoTitular(moradores, nome) && !assume) throw new Error('Escolha quem passa a ser titular.');
+    return { moradores: semMorador(moradores, nome, novoTitular) };
+  });
+}
+
+export function guardarVeiculo(
+  chave: string,
+  { placaAtual, ...veiculo }: GuardarVeiculoRequestDTO,
+  usuario: UsuarioResponseDTO,
+): Promise<UnidadeResponseDTO> {
+  const acao = `${placaAtual ? 'Editou' : 'Adicionou'} o veículo ${veiculo.placa}`;
+  return alterar(chave, usuario, acao, ({ veiculos }) => {
+    const mudouAPlaca = !mesmaPlaca(placaAtual, veiculo.placa);
+    const usadas = REGISTROS_DA_SESSAO.unidades.flatMap((unidade) => unidade.veiculos.map(({ placa }) => placa));
+    if (mudouAPlaca && usadas.some((placa) => mesmaPlaca(placa, veiculo.placa))) {
+      throw new Error('A placa já está em uma unidade.');
+    }
+    if (mudouAPlaca && listarBloqueios().some(({ placa }) => mesmaPlaca(placa, veiculo.placa))) {
+      throw new Error('A placa está bloqueada.');
+    }
+    return {
+      veiculos: placaAtual
+        ? veiculos.map((existente) => (mesmaPlaca(existente.placa, placaAtual) ? veiculo : existente))
+        : [...veiculos, veiculo],
+    };
+  });
+}
+
+export function removerVeiculo(
+  chave: string,
+  placa: string,
+  usuario: UsuarioResponseDTO,
+): Promise<UnidadeResponseDTO> {
+  return alterar(chave, usuario, `Removeu o veículo ${placa}`, ({ veiculos }) => ({
+    veiculos: veiculos.filter((veiculo) => !mesmaPlaca(veiculo.placa, placa)),
+  }));
+}
+
+export function editarUnidade(
+  chave: string,
+  dados: EditarUnidadeRequestDTO,
+  usuario: UsuarioResponseDTO,
+): Promise<UnidadeResponseDTO> {
+  return alterar(chave, usuario, 'Editou a unidade', (atual) => {
+    if (REGISTROS_DA_SESSAO.unidades.some((unidade) => unidade !== atual && unidade.ramal === dados.ramal)) {
+      throw new Error('O ramal já é de outra unidade.');
+    }
+    return dados;
+  });
+}
+
+export async function excluirUnidade(chave: string, usuario: UsuarioResponseDTO): Promise<void> {
+  await esperar();
+  exigirSindico(usuario);
+  const excluida = exigirUnidade(chave);
+  if (!podeExcluir(excluida)) throw new Error('A unidade tem moradores, veículos ou histórico.');
+  const sessao = REGISTROS_DA_SESSAO;
+  sessao.unidades = sessao.unidades.filter((unidade) => unidade !== excluida);
+  anotar(excluida.unidade, 'Excluiu a unidade', usuario);
 }

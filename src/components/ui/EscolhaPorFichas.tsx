@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
 import { CampoTexto } from './CampoTexto';
 import { Ficha } from './Ficha';
@@ -9,12 +10,25 @@ interface EscolhaPorFichasProps {
   rotuloDaOutra: string;
   opcoes: string[];
   valor: string;
+  id?: string;
+  opcional?: boolean;
+  erro?: string;
   aoMudar: (valor: string) => void;
 }
 
-export function EscolhaPorFichas({ rotulo, rotuloDaOutra, opcoes, valor, aoMudar }: EscolhaPorFichasProps) {
+export function EscolhaPorFichas({
+  rotulo,
+  rotuloDaOutra,
+  opcoes,
+  valor,
+  id,
+  opcional = true,
+  erro,
+  aoMudar,
+}: EscolhaPorFichasProps) {
   const idRotulo = useId();
   const [digitando, setDigitando] = useState(false);
+  const idErro = `${idRotulo}-erro`;
   const outra = digitando || (valor !== '' && !opcoes.includes(valor));
 
   const alternar = (nome: string) => {
@@ -27,10 +41,24 @@ export function EscolhaPorFichas({ rotulo, rotuloDaOutra, opcoes, valor, aoMudar
   };
 
   return (
-    <div className={styles.grupo} role="group" aria-labelledby={idRotulo}>
-      <p className={styles.rotulo} id={idRotulo}>
-        {rotulo} <span>(opcional)</span>
-      </p>
+    <div
+      id={id}
+      className={styles.grupo}
+      role="group"
+      aria-labelledby={idRotulo}
+      aria-describedby={erro ? idErro : undefined}
+    >
+      <div className={styles.topo}>
+        <p className={styles.rotulo} id={idRotulo}>
+          {rotulo} {opcional ? <span>(opcional)</span> : null}
+        </p>
+        {erro ? (
+          <p className={styles.erro} id={idErro}>
+            <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
+            {erro}
+          </p>
+        ) : null}
+      </div>
       <div className={styles.fichas}>
         {opcoes.map((nome) => (
           <Ficha key={nome} rotulo={nome} marcada={!outra && valor === nome} aoClicar={() => alternar(nome)} />

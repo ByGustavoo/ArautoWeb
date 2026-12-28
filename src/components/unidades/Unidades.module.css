@@ -228,3 +228,58 @@
     color: var(--text);
   }
 }
+
+.avisoDeVagas {
+  display: flex;
+  gap: 6px;
+  margin-top: -7px;
+  font-size: var(--fs-base);
+}
+
+.avisoDeVagas:empty {
+  display: none;
+}
+
+.avisoDeVagas svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--warning);
+}
+
+.recado {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-soft);
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+}
+
+.recado:empty {
+  display: none;
+}
+
+.recado svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.recado b {
+  font-weight: 600;
+}
+
+.previa {
+  align-self: center;
+}
+
+.semPlaca {
+  opacity: 0.45;
+}
+
+.excluir {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--space-4));
+  color: var(--negative);
+}

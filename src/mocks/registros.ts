@@ -24,6 +24,6 @@ export const REGISTROS_DA_SESSAO = {
   reaberturas: [] as { idRecado: number; resolucao: { por: string; em: string }; por: string; em: string }[],
   turno: TURNO_ATUAL,
   unidades: [...UNIDADES] as UnidadeResponseDTO[],
-  cadastrosDeUnidades: [] as { unidade: Unidade; por: string; em: string }[],
+  acoesEmUnidades: [] as { unidade: Unidade; acao: string; por: string; em: string }[],
   turnosPassados: [] as { turno: TurnoResponseDTO; por: string; em: string }[],
 };

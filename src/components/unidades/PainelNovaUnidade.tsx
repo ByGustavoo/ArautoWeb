@@ -10,9 +10,13 @@ import { Ficha } from '@/components/ui/Ficha';
 import { useEnvio } from '@/hooks/useEnvio';
 import {
   TAMANHO_MAXIMO_DAS_VAGAS,
+  TAMANHO_MAXIMO_DO_RAMAL,
+  avisarVagasRepetidas,
+  separarVagas,
+} from '@/regras/moradia';
+import {
   TAMANHO_MAXIMO_DO_BLOCO,
   TAMANHO_MAXIMO_DO_NUMERO,
-  TAMANHO_MAXIMO_DO_RAMAL,
   UNIDADE_VAZIA,
   acharRepetida,
   listarBlocos,
@@ -28,6 +32,7 @@ import type { CadastrarUnidadeRequestDTO } from '@/types/dto/unidades';
 import type { Unidade } from '@/types/unidade';
 import { formatarTelefone, telefoneValido } from '@/utils/telefone';
 import { formatarUnidade } from '@/utils/formatarUnidade';
+import { AvisoDeVagas } from './AvisoDeVagas';
 import styles from './Unidades.module.css';
 
 const TIPOS = [
@@ -255,6 +260,7 @@ export function PainelNovaUnidade({ unidades, inicial, aoCadastrar, aoDestacar, 
         value={vagas}
         onChange={(evento) => mudar({ vagas: evento.target.value })}
       />
+      <AvisoDeVagas texto={avisarVagasRepetidas(separarVagas(vagas), unidades)} />
       <CampoTexto
         id={`${prefixo}-titular`}
         rotulo="Titular"

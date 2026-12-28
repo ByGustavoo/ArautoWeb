@@ -45,7 +45,7 @@
 | Autorizações e bloqueios | Porteiro e síndico | Construída |
 | Passagem de turno | Porteiro e síndico | Construída |
 | Unidades e moradores | Porteiro e síndico | Construída |
-| Página da unidade | Porteiro e síndico | A construir |
+| Página da unidade | Porteiro e síndico | Construída |
 | Dashboard | Só síndico | A construir |
 | Importar planilha | Só síndico | A construir |
 | Relatórios | Só síndico | A construir |
@@ -151,6 +151,18 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Busca:** por unidade, morador ou placa, mostrando no cartão quem foi encontrado.
 
 * **Nova unidade:** só o síndico cadastra, com ramal sugerido, titular opcional e aviso quando a unidade ou o ramal já existe.
+
+🔹 **Página da unidade**
+
+* **Cadastro:** ramal, moradores com telefone, veículos com a placa desenhada e vagas.
+
+* **Movimento:** entradas e encomendas da unidade numa linha do tempo, com filtros e atalho para entregar o que ainda está na portaria.
+
+* **Edição:** só o síndico adiciona, edita e remove moradores e veículos. Há sempre um titular: quando ele sai, alguém assume.
+
+* **Conferências:** placa bloqueada ou de outra unidade não é aceita, e vaga repetida gera um aviso.
+
+* **Exclusão:** só de unidade sem moradores, veículos, movimento nem autorizações.
 
 🔹 **Menu e cabeçalho**
 
@@ -277,7 +289,7 @@ src
 │   ├── passagem      # Números do turno, recados e o que o próximo turno recebe
 │   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
 │   ├── registro      # Três perguntas do registro de entrada
-│   ├── unidades      # Cartão da unidade e formulário de nova unidade
+│   ├── unidades      # Cartões, cadastro da unidade, moradores, veículos e movimento
 │   └── ui            # Botão, campos, abas, alternador, caixa de marcar, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
 ├── hooks           # Busca e envio de dados, registro de entradas, título da aba e preferências

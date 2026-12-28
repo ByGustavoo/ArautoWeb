@@ -9,14 +9,11 @@ import { PaginaPassagemDeTurno } from '@/pages/passagem/PaginaPassagemDeTurno';
 import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
 import { PaginaProvisoria } from '@/pages/provisoria/PaginaProvisoria';
 import { PaginaRegistrarEntrada } from '@/pages/registro/PaginaRegistrarEntrada';
+import { PaginaDaUnidade } from '@/pages/unidades/PaginaDaUnidade';
 import { PaginaUnidades } from '@/pages/unidades/PaginaUnidades';
 import { useSessao } from '@/providers/ProvedorSessao';
 import { caminhos, telaInicial } from './caminhos';
 import { RotaProtegida } from './RotaProtegida';
-
-const PROVISORIAS = [
-  { caminho: caminhos.unidade, titulo: 'Página da unidade' },
-];
 
 const PROVISORIAS_DO_SINDICO = [
   { caminho: caminhos.dashboard, titulo: 'Dashboard' },
@@ -42,9 +39,7 @@ export function RotasAplicacao() {
         <Route path={caminhos.autorizacoes} element={<PaginaAutorizacoes />} />
         <Route path={caminhos.passagemDeTurno} element={<PaginaPassagemDeTurno />} />
         <Route path={caminhos.unidades} element={<PaginaUnidades />} />
-        {PROVISORIAS.map(({ caminho, titulo }) => (
-          <Route key={caminho} path={caminho} element={<PaginaProvisoria titulo={titulo} />} />
-        ))}
+        <Route path={caminhos.unidade} element={<PaginaDaUnidade />} />
         {PROVISORIAS_DO_SINDICO.map(({ caminho, titulo }) => (
           <Route
             key={caminho}

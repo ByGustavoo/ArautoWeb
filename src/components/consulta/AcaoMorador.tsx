@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { descreverEncomenda } from '@/regras/encomendas';
+import { descreverVeiculo } from '@/regras/moradia';
 import { caminhoDaUnidade, caminhoDasEncomendas } from '@/routes/caminhos';
 import type { PessoaConsultadaResponseDTO } from '@/types/dto/consulta';
 import { formatarDiaMes } from '@/utils/datas';
@@ -19,7 +20,7 @@ export function AcaoMorador({ pessoa: { nome, destino, encomendas } }: { pessoa:
   const outros = moradores.filter((morador) => morador.nome !== nome).map((morador) => morador.nome);
   const total = encomendas.length;
   const linhas = [
-    { rotulo: veiculos.length > 1 ? 'Veículos' : 'Veículo', valor: juntar(veiculos.map(({ modelo }) => modelo)) || 'Nenhum cadastrado' },
+    { rotulo: veiculos.length > 1 ? 'Veículos' : 'Veículo', valor: juntar(veiculos.map(descreverVeiculo)) || 'Nenhum cadastrado' },
     { rotulo: vagas.length > 1 ? 'Vagas' : 'Vaga', valor: juntar(vagas) },
     { rotulo: outros.length === 1 ? 'Também mora' : 'Também moram', valor: juntar(outros) },
   ].filter(({ valor }) => valor);

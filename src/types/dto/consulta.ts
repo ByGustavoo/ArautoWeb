@@ -11,6 +11,7 @@ export interface MoradorResponseDTO {
 
 export interface VeiculoResponseDTO {
   modelo: string;
+  cor: string;
   placa: string;
 }
 

@@ -40,17 +40,25 @@ const MORADORES_CONHECIDOS: Record<string, string[]> = {
 };
 
 const VEICULOS_CONHECIDOS: Record<string, VeiculoResponseDTO[]> = {
-  'a-102': [{ modelo: 'Fiat Argo branco', placa: 'RTB5C20' }],
-  'b-304': [{ modelo: 'Honda HR-V prata', placa: 'QNX3C58' }],
-  'c-201': [{ modelo: 'Toyota Corolla preto', placa: 'FZK-9012' }],
+  'a-102': [{ modelo: 'Fiat Argo', cor: 'branco', placa: 'RTB5C20' }],
+  'b-304': [{ modelo: 'Honda HR-V', cor: 'prata', placa: 'QNX3C58' }],
+  'c-201': [{ modelo: 'Toyota Corolla', cor: 'preto', placa: 'FZK-9012' }],
   'casa-08': [
-    { modelo: 'Jeep Compass cinza', placa: 'SGP4D71' },
-    { modelo: 'Volkswagen Polo azul', placa: 'GKM-4478' },
+    { modelo: 'Jeep Compass', cor: 'cinza', placa: 'SGP4D71' },
+    { modelo: 'Volkswagen Polo', cor: 'azul', placa: 'GKM-4478' },
   ],
 };
 
 const VEICULOS_NO_BLOCO_A = [1, 1, 0, 0, 2, 1, 1, 2, 0, 1, 1, 1];
-const MODELOS = ['Chevrolet Onix prata', 'Hyundai HB20 branco', 'Renault Kwid vermelho', 'Fiat Pulse cinza', 'Nissan Kicks azul', 'Volkswagen Nivus preto', 'Toyota Yaris prata'];
+const MODELOS = [
+  { modelo: 'Chevrolet Onix', cor: 'prata' },
+  { modelo: 'Hyundai HB20', cor: 'branco' },
+  { modelo: 'Renault Kwid', cor: 'vermelho' },
+  { modelo: 'Fiat Pulse', cor: 'cinza' },
+  { modelo: 'Nissan Kicks', cor: 'azul' },
+  { modelo: 'Volkswagen Nivus', cor: 'preto' },
+  { modelo: 'Toyota Yaris', cor: 'prata' },
+];
 const LETRAS = 'BCDFGHJKLMNPQRSTVWXYZ';
 
 const VAGAS_CONHECIDAS: Record<string, string[]> = { 'b-304': ['47', '48'] };
@@ -73,6 +81,10 @@ function moradoresInventados(indice: number): string[] {
   return Array.from({ length: 1 + (indice % 4) }, (_, posicao) => `${NOMES[(indice * 7 + posicao * 3) % NOMES.length]} ${sobrenome}`);
 }
 
+function telefoneInventado(ramal: string, posicao: number): string {
+  return `(11) 90000-${String((Number(ramal) + posicao * 738) % 10_000).padStart(4, '0')}`;
+}
+
 function letra(posicao: number): string {
   return LETRAS.charAt(posicao % LETRAS.length);
 }
@@ -81,7 +93,7 @@ function veiculosInventados(indice: number, total: number): VeiculoResponseDTO[]
   return Array.from({ length: total }, (_, posicao) => {
     const numero = String((indice * 7 + posicao * 43) % 100).padStart(2, '0');
     return {
-      modelo: MODELOS[(indice * 3 + posicao * 2) % MODELOS.length] ?? '',
+      ...(MODELOS[(indice * 3 + posicao * 2) % MODELOS.length] ?? { modelo: '', cor: '' }),
       placa: `U${letra(indice)}${letra(indice * 5 + posicao)}${(indice + posicao) % 10}${letra(indice * 11)}${numero}`,
     };
   });
@@ -89,12 +101,13 @@ function veiculosInventados(indice: number, total: number): VeiculoResponseDTO[]
 
 export const UNIDADES: readonly UnidadeResponseDTO[] = TODAS.map((unidade, indice) => {
   const chave = chaveDaUnidade(unidade);
+  const ramal = sugerirRamal(unidade);
   return {
     unidade,
-    ramal: sugerirRamal(unidade),
+    ramal,
     moradores: (MORADORES_CONHECIDOS[chave] ?? moradoresInventados(indice)).map((nome, posicao) => ({
       nome,
-      telefone: null,
+      telefone: telefoneInventado(ramal, posicao),
       titular: posicao === 0,
     })),
     veiculos: VEICULOS_CONHECIDOS[chave] ?? veiculosInventados(indice, VEICULOS_NO_BLOCO_A[indice] ?? indice % 3),

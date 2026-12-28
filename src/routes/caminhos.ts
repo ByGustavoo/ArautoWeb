@@ -42,6 +42,10 @@ export function caminhoDasEncomendas(painel: 'entrega' | 'chegada', idEncomenda?
   return `${caminhos.encomendas}?painel=${painel}${encomenda}`;
 }
 
+export interface EstadoDasUnidades {
+  excluida: string;
+}
+
 export function caminhoDaUnidade(unidade: Unidade): string {
   return `${caminhos.unidades}/${chaveDaUnidade(unidade)}`;
 }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { CircleCheck, Plus } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoBusca } from '@/components/ui/CampoBusca';
 import { Cartao } from '@/components/ui/Cartao';
@@ -19,6 +21,7 @@ import {
   listarBlocos,
   resumirUnidades,
 } from '@/regras/unidades';
+import type { EstadoDasUnidades } from '@/routes/caminhos';
 import { buscarUnidades, cadastrarUnidade } from '@/services/unidadesService';
 import type { UnidadeDaListaResponseDTO } from '@/types/dto/unidades';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
@@ -59,6 +62,8 @@ interface UnidadesProps {
 }
 
 function Unidades({ unidades, usuario, aoAtualizar }: UnidadesProps) {
+  const excluida = (useLocation().state as EstadoDasUnidades | null)?.excluida;
+  const avisoDeExclusao = useRef<HTMLDivElement>(null);
   const ehSindico = usuario.perfil === 'SINDICO';
   const empilhada = useConsultaMidia('(max-width: 1239px)');
   const botaoNova = useRef<HTMLButtonElement>(null);
@@ -91,6 +96,10 @@ function Unidades({ unidades, usuario, aoAtualizar }: UnidadesProps) {
     const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     cartaoDestacado.current?.scrollIntoView({ block: 'nearest', behavior: semMovimento ? 'auto' : 'smooth' });
   }, [destaque, empilhada]);
+
+  useEffect(() => {
+    if (excluida) avisoDeExclusao.current?.focus({ preventScroll: true });
+  }, [excluida]);
 
   useEffect(() => {
     if (cadastrando && empilhada) painel.current?.scrollIntoView({ block: 'start' });
@@ -136,6 +145,12 @@ function Unidades({ unidades, usuario, aoAtualizar }: UnidadesProps) {
           ) : null}
         </div>
       </header>
+
+      {excluida && !cadastrando ? (
+        <Aviso ref={avisoDeExclusao} tom="positivo" compacto icone={CircleCheck} titulo={`${excluida} excluída`} role="status">
+          Ela não aparece mais na lista, na busca nem em Encomendas.
+        </Aviso>
+      ) : null}
 
       <div className={styles.fichas} role="group" aria-label="Mostrar">
         {filtros.map(({ valor, rotulo }) => (

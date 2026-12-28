@@ -9,14 +9,13 @@ import { formatarPlaca } from '@/utils/placas';
 import { formatarTelefone, telefoneValido } from '@/utils/telefone';
 import { nomeCombina, placaCombina } from './buscaDePessoas';
 import { unidadeCombina } from './filtroDeUnidades';
+import { descreverVeiculo, separarVagas } from './moradia';
 
 const PREFIXO_DO_BLOCO: Record<string, string> = { A: '1', B: '2', C: '3' };
 const PREFIXO_DAS_CASAS = '4';
 
 export const TAMANHO_MAXIMO_DO_BLOCO = 3;
 export const TAMANHO_MAXIMO_DO_NUMERO = 4;
-export const TAMANHO_MAXIMO_DO_RAMAL = 6;
-export const TAMANHO_MAXIMO_DAS_VAGAS = 60;
 
 export const FILTRO_DE_TODAS = 'TODAS';
 export const FILTRO_DE_CASAS = 'CASAS';
@@ -94,7 +93,7 @@ export function filtrarUnidades<T extends UnidadeResponseDTO>(
         titularCombina,
         morador: titularCombina ? null : (moradores[0]?.nome ?? null),
         outrosMoradores: titularCombina ? 0 : Math.max(0, moradores.length - 1),
-        veiculo: veiculo ? `${formatarPlaca(veiculo.placa)}, ${veiculo.modelo}` : null,
+        veiculo: veiculo ? `${formatarPlaca(veiculo.placa)}, ${descreverVeiculo(veiculo)}` : null,
       },
     ];
   });
@@ -187,14 +186,6 @@ export function validarUnidade(
   if (!titular.trim() && telefone) erros.titular = 'Digite o nome do titular.';
   if (telefone && !telefoneValido(telefone)) erros.telefone = 'Confira o DDD e o número.';
   return erros;
-}
-
-export function separarVagas(texto: string): string[] {
-  const vagas = texto
-    .split(/[,;]|\s+e\s+|(?<=\d)\s+(?=\d)/)
-    .map((vaga) => vaga.trim())
-    .filter(Boolean);
-  return [...new Set(vagas)];
 }
 
 export function prepararUnidade(

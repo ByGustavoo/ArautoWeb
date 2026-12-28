@@ -7,7 +7,7 @@ import styles from './EscolhaDePessoa.module.css';
 
 interface EscolhaDePessoaProps {
   rotulo: string;
-  rotuloDaOutra: string;
+  rotuloDaOutra?: string;
   pessoas: { nome: string; detalhe: string }[];
   escolha: Escolha;
   aoMudar: (escolha: Escolha) => void;
@@ -43,19 +43,21 @@ export function EscolhaDePessoa({
           aoMarcar={() => aoMudar({ ...escolha, escolhido: nome, outraPessoa: false })}
         />
       ))}
-      <Opcao
-        grupo={grupo}
-        rotulo="Outra pessoa"
-        marcada={escolha.outraPessoa}
-        aoMarcar={() => aoMudar({ ...escolha, outraPessoa: true })}
-      />
+      {rotuloDaOutra ? (
+        <Opcao
+          grupo={grupo}
+          rotulo="Outra pessoa"
+          marcada={escolha.outraPessoa}
+          aoMarcar={() => aoMudar({ ...escolha, outraPessoa: true })}
+        />
+      ) : null}
       {erroDoGrupo ? (
         <p className={styles.erro} id={idErro} role="alert">
           <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
           {erroDoGrupo}
         </p>
       ) : null}
-      {escolha.outraPessoa ? (
+      {rotuloDaOutra && escolha.outraPessoa ? (
         <CampoTexto
           className={styles.nomeDaOutra}
           rotulo={rotuloDaOutra}

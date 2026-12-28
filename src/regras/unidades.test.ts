@@ -12,7 +12,6 @@ import {
   ordenarUnidades,
   prepararUnidade,
   resumirUnidades,
-  separarVagas,
   sugerirRamal,
   validarUnidade,
 } from './unidades';
@@ -22,7 +21,7 @@ const moradia = (unidade: Unidade, nomes: string[], placas: string[] = []): Unid
   ramal: sugerirRamal(unidade),
   vagas: [],
   moradores: nomes.map((nome, posicao) => ({ nome, telefone: null, titular: posicao === 0 })),
-  veiculos: placas.map((placa) => ({ placa, modelo: 'Fiat Argo branco' })),
+  veiculos: placas.map((placa) => ({ placa, modelo: 'Fiat Argo', cor: 'branco' })),
 });
 
 const A_102 = moradia({ bloco: 'A', apartamento: '102' }, ['Célia Barros', 'Nilton Barros'], ['RTB5C20']);
@@ -127,11 +126,4 @@ it('monta o cadastro pronto para enviar', () => {
     titular: null,
   });
   expect(prepararUnidade(formulario({ numero: '102' }), TODAS)).toBeNull();
-});
-
-it('separa as vagas digitadas de jeitos diferentes', () => {
-  expect(separarVagas('47 e 48')).toEqual(['47', '48']);
-  expect(separarVagas('47 48; 47')).toEqual(['47', '48']);
-  expect(separarVagas('Na garagem da casa')).toEqual(['Na garagem da casa']);
-  expect(separarVagas('  ')).toEqual([]);
 });
