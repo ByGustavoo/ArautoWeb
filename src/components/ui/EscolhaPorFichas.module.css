@@ -23,36 +23,3 @@
 .grupo > .fichas + * {
   margin-top: var(--space-3);
 }
-
-.ficha {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: max(40px, var(--tap-size));
-  padding-inline: 15px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  font-size: 0.9375rem;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
-}
-
-.ficha[aria-pressed='true'] {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-  font-weight: 500;
-  color: var(--accent);
-}
-
-.ficha:focus-visible {
-  outline: none;
-  border-radius: var(--radius-pill);
-  box-shadow: var(--focus-ring);
-}
-
-@media (hover: hover) {
-  .ficha:hover {
-    border-color: var(--accent);
-  }
-}

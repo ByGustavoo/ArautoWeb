@@ -8,6 +8,14 @@ export function diasEntre(inicio: string, fim: string): number {
   return Math.round((meiaNoiteUtc(fim) - meiaNoiteUtc(inicio)) / MS_POR_DIA);
 }
 
+export function minutosEntre(inicio: string, fim: string): number {
+  return Math.round((Date.parse(`${fim}Z`) - Date.parse(`${inicio}Z`)) / 60_000);
+}
+
+export function somarDias(dia: string, dias: number): string {
+  return new Date(meiaNoiteUtc(dia) + dias * MS_POR_DIA).toISOString().slice(0, 10);
+}
+
 export function formatarHora(dataHora: string): string {
   return dataHora.slice(11, 16);
 }
@@ -49,6 +57,13 @@ export function formatarDiaPorExtenso(dataHora: string): string {
   }).format(meiaNoiteUtc(dataHora));
   const dia = texto.replace('-feira', '');
   return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}`;
+}
+
+export function formatarMes(data: string): string {
+  const texto = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    meiaNoiteUtc(data),
+  );
+  return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 }
 
 export function formatarMomento(dataHora: string, agora: string): string {

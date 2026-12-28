@@ -8,16 +8,17 @@ interface AvisoProps {
   tom: 'positivo' | 'negativo' | 'destaque' | 'neutro';
   icone: LucideIcon;
   titulo: ReactNode;
+  compacto?: boolean;
   children?: ReactNode;
   role?: 'alert' | 'status';
 }
 
 export const Aviso = forwardRef<HTMLDivElement, AvisoProps>(function Aviso(
-  { tom, icone: Icone, titulo, children, role },
+  { tom, icone: Icone, titulo, compacto = false, children, role },
   ref,
 ) {
   return (
-    <div ref={ref} className={juntarClasses(styles.aviso, styles[tom])} role={role} tabIndex={-1}>
+    <div ref={ref} className={juntarClasses(styles.aviso, styles[tom], compacto && styles.compacto)} role={role} tabIndex={-1}>
       <Icone className={styles.icone} size={22} strokeWidth={2} aria-hidden="true" />
       <div className={styles.texto}>
         <strong>{titulo}</strong>

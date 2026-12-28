@@ -1,4 +1,3 @@
-import type { VisitaResponseDTO } from '@/types/dto/consulta';
 import type { TipoPessoa } from '@/types/dto/portaria';
 import type { Unidade } from '@/types/unidade';
 
@@ -84,38 +83,6 @@ const ENTREGAS_DO_FABRICIO: LinhaDeVisita[] = [
   ['Fabrício Nunes', '2026-10-21T09:55', C105, 'Milena Castro', 'Marcos Ribeiro'],
 ];
 
-export const VISITAS_ANTERIORES: readonly VisitaResponseDTO[] = [
-  {
-    id: 'negada-1',
-    nome: 'Edson Falcão',
-    tipo: 'VISITANTE',
-    empresa: null,
-    dataHora: '2026-12-26T11:36',
-    unidade: B101,
-    morador: null,
-    porteiro: 'Marcos Ribeiro',
-    negada: true,
-  },
-  ...LINHAS.map(([nome, dataHora, unidade, morador, porteiro], indice) => ({
-    id: `anterior-${indice + 1}`,
-    nome,
-    tipo: 'VISITANTE' as const,
-    empresa: null,
-    dataHora,
-    unidade,
-    morador,
-    porteiro,
-    negada: false,
-  })),
-  ...ENTREGAS_DO_FABRICIO.map(([nome, dataHora, unidade, morador, porteiro], indice) => ({
-    id: `entrega-${indice + 1}`,
-    nome,
-    tipo: 'ENTREGADOR' as const,
-    empresa: 'Mercado Livre',
-    dataHora,
-    unidade,
-    morador,
-    porteiro,
-    negada: false,
-  })),
-];
+export const VISITAS_ANTERIORES = [...LINHAS, ...ENTREGAS_DO_FABRICIO].map(
+  ([nome, dataHora, unidade, morador, porteiro]) => ({ nome, dataHora, unidade, morador, porteiro }),
+);

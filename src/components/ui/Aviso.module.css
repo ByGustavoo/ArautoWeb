@@ -74,6 +74,32 @@
   font-weight: 400;
 }
 
+.compacto {
+  align-items: flex-start;
+  min-height: 0;
+  padding: var(--space-4) 18px;
+}
+
+.compacto .icone {
+  margin-top: 2px;
+}
+
+.compacto .texto {
+  gap: 2px;
+  font-size: 0.9375rem;
+  line-height: var(--lh-normal);
+}
+
+.compacto .texto > strong {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.compacto.negativo .texto > strong {
+  color: var(--negative);
+}
+
 @media (max-width: 599px) {
   .aviso {
     padding: var(--space-4);

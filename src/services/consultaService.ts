@@ -1,11 +1,11 @@
 import { AUTORIZACOES_DE_HOJE } from '@/mocks/autorizacoes';
 import { BLOQUEIOS } from '@/mocks/bloqueios';
 import { ENTRADAS_DE_HOJE } from '@/mocks/entradas';
+import { PESSOAS_FREQUENTES } from '@/mocks/movimento';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
-import { TURNO_ATUAL } from '@/mocks/turno';
 import { UNIDADES, acharUnidade } from '@/mocks/unidades';
-import { PESSOAS_CONHECIDAS, VISITAS_ANTERIORES } from '@/mocks/visitas';
+import { PESSOAS_CONHECIDAS } from '@/mocks/visitas';
 import type { PessoaFicticia } from '@/mocks/visitas';
 import { nomeCombina, nomeParecido, placaCombina, primeiroNomeParecido } from '@/regras/buscaDePessoas';
 import { definirStatus, valeEm } from '@/regras/statusDaConsulta';
@@ -20,11 +20,13 @@ import type {
   UnidadeResponseDTO,
   VisitaResponseDTO,
 } from '@/types/dto/consulta';
+import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { normalizarTexto } from '@/utils/normalizarTexto';
 import { normalizarPlaca } from '@/utils/placas';
 import { listarEncomendasPendentes } from './encomendasService';
+import { guardarNoMovimento, listarMovimento } from './entradasService';
 
 const DEMORA_FICTICIA_MS = 150;
 const SEM_NOME = 'Pessoa não identificada';
@@ -54,21 +56,16 @@ function acharBloqueio(nome: string, placa: string | null): BloqueioResponseDTO 
   return BLOQUEIOS.find((bloqueio) => mesmaPlaca(bloqueio.placa, placa) || mesmoNome(bloqueio.nome, nome)) ?? null;
 }
 
+function descreverVisita(entrada: RegistroDeEntradaResponseDTO): VisitaResponseDTO {
+  const { id, nome, tipo, empresa, dataHora, unidade, liberadoPor, porteiro, situacao } = entrada;
+  const negada = situacao === 'NEGADA';
+  return { id: String(id), nome, tipo, empresa, dataHora, unidade, morador: liberadoPor, porteiro, negada };
+}
+
 function listarVisitas(): VisitaResponseDTO[] {
-  const deHoje = ENTRADAS_DE_HOJE.map((entrada) => ({
-    id: `hoje-${entrada.id}`,
-    nome: entrada.nome,
-    tipo: entrada.tipo,
-    empresa: entrada.empresa,
-    dataHora: entrada.dataHora,
-    unidade: entrada.unidade,
-    morador: acharUnidade(entrada.unidade)?.moradores[0]?.nome ?? null,
-    porteiro: TURNO_ATUAL.porteiro,
-    negada: false,
-  }));
-  return [...REGISTROS_DA_SESSAO.visitas, ...deHoje, ...VISITAS_ANTERIORES].sort((a, b) =>
-    b.dataHora.localeCompare(a.dataHora),
-  );
+  return listarMovimento()
+    .filter(({ situacao }) => situacao !== 'ANULADA')
+    .map(descreverVisita);
 }
 
 function listarVisitantes(): PessoaFicticia[] {
@@ -76,7 +73,7 @@ function listarVisitantes(): PessoaFicticia[] {
   const todos: PessoaFicticia[] = [
     ...REGISTROS_DA_SESSAO.pessoas,
     ...PESSOAS_CONHECIDAS,
-    ...ENTRADAS_DE_HOJE.map((entrada) => ({ ...entrada, documento: null })),
+    ...[...ENTRADAS_DE_HOJE, ...PESSOAS_FREQUENTES].map((pessoa) => ({ ...pessoa, documento: null })),
     ...AUTORIZACOES_DE_HOJE.map(({ nome, placa, unidade }) => ({ ...semDocumento, nome, placa, unidade })),
     ...BLOQUEIOS.filter(({ nome }) => nome === null).map(({ placa }) => ({
       ...semDocumento,
@@ -85,7 +82,12 @@ function listarVisitantes(): PessoaFicticia[] {
       unidade: null,
     })),
   ];
-  return todos.filter((pessoa, indice) => todos.findIndex(({ nome }) => mesmoNome(nome, pessoa.nome)) === indice);
+  const porNome = new Map<string, PessoaFicticia>();
+  todos.forEach((pessoa) => {
+    const chave = normalizarTexto(pessoa.nome);
+    if (!porNome.has(chave)) porNome.set(chave, pessoa);
+  });
+  return [...porNome.values()];
 }
 
 function descreverVisitante(pessoa: PessoaFicticia, visitas: VisitaResponseDTO[]): PessoaConsultadaResponseDTO {
@@ -196,27 +198,18 @@ export async function listarUnidades(): Promise<UnidadeResponseDTO[]> {
   return [...UNIDADES];
 }
 
+type ResultadoDoRegistro = Pick<RegistroDeEntradaResponseDTO, 'situacao' | 'liberadoPor' | 'autorizacao' | 'motivo'>;
+
 function guardarVisita(
-  pessoa: PessoaNaPortariaRequestDTO,
+  { nome, tipo, empresa, placa, documento, unidade }: PessoaNaPortariaRequestDTO,
   autor: string,
-  resultado: { morador: string | null; negada: boolean },
+  resultado: ResultadoDoRegistro,
 ): VisitaResponseDTO {
-  const visita: VisitaResponseDTO = {
-    id: `sessao-${REGISTROS_DA_SESSAO.visitas.length + 1}`,
-    nome: pessoa.nome,
-    tipo: pessoa.tipo,
-    empresa: pessoa.empresa,
-    dataHora: AGORA_FICTICIO,
-    unidade: pessoa.unidade,
-    porteiro: autor,
-    ...resultado,
-  };
-  REGISTROS_DA_SESSAO.visitas.unshift(visita);
-  if (!listarVisitantes().some(({ nome }) => mesmoNome(nome, pessoa.nome))) {
-    const { nome, tipo, empresa, documento, placa, unidade } = pessoa;
+  const entrada = guardarNoMovimento({ nome, tipo, empresa, placa, unidade, porteiro: autor, ...resultado });
+  if (!listarVisitantes().some((conhecida) => mesmoNome(conhecida.nome, nome))) {
     REGISTROS_DA_SESSAO.pessoas.push({ nome, tipo, empresa, documento, placa, unidade });
   }
-  return visita;
+  return descreverVisita(entrada);
 }
 
 export async function registrarEntrada(
@@ -227,24 +220,19 @@ export async function registrarEntrada(
   const bloqueio = BLOQUEIOS.find(({ placa }) => mesmaPlaca(placa, pessoa.placa));
   if (bloqueio) throw new ErroBloqueio(bloqueio);
 
-  const { nome, tipo, empresa, placa, unidade } = pessoa;
-  REGISTROS_DA_SESSAO.entradas.unshift({
-    id: ENTRADAS_DE_HOJE.length + REGISTROS_DA_SESSAO.entradas.length + 1,
-    nome,
-    tipo,
-    empresa,
-    placa,
-    unidade,
-    dataHora: AGORA_FICTICIO,
+  const autorizacao = AUTORIZACOES_DE_HOJE.find(({ id }) => id === idAutorizacao);
+  return guardarVisita(pessoa, autor, {
+    situacao: 'REGISTRADA',
+    liberadoPor,
+    autorizacao: autorizacao ? { id: autorizacao.id, validade: autorizacao.validade } : null,
+    motivo: null,
   });
-  if (idAutorizacao !== null) REGISTROS_DA_SESSAO.autorizacoesUsadas.set(idAutorizacao, AGORA_FICTICIO);
-  return guardarVisita(pessoa, autor, { morador: liberadoPor, negada: false });
 }
 
 export async function registrarEntradaNegada(
-  { motivo: _motivo, ...pessoa }: RegistrarEntradaNegadaRequestDTO,
+  { motivo, ...pessoa }: RegistrarEntradaNegadaRequestDTO,
   autor: string,
 ): Promise<VisitaResponseDTO> {
   await esperar();
-  return guardarVisita(pessoa, autor, { morador: null, negada: true });
+  return guardarVisita(pessoa, autor, { situacao: 'NEGADA', liberadoPor: null, autorizacao: null, motivo });
 }

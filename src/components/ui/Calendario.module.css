@@ -1,0 +1,105 @@
+.painel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-popover);
+  width: min(336px, 100vw - var(--space-4) * 2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  outline: none;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  transform-origin: calc(100% - 120px) 0;
+  animation: abrir 160ms var(--ease-out);
+}
+
+.painel:focus-visible {
+  border-radius: 14px;
+  outline: none;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.topo strong {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.grade {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+}
+
+.grade th {
+  height: 32px;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.grade td {
+  padding: 0;
+}
+
+.dia {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.dia[aria-current='date'] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+td[aria-selected='true'] > .dia {
+  background-color: var(--accent);
+  font-weight: 600;
+  color: var(--accent-contrast);
+}
+
+.dia:disabled {
+  color: var(--text-muted);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dia:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.nota {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (hover: hover) {
+  td:not([aria-selected='true']) > .dia:not(:disabled):hover {
+    background-color: var(--surface-muted);
+  }
+}

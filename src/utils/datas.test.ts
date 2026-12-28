@@ -5,7 +5,10 @@ import {
   formatarDiaDaVisita,
   formatarDiaPorExtenso,
   formatarHoraCurta,
+  formatarMes,
   formatarMomento,
+  minutosEntre,
+  somarDias,
 } from './datas';
 
 it('conta dias de calendário, sem olhar a hora', () => {
@@ -13,10 +16,20 @@ it('conta dias de calendário, sem olhar a hora', () => {
   expect(diasEntre('2026-12-26T08:00', '2026-12-26T14:32')).toBe(0);
 });
 
+it('conta minutos e soma dias, inclusive na virada', () => {
+  expect(minutosEntre('2026-12-25T23:55', '2026-12-26T00:05')).toBe(10);
+  expect(somarDias('2026-12-01', -1)).toBe('2026-11-30');
+  expect(somarDias('2026-12-31', 1)).toBe('2027-01-01');
+});
+
 it('escreve o dia do cabeçalho, inteiro e curto', () => {
   expect(formatarDiaPorExtenso('2026-12-26T14:32')).toBe('Sábado, 26 de dezembro');
   expect(formatarDiaPorExtenso('2026-12-28T06:00')).toBe('Segunda, 28 de dezembro');
   expect(formatarDiaCurto('2026-12-26T14:32')).toBe('Sáb., 26/12');
+});
+
+it('escreve o mês do calendário', () => {
+  expect(formatarMes('2026-12-26')).toBe('Dezembro de 2026');
 });
 
 it('encurta a hora cheia', () => {

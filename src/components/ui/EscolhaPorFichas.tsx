@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import { Check } from 'lucide-react';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
 import { CampoTexto } from './CampoTexto';
+import { Ficha } from './Ficha';
 import styles from './EscolhaPorFichas.module.css';
 
 interface EscolhaPorFichasProps {
@@ -51,14 +51,5 @@ export function EscolhaPorFichas({ rotulo, rotuloDaOutra, opcoes, valor, aoMudar
         />
       ) : null}
     </div>
-  );
-}
-
-function Ficha({ rotulo, marcada, aoClicar }: { rotulo: string; marcada: boolean; aoClicar: () => void }) {
-  return (
-    <button type="button" className={styles.ficha} aria-pressed={marcada} onClick={aoClicar}>
-      {marcada ? <Check size={15} strokeWidth={2} aria-hidden="true" /> : null}
-      {rotulo}
-    </button>
   );
 }

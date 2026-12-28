@@ -1,0 +1,147 @@
+.tela {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: calc(100dvh - var(--header-height) - 1px - var(--content-padding-top) - var(--space-6));
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+.topo > div > p {
+  min-height: 1lh;
+  margin-top: 4px;
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+}
+
+.colunas {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: var(--space-4);
+  animation: chegar 220ms var(--ease-out);
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.semDados {
+  flex: 1;
+  overflow: hidden;
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.busca {
+  flex: 0 1 210px;
+}
+
+.rolagem {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  height: 0;
+  min-height: 330px;
+  overflow-y: auto;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.detalhe {
+  gap: 18px;
+  padding: 26px;
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 1599px) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .detalhe {
+    padding: 20px;
+  }
+
+  .fichas {
+    gap: 6px;
+  }
+
+  .fichas button {
+    gap: 5px;
+    padding-inline: 11px;
+    font-size: var(--fs-base);
+  }
+
+  .busca {
+    flex-basis: 186px;
+  }
+}
+
+@media (max-width: 1339px) {
+  .filtros {
+    flex-wrap: wrap;
+  }
+
+  .busca {
+    flex: 1 0 186px;
+  }
+}
+
+@media (max-width: 1239px) {
+  .tela {
+    min-height: 0;
+  }
+
+  .colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rolagem {
+    flex: none;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .filtros {
+    flex-direction: column;
+    align-items: stretch;
+    padding-inline: var(--space-4);
+  }
+
+  .busca {
+    flex: none;
+  }
+}
