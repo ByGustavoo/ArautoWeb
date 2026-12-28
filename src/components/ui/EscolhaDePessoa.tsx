@@ -1,19 +1,27 @@
 import { useId } from 'react';
 import { Check, CircleAlert } from 'lucide-react';
-import { CampoTexto } from '@/components/ui/CampoTexto';
+import type { EscolhaDePessoa as Escolha } from '@/regras/escolhaDePessoa';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
-import type { EscolhaDeQuemLiberou as Escolha } from '@/regras/validacaoEntrada';
-import type { MoradorResponseDTO } from '@/types/dto/consulta';
-import styles from './Registro.module.css';
+import { CampoTexto } from './CampoTexto';
+import styles from './EscolhaDePessoa.module.css';
 
-interface EscolhaDeQuemLiberouProps {
-  moradores: MoradorResponseDTO[];
+interface EscolhaDePessoaProps {
+  rotulo: string;
+  rotuloDaOutra: string;
+  pessoas: { nome: string; detalhe: string }[];
   escolha: Escolha;
   aoMudar: (escolha: Escolha) => void;
   erro: string | null;
 }
 
-export function EscolhaDeQuemLiberou({ moradores, escolha, aoMudar, erro }: EscolhaDeQuemLiberouProps) {
+export function EscolhaDePessoa({
+  rotulo,
+  rotuloDaOutra,
+  pessoas,
+  escolha,
+  aoMudar,
+  erro,
+}: EscolhaDePessoaProps) {
   const grupo = useId();
   const idErro = `${grupo}-erro`;
   const erroDoGrupo = escolha.outraPessoa ? null : erro;
@@ -22,15 +30,15 @@ export function EscolhaDeQuemLiberou({ moradores, escolha, aoMudar, erro }: Esco
     <div
       className={styles.opcoes}
       role="radiogroup"
-      aria-label="Quem liberou?"
+      aria-label={rotulo}
       aria-describedby={erroDoGrupo ? idErro : undefined}
     >
-      {moradores.map(({ nome, titular }) => (
+      {pessoas.map(({ nome, detalhe }) => (
         <Opcao
           key={nome}
           grupo={grupo}
           rotulo={nome}
-          detalhe={titular ? 'Titular' : 'Mora na unidade'}
+          detalhe={detalhe}
           marcada={!escolha.outraPessoa && escolha.escolhido === nome}
           aoMarcar={() => aoMudar({ ...escolha, escolhido: nome, outraPessoa: false })}
         />
@@ -50,7 +58,7 @@ export function EscolhaDeQuemLiberou({ moradores, escolha, aoMudar, erro }: Esco
       {escolha.outraPessoa ? (
         <CampoTexto
           className={styles.nomeDaOutra}
-          rotulo="Nome de quem liberou"
+          rotulo={rotuloDaOutra}
           maxLength={TAMANHO_MAXIMO_DO_NOME}
           autoComplete="off"
           erro={erro ?? undefined}

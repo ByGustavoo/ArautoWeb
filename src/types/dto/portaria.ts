@@ -33,9 +33,11 @@ export interface EncomendaResponseDTO {
   id: number;
   unidade: Unidade;
   destinatario: string;
-  volumes: string;
+  volumes: number;
+  descricao: string | null;
   transportadora: string | null;
   chegada: string;
+  recebidaPor: string;
 }
 
 export interface EncomendaPendenteResponseDTO extends EncomendaResponseDTO {

@@ -6,7 +6,7 @@ import { Ramal } from '@/components/comum/Ramal';
 import { Botao } from '@/components/ui/Botao';
 import { usePainelFlutuante } from '@/hooks/usePainelFlutuante';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
-import { DIAS_PARA_DESTACAR_ENCOMENDA } from '@/regras/encomendas';
+import { DIAS_PARA_DESTACAR_ENCOMENDA, descreverVolumes } from '@/regras/encomendas';
 import { caminhos } from '@/routes/caminhos';
 import type { EncomendaPendenteResponseDTO } from '@/types/dto/portaria';
 import { formatarUnidade } from '@/utils/formatarUnidade';
@@ -79,7 +79,7 @@ function explicar(carregou: boolean, total: number): string {
 }
 
 function Aviso({ encomenda }: { encomenda: EncomendaPendenteResponseDTO }) {
-  const { unidade, destinatario, volumes, transportadora, diasParada, ramal } = encomenda;
+  const { unidade, destinatario, transportadora, diasParada, ramal } = encomenda;
 
   return (
     <li className={styles.aviso}>
@@ -89,7 +89,7 @@ function Aviso({ encomenda }: { encomenda: EncomendaPendenteResponseDTO }) {
           {destinatario}
         </p>
         <p className={styles.oQue}>
-          {[volumes, transportadora].filter(Boolean).join(', ')}, há <span className={styles.dias}>{diasParada} dias</span>
+          {[descreverVolumes(encomenda), transportadora].filter(Boolean).join(', ')}, há <span className={styles.dias}>{diasParada} dias</span>
         </p>
       </div>
       <Ramal>{ramal}</Ramal>

@@ -1,0 +1,83 @@
+.opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.opcao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.opcao input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.circulo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.opcao:has(:checked) {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.opcao:has(:checked) .circulo {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.opcao:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.nomeDaOutra {
+  margin-top: var(--space-2);
+}
+
+.erro {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--negative);
+}
+
+@media (hover: hover) {
+  .opcao:hover {
+    border-color: var(--accent);
+  }
+}

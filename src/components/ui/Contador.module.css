@@ -1,0 +1,41 @@
+.contador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 170px;
+  height: 46px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.contador output {
+  font-family: var(--font-figure);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.contador button {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 100%;
+  border-radius: 7px;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.contador button:disabled {
+  color: var(--text-subtle);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.contador button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .contador button:not(:disabled):hover {
+    background-color: var(--surface-muted);
+  }
+}

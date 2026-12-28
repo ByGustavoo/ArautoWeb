@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { LogIn, X } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { useRegistroNaPortaria } from '@/hooks/useRegistroNaPortaria';
-import { NINGUEM_LIBEROU, quemLiberou, validarQuemLiberou } from '@/regras/validacaoEntrada';
+import { NINGUEM_ESCOLHIDO, pessoaEscolhida } from '@/regras/escolhaDePessoa';
+import { validarQuemLiberou } from '@/regras/validacaoEntrada';
 import type { PessoaConsultadaResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
 import { AvisoDeFalha } from './AvisoDeFalha';
 import { ConfirmarComMorador } from './ConfirmarComMorador';
@@ -16,7 +17,7 @@ interface AcaoConhecidoProps {
 }
 
 export function AcaoConhecido({ pessoa, aoRegistrar }: AcaoConhecidoProps) {
-  const [escolha, setEscolha] = useState(NINGUEM_LIBEROU);
+  const [escolha, setEscolha] = useState(NINGUEM_ESCOLHIDO);
   const [conferiu, setConferiu] = useState(false);
   const [negando, setNegando] = useState(false);
   const { enviando, falha, registrar, negar } = useRegistroNaPortaria(aoRegistrar);
@@ -36,7 +37,7 @@ export function AcaoConhecido({ pessoa, aoRegistrar }: AcaoConhecidoProps) {
 
   const confirmar = () => {
     setConferiu(true);
-    const liberadoPor = quemLiberou(escolha);
+    const liberadoPor = pessoaEscolhida(escolha);
     if (liberadoPor) registrar({ ...dados, unidade: destino.unidade, liberadoPor, idAutorizacao: null });
   };
 

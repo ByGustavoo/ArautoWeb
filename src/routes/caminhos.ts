@@ -37,8 +37,9 @@ export function caminhoDoRegistroAutorizado(idAutorizacao: number): string {
   return `${caminhos.registrarEntrada}?autorizacao=${idAutorizacao}`;
 }
 
-export function caminhoDasEncomendas(painel: 'entrega' | 'chegada'): string {
-  return `${caminhos.encomendas}?painel=${painel}`;
+export function caminhoDasEncomendas(painel: 'entrega' | 'chegada', idEncomenda?: number): string {
+  const encomenda = idEncomenda ? `&encomenda=${idEncomenda}` : '';
+  return `${caminhos.encomendas}?painel=${painel}${encomenda}`;
 }
 
 export function caminhoDaUnidade(unidade: Unidade): string {

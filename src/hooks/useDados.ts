@@ -23,5 +23,14 @@ export function useDados<T>(buscar: () => Promise<T>) {
 
   const tentarDeNovo = useCallback(() => setTentativa((atual) => atual + 1), []);
 
-  return { ...estado, tentarDeNovo };
+  const atualizar = useCallback(
+    () =>
+      buscar().then(
+        (dados) => setEstado({ dados, falhou: false }),
+        () => undefined,
+      ),
+    [buscar],
+  );
+
+  return { ...estado, tentarDeNovo, atualizar };
 }

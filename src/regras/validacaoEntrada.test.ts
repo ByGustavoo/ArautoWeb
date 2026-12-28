@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { quemLiberou, validarCadastro, validarQuemLiberou } from './validacaoEntrada';
+import { pessoaEscolhida } from './escolhaDePessoa';
+import { validarCadastro, validarQuemLiberou } from './validacaoEntrada';
 
 const completo = { nome: 'Leandro Pires', placa: '', documento: '', unidade: { bloco: 'B', apartamento: '304' } };
 
@@ -23,6 +24,6 @@ it('só registra a entrada com o nome de quem liberou', () => {
   const nada = { escolhido: null, outraPessoa: false, nomeDaOutra: '' };
   expect(validarQuemLiberou(nada)).toBe('Marque quem liberou.');
   expect(validarQuemLiberou({ ...nada, outraPessoa: true, nomeDaOutra: '  ' })).toBe('Digite o nome de quem liberou.');
-  expect(quemLiberou({ escolhido: 'Renata Dias', outraPessoa: false, nomeDaOutra: 'Ana' })).toBe('Renata Dias');
-  expect(quemLiberou({ escolhido: 'Renata Dias', outraPessoa: true, nomeDaOutra: ' Ana ' })).toBe('Ana');
+  expect(pessoaEscolhida({ escolhido: 'Renata Dias', outraPessoa: false, nomeDaOutra: 'Ana' })).toBe('Renata Dias');
+  expect(pessoaEscolhida({ escolhido: 'Renata Dias', outraPessoa: true, nomeDaOutra: ' Ana ' })).toBe('Ana');
 });

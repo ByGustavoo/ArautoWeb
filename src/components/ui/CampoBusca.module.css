@@ -1,0 +1,45 @@
+.busca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: max(40px, var(--tap-size));
+  padding-inline: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.busca:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.busca svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.busca input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+}
+
+.busca input::placeholder {
+  color: var(--text-muted);
+}
+
+@media (pointer: coarse) {
+  .busca input {
+    font-size: var(--fs-md);
+  }
+}

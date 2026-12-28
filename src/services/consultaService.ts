@@ -24,7 +24,7 @@ import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { normalizarTexto } from '@/utils/normalizarTexto';
 import { normalizarPlaca } from '@/utils/placas';
-import { listarEncomendasPendentes } from './portariaService';
+import { listarEncomendasPendentes } from './encomendasService';
 
 const DEMORA_FICTICIA_MS = 150;
 const SEM_NOME = 'Pessoa não identificada';

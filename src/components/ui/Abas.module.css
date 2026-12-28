@@ -1,0 +1,39 @@
+.abas {
+  display: flex;
+  gap: 24px;
+}
+
+.aba {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 16px 2px 14px;
+  border-bottom: 3px solid transparent;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.aba span {
+  font-size: var(--fs-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.aba[aria-selected='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.aba:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .aba:hover {
+    color: var(--text);
+  }
+}

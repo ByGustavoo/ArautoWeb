@@ -4,8 +4,9 @@ import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { diasEntre, formatarData, formatarDiaMes, formatarHora } from '@/utils/datas';
 import { formatarUnidade } from '@/utils/formatarUnidade';
-import { NINGUEM_LIBEROU } from './validacaoEntrada';
-import type { CadastroRapido, EscolhaDeQuemLiberou } from './validacaoEntrada';
+import { NINGUEM_ESCOLHIDO } from './escolhaDePessoa';
+import type { EscolhaDePessoa } from './escolhaDePessoa';
+import type { CadastroRapido } from './validacaoEntrada';
 
 export interface FormularioDeEntrada extends CadastroRapido {
   empresa: string;
@@ -14,13 +15,13 @@ export interface FormularioDeEntrada extends CadastroRapido {
 export interface EstadoDaEntrada {
   formulario: FormularioDeEntrada;
   pessoa: PessoaConsultadaResponseDTO | null;
-  escolha: EscolhaDeQuemLiberou;
+  escolha: EscolhaDePessoa;
 }
 
 export const ENTRADA_VAZIA: EstadoDaEntrada = {
   formulario: { nome: '', placa: '', documento: '', empresa: '', unidade: null },
   pessoa: null,
-  escolha: NINGUEM_LIBEROU,
+  escolha: NINGUEM_ESCOLHIDO,
 };
 
 const PELA_EMPRESA: Record<string, string> = {
@@ -50,12 +51,12 @@ function sugerirDados(pessoa: PessoaConsultadaResponseDTO | null): Omit<Formular
   };
 }
 
-function quemJaLiberou({ autorizacao, destino }: PessoaConsultadaResponseDTO): EscolhaDeQuemLiberou {
-  if (!autorizacao) return NINGUEM_LIBEROU;
+function quemJaLiberou({ autorizacao, destino }: PessoaConsultadaResponseDTO): EscolhaDePessoa {
+  if (!autorizacao) return NINGUEM_ESCOLHIDO;
   const { quemPediu } = autorizacao;
   return destino?.moradores.some(({ nome }) => nome === quemPediu)
-    ? { ...NINGUEM_LIBEROU, escolhido: quemPediu }
-    : { ...NINGUEM_LIBEROU, outraPessoa: true, nomeDaOutra: quemPediu };
+    ? { ...NINGUEM_ESCOLHIDO, escolhido: quemPediu }
+    : { ...NINGUEM_ESCOLHIDO, outraPessoa: true, nomeDaOutra: quemPediu };
 }
 
 export function autorizacaoEmUso({ pessoa, formulario }: EstadoDaEntrada): AutorizacaoResponseDTO | null {
@@ -91,13 +92,13 @@ export function preencherComPessoa(
   };
   if (pessoa && autorizacaoEmUso(novo)) return { ...novo, escolha: quemJaLiberou(pessoa) };
   const continua = mesmaUnidade(formulario.unidade, novo.formulario.unidade) && !autorizacaoEmUso(estado);
-  return { ...novo, escolha: continua ? estado.escolha : NINGUEM_LIBEROU };
+  return { ...novo, escolha: continua ? estado.escolha : NINGUEM_ESCOLHIDO };
 }
 
 export function escolherUnidade(estado: EstadoDaEntrada, unidade: Unidade): EstadoDaEntrada {
   if (mesmaUnidade(estado.formulario.unidade, unidade)) return estado;
   const novo = { ...estado, formulario: { ...estado.formulario, unidade } };
-  return { ...novo, escolha: novo.pessoa && autorizacaoEmUso(novo) ? quemJaLiberou(novo.pessoa) : NINGUEM_LIBEROU };
+  return { ...novo, escolha: novo.pessoa && autorizacaoEmUso(novo) ? quemJaLiberou(novo.pessoa) : NINGUEM_ESCOLHIDO };
 }
 
 export function contarHistorico(pessoa: PessoaConsultadaResponseDTO): string {

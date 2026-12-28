@@ -5,13 +5,8 @@ import { Botao } from '@/components/ui/Botao';
 import { CampoTexto } from '@/components/ui/CampoTexto';
 import { SeletorDeUnidade } from '@/components/ui/SeletorDeUnidade';
 import { useRegistroNaPortaria } from '@/hooks/useRegistroNaPortaria';
-import {
-  NINGUEM_LIBEROU,
-  TAMANHO_MAXIMO_DO_NOME,
-  quemLiberou,
-  validarCadastro,
-  validarQuemLiberou,
-} from '@/regras/validacaoEntrada';
+import { NINGUEM_ESCOLHIDO, pessoaEscolhida } from '@/regras/escolhaDePessoa';
+import { TAMANHO_MAXIMO_DO_NOME, validarCadastro, validarQuemLiberou } from '@/regras/validacaoEntrada';
 import type { CadastroRapido } from '@/regras/validacaoEntrada';
 import type { PessoaConsultadaResponseDTO, UnidadeResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
 import { capitalizarNome } from '@/utils/capitalizarNome';
@@ -41,7 +36,7 @@ export function AcaoNovo({ pessoa, unidades, bloqueadaComMesmoNome, aoRegistrar 
     unidade: null,
   });
   const [destino, setDestino] = useState<UnidadeResponseDTO | null>(null);
-  const [escolha, setEscolha] = useState(NINGUEM_LIBEROU);
+  const [escolha, setEscolha] = useState(NINGUEM_ESCOLHIDO);
   const [tentou, setTentou] = useState<Partial<Record<keyof CadastroRapido, boolean>>>({});
   const [conferiu, setConferiu] = useState(false);
   const [negando, setNegando] = useState(false);
@@ -69,7 +64,7 @@ export function AcaoNovo({ pessoa, unidades, bloqueadaComMesmoNome, aoRegistrar 
 
   const confirmar = () => {
     setConferiu(true);
-    const liberadoPor = quemLiberou(escolha);
+    const liberadoPor = pessoaEscolhida(escolha);
     if (!cadastroCompleto() || !destino || !liberadoPor) return;
     registrar({ ...dados, unidade: destino.unidade, liberadoPor, idAutorizacao: null });
   };
@@ -111,7 +106,7 @@ export function AcaoNovo({ pessoa, unidades, bloqueadaComMesmoNome, aoRegistrar 
           erro={erroDe('unidade')}
           aoEscolher={(escolhida) => {
             setDestino(escolhida);
-            setEscolha(NINGUEM_LIBEROU);
+            setEscolha(NINGUEM_ESCOLHIDO);
             setConferiu(false);
             mudar({ unidade: escolhida.unidade });
           }}

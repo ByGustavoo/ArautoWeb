@@ -56,3 +56,8 @@ export function formatarMomento(dataHora: string, agora: string): string {
   const dia = dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : formatarDiaMes(dataHora);
   return `${dia} às ${formatarHora(dataHora)}`;
 }
+
+export function escreverMomento(dataHora: string, agora: string): string {
+  const momento = formatarMomento(dataHora, agora).replace(' às', ', às');
+  return /^\d/.test(momento) ? `em ${momento}` : momento;
+}

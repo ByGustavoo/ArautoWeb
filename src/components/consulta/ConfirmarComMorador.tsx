@@ -1,16 +1,16 @@
 import { useId } from 'react';
 import { Check, CircleAlert, Phone } from 'lucide-react';
 import { CampoTexto } from '@/components/ui/CampoTexto';
+import type { EscolhaDePessoa } from '@/regras/escolhaDePessoa';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
-import type { EscolhaDeQuemLiberou } from '@/regras/validacaoEntrada';
 import type { UnidadeResponseDTO } from '@/types/dto/consulta';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import styles from './Cracha.module.css';
 
 interface ConfirmarComMoradorProps {
   destino: UnidadeResponseDTO;
-  escolha: EscolhaDeQuemLiberou;
-  aoMudar: (escolha: EscolhaDeQuemLiberou) => void;
+  escolha: EscolhaDePessoa;
+  aoMudar: (escolha: EscolhaDePessoa) => void;
   erro: string | null;
 }
 

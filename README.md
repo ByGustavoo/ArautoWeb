@@ -41,7 +41,7 @@
 | Consulta | Porteiro e síndico | Construída |
 | Registrar entrada | Porteiro e síndico | Construída |
 | Entradas | Porteiro e síndico | A construir |
-| Encomendas | Porteiro e síndico | A construir |
+| Encomendas | Porteiro e síndico | Construída |
 | Autorizações e bloqueios | Porteiro e síndico | A construir |
 | Passagem de turno | Porteiro e síndico | A construir |
 | Unidades e moradores | Porteiro e síndico | A construir |
@@ -99,6 +99,18 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Autorizados:** quem tem autorização para hoje já vem com a unidade e com quem pediu marcados.
 
 * **Bloqueados:** a pessoa bloqueada mostra o crachá da Consulta no lugar do registro, e uma placa bloqueada impede a entrada.
+
+🔹 **Encomendas**
+
+* **Pendentes:** as mais antigas primeiro, com destaque a partir de 7 dias e busca por unidade, nome ou transportadora.
+
+* **Entregar:** o que é, o ciclo da encomenda, com chegada, quem recebeu e dias na portaria, e a marcação de quem está retirando, obrigatória para confirmar.
+
+* **Chegou encomenda:** unidade, destinatário, transportadora ou loja, volumes e descrição.
+
+* **Retiradas:** lista por dia com quem retirou, e ao lado o ciclo completo da encomenda, com o morador que buscou marcado.
+
+* **Contadores:** o menu, o sino e a Portaria acompanham cada chegada e cada retirada.
 
 🔹 **Menu e cabeçalho**
 
@@ -192,7 +204,7 @@ $ npm run test
 
 * **Data parada:** o sistema considera sempre 26/12/2026, às 14:32, para os números baterem entre as telas.
 
-* **Registros da sessão:** o que é registrado na Consulta e em Registrar entrada aparece na Portaria e some ao recarregar a página.
+* **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada e em Encomendas aparece na Portaria e some ao recarregar a página.
 
 * **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
 
@@ -217,13 +229,14 @@ src
 ├── components
 │   ├── comum       # Marca, placa de veículo, ramal e botão de tema
 │   ├── consulta    # Lista de pessoas, crachá com o status, ações e histórico
+│   ├── encomendas  # Listas de pendentes e retiradas, ciclo da encomenda e painéis
 │   ├── layout      # Menu lateral, cabeçalho, sino de avisos e menu do usuário
 │   ├── login       # Maquete animada do condomínio
 │   ├── portaria    # Atalhos, pendências, autorizados e últimas entradas
 │   ├── registro    # Três perguntas do registro de entrada
-│   └── ui          # Botão, campos, alternador, seletor de unidade, avisos, cartão e painel flutuante
+│   └── ui          # Botão, campos, abas, alternador, seletores, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
-├── hooks           # Busca de dados, registro de entradas, título da aba e preferências
+├── hooks           # Busca e envio de dados, registro de entradas, título da aba e preferências
 ├── layouts         # Moldura das telas, com menu e cabeçalho
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela

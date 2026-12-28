@@ -2,6 +2,7 @@ import { Building2, Package, PackageCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
+import { descreverEncomenda } from '@/regras/encomendas';
 import { caminhoDaUnidade, caminhoDasEncomendas } from '@/routes/caminhos';
 import type { PessoaConsultadaResponseDTO } from '@/types/dto/consulta';
 import { formatarDiaMes } from '@/utils/datas';
@@ -32,10 +33,10 @@ export function AcaoMorador({ pessoa: { nome, destino, encomendas } }: { pessoa:
           icone={Package}
           titulo={`Tem ${total} ${total === 1 ? 'encomenda' : 'encomendas'} para retirar`}
         >
-          {encomendas.map(({ id, volumes, transportadora, chegada }) => (
-            <p key={id}>
-              <b>{transportadora ? `${volumes} (${transportadora})` : volumes}</b>, que {volumes.startsWith('1 ') ? 'chegou' : 'chegaram'} em{' '}
-              {formatarDiaMes(chegada)}.
+          {encomendas.map((encomenda) => (
+            <p key={encomenda.id}>
+              <b>{descreverEncomenda(encomenda)}</b>, que {encomenda.volumes === 1 ? 'chegou' : 'chegaram'} em{' '}
+              {formatarDiaMes(encomenda.chegada)}.
             </p>
           ))}
         </Aviso>
@@ -52,7 +53,7 @@ export function AcaoMorador({ pessoa: { nome, destino, encomendas } }: { pessoa:
       </dl>
       <div className={styles.botoes}>
         {total > 0 ? (
-          <Botao tamanho="lg" icone={PackageCheck} onClick={() => navegar(caminhoDasEncomendas('entrega'))}>
+          <Botao tamanho="lg" icone={PackageCheck} onClick={() => navegar(caminhoDasEncomendas('entrega', encomendas[0]?.id))}>
             Entregar encomenda
           </Botao>
         ) : null}

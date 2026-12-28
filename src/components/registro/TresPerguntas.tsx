@@ -7,9 +7,12 @@ import { RegistroConcluido } from '@/components/consulta/RegistroConcluido';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoTexto } from '@/components/ui/CampoTexto';
+import { EscolhaDePessoa } from '@/components/ui/EscolhaDePessoa';
+import { EscolhaPorFichas } from '@/components/ui/EscolhaPorFichas';
 import { SeletorDeUnidade } from '@/components/ui/SeletorDeUnidade';
 import { useRegistroNaPortaria } from '@/hooks/useRegistroNaPortaria';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
+import { pessoaEscolhida } from '@/regras/escolhaDePessoa';
 import {
   autorizacaoEmUso,
   contarHistorico,
@@ -17,7 +20,7 @@ import {
   resumirHistorico,
 } from '@/regras/preenchimentoDaEntrada';
 import type { EstadoDaEntrada, FormularioDeEntrada } from '@/regras/preenchimentoDaEntrada';
-import { TAMANHO_MAXIMO_DO_NOME, quemLiberou, validarCadastro, validarQuemLiberou } from '@/regras/validacaoEntrada';
+import { TAMANHO_MAXIMO_DO_NOME, validarCadastro, validarQuemLiberou } from '@/regras/validacaoEntrada';
 import type { CadastroRapido } from '@/regras/validacaoEntrada';
 import { reconhecerPessoa } from '@/services/consultaService';
 import type { PessoaConsultadaResponseDTO, UnidadeResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
@@ -26,8 +29,6 @@ import { capitalizarNome } from '@/utils/capitalizarNome';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { formatarPlaca } from '@/utils/placas';
-import { EscolhaDeEmpresa } from './EscolhaDeEmpresa';
-import { EscolhaDeQuemLiberou } from './EscolhaDeQuemLiberou';
 import { Passo } from './Passo';
 import styles from './Registro.module.css';
 
@@ -43,6 +44,7 @@ interface TresPerguntasProps {
   aoRegistrarOutra: () => void;
 }
 
+const EMPRESAS = ['iFood', 'Rappi', 'Mercado Livre', 'Amazon', 'Correios'];
 const ORDEM_DOS_CAMPOS = ['nome', 'placa', 'documento', 'unidade'] as const;
 
 export function TresPerguntas({
@@ -100,7 +102,7 @@ export function TresPerguntas({
   const confirmar = async () => {
     setUnidadeConferida(chave);
     if (!cadastroCompleto() || !formulario.unidade) return;
-    const liberadoPor = quemLiberou(escolha);
+    const liberadoPor = pessoaEscolhida(escolha);
     if (!liberadoPor) {
       const campo = escolha.outraPessoa ? 'input:not([type="radio"])' : 'input';
       passoDeQuemLiberou.current?.querySelector<HTMLInputElement>(campo)?.focus();
@@ -160,7 +162,13 @@ export function TresPerguntas({
           onBlur={conferirAoSair('placa')}
         />
         {ehEntregador ? (
-          <EscolhaDeEmpresa empresa={formulario.empresa} aoMudar={(empresa) => mudar({ empresa })} />
+          <EscolhaPorFichas
+            rotulo="Empresa ou aplicativo"
+            rotuloDaOutra="Nome da empresa"
+            opcoes={EMPRESAS}
+            valor={formulario.empresa}
+            aoMudar={(empresa) => mudar({ empresa })}
+          />
         ) : (
           <CampoTexto
             id={`${prefixo}-documento`}
@@ -251,8 +259,13 @@ export function TresPerguntas({
         ) : (
           <>
             {destino ? (
-              <EscolhaDeQuemLiberou
-                moradores={destino.moradores}
+              <EscolhaDePessoa
+                rotulo="Quem liberou?"
+                rotuloDaOutra="Nome de quem liberou"
+                pessoas={destino.moradores.map(({ nome, titular }) => ({
+                  nome,
+                  detalhe: titular ? 'Titular' : 'Mora na unidade',
+                }))}
                 escolha={escolha}
                 aoMudar={(nova) => aoMudar((atual) => ({ ...atual, escolha: nova }))}
                 erro={unidadeConferida === chave ? validarQuemLiberou(escolha) : null}

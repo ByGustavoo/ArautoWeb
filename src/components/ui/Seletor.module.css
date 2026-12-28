@@ -1,0 +1,39 @@
+.botao {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
+.botao:focus-visible {
+  border-color: var(--accent);
+  border-radius: var(--radius-sm);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.botao:disabled {
+  background-color: var(--surface-muted);
+  cursor: not-allowed;
+}
+
+.botao:disabled svg {
+  cursor: inherit;
+  opacity: 0.5;
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vazio {
+  color: var(--text-subtle);
+}
+
+.opcao span {
+  color: var(--text);
+}

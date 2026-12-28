@@ -9,10 +9,11 @@
 .opcao {
   position: relative;
   display: flex;
-  flex: 1 0 auto;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  min-width: max-content;
   height: max(38px, var(--tap-size));
   padding-inline: 18px;
   border-radius: 7px;
@@ -51,4 +52,19 @@
 
 .opcao svg {
   flex-shrink: 0;
+}
+
+@media (max-width: 599px) {
+  .opcao {
+    flex-basis: auto;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: var(--fs-base);
+  }
+}
+
+@media (max-width: 359px) {
+  .opcao svg {
+    display: none;
+  }
 }

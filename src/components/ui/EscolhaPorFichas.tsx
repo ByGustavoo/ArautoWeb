@@ -1,24 +1,25 @@
 import { useId, useState } from 'react';
 import { Check } from 'lucide-react';
-import { CampoTexto } from '@/components/ui/CampoTexto';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
-import styles from './Registro.module.css';
+import { CampoTexto } from './CampoTexto';
+import styles from './EscolhaPorFichas.module.css';
 
-const EMPRESAS = ['iFood', 'Rappi', 'Mercado Livre', 'Amazon', 'Correios'];
-
-interface EscolhaDeEmpresaProps {
-  empresa: string;
-  aoMudar: (empresa: string) => void;
+interface EscolhaPorFichasProps {
+  rotulo: string;
+  rotuloDaOutra: string;
+  opcoes: string[];
+  valor: string;
+  aoMudar: (valor: string) => void;
 }
 
-export function EscolhaDeEmpresa({ empresa, aoMudar }: EscolhaDeEmpresaProps) {
+export function EscolhaPorFichas({ rotulo, rotuloDaOutra, opcoes, valor, aoMudar }: EscolhaPorFichasProps) {
   const idRotulo = useId();
   const [digitando, setDigitando] = useState(false);
-  const outra = digitando || (empresa !== '' && !EMPRESAS.includes(empresa));
+  const outra = digitando || (valor !== '' && !opcoes.includes(valor));
 
   const alternar = (nome: string) => {
     setDigitando(false);
-    aoMudar(!outra && empresa === nome ? '' : nome);
+    aoMudar(!outra && valor === nome ? '' : nome);
   };
   const alternarOutra = () => {
     setDigitando(!outra);
@@ -26,23 +27,23 @@ export function EscolhaDeEmpresa({ empresa, aoMudar }: EscolhaDeEmpresaProps) {
   };
 
   return (
-    <div className={styles.empresa} role="group" aria-labelledby={idRotulo}>
+    <div className={styles.grupo} role="group" aria-labelledby={idRotulo}>
       <p className={styles.rotulo} id={idRotulo}>
-        Empresa ou aplicativo <span>(opcional)</span>
+        {rotulo} <span>(opcional)</span>
       </p>
       <div className={styles.fichas}>
-        {EMPRESAS.map((nome) => (
-          <Ficha key={nome} rotulo={nome} marcada={!outra && empresa === nome} aoClicar={() => alternar(nome)} />
+        {opcoes.map((nome) => (
+          <Ficha key={nome} rotulo={nome} marcada={!outra && valor === nome} aoClicar={() => alternar(nome)} />
         ))}
         <Ficha rotulo="Outra" marcada={outra} aoClicar={alternarOutra} />
       </div>
       {outra ? (
         <CampoTexto
-          rotulo="Nome da empresa"
+          rotulo={rotuloDaOutra}
           maxLength={TAMANHO_MAXIMO_DO_NOME}
           autoComplete="off"
           autoFocus={digitando}
-          value={empresa}
+          value={valor}
           onChange={(evento) => {
             setDigitando(true);
             aoMudar(evento.target.value);

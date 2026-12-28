@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Ramal } from '@/components/comum/Ramal';
 import { ROTULO_DA_CATEGORIA } from '@/constants/recados';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
-import { DIAS_PARA_DESTACAR_ENCOMENDA, descreverEspera } from '@/regras/encomendas';
+import { DIAS_PARA_DESTACAR_ENCOMENDA, descreverEspera, descreverVolumes } from '@/regras/encomendas';
 import { caminhos } from '@/routes/caminhos';
 import type { EncomendaPendenteResponseDTO, RecadoResponseDTO } from '@/types/dto/portaria';
 import { formatarMomento } from '@/utils/datas';
@@ -52,12 +52,12 @@ export function PendenciasDaPortaria({ recados, encomendas }: PendenciasDaPortar
         }
       >
         <ul className={styles.encomendas}>
-          {encomendas.map(({ id, unidade, destinatario, volumes, diasParada, ramal }) => (
+          {encomendas.map(({ id, unidade, destinatario, volumes, descricao, diasParada, ramal }) => (
             <li key={id}>
               <div className={styles.encomenda}>
                 <strong>{formatarUnidade(unidade)}</strong>
                 <p className={styles.detalhe}>
-                  {destinatario}, {volumes},{' '}
+                  {destinatario}, {descreverVolumes({ volumes, descricao })},{' '}
                   <span className={diasParada >= DIAS_PARA_DESTACAR_ENCOMENDA ? styles.parada : styles.dias}>
                     {descreverEspera(diasParada)}
                   </span>

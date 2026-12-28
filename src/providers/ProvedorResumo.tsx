@@ -8,6 +8,7 @@ interface EstadoDoResumo {
   dados: ResumoPortariaResponseDTO | null;
   falhou: boolean;
   tentarDeNovo: () => void;
+  atualizar: () => Promise<void>;
 }
 
 const ContextoResumo = createContext<EstadoDoResumo | null>(null);
