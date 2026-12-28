@@ -57,9 +57,11 @@
   line-height: 1.2;
 }
 
-.brandTagline {
+.condominio {
+  overflow: hidden;
   font-size: var(--fs-xs);
-  color: var(--text-subtle);
+  color: var(--text-muted);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -357,6 +359,11 @@
   .collapsed .item {
     justify-content: flex-start;
     padding-inline: var(--space-3);
+  }
+
+  .condominio {
+    line-height: 1.25;
+    white-space: normal;
   }
 
   .closeMobile {

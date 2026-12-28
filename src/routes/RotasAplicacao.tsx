@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LayoutAplicacao } from '@/layouts/LayoutAplicacao';
+import { PaginaConsulta } from '@/pages/consulta/PaginaConsulta';
 import { PaginaLogin } from '@/pages/login/PaginaLogin';
 import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
 import { PaginaProvisoria } from '@/pages/provisoria/PaginaProvisoria';
@@ -8,13 +9,13 @@ import { caminhos, telaInicial } from './caminhos';
 import { RotaProtegida } from './RotaProtegida';
 
 const PROVISORIAS = [
-  { caminho: caminhos.consulta, titulo: 'Consulta' },
   { caminho: caminhos.registrarEntrada, titulo: 'Registrar entrada' },
   { caminho: caminhos.entradas, titulo: 'Entradas' },
   { caminho: caminhos.encomendas, titulo: 'Encomendas' },
   { caminho: caminhos.autorizacoes, titulo: 'Autorizações e bloqueios' },
   { caminho: caminhos.passagemDeTurno, titulo: 'Passagem de turno' },
   { caminho: caminhos.unidades, titulo: 'Unidades e moradores' },
+  { caminho: caminhos.unidade, titulo: 'Página da unidade' },
 ];
 
 const PROVISORIAS_DO_SINDICO = [
@@ -34,6 +35,7 @@ export function RotasAplicacao() {
       <Route path={caminhos.login} element={usuario ? <Navigate to={inicio} replace /> : <PaginaLogin />} />
       <Route element={<LayoutAplicacao />}>
         <Route path={caminhos.portaria} element={<PaginaPortaria />} />
+        <Route path={caminhos.consulta} element={<PaginaConsulta />} />
         {PROVISORIAS.map(({ caminho, titulo }) => (
           <Route key={caminho} path={caminho} element={<PaginaProvisoria titulo={titulo} />} />
         ))}

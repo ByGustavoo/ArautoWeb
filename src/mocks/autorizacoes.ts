@@ -8,6 +8,8 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     unidade: { bloco: 'C', apartamento: '201' },
     validade: { tipo: 'UM_DIA', dia: '2026-12-26' },
     quemPediu: 'Regina Vasques',
+    registradaPor: 'Joana Melo',
+    registradaEm: '2026-12-25T20:14',
     entrouEm: null,
   },
   {
@@ -17,6 +19,8 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     unidade: { casa: '08' },
     validade: { tipo: 'PERIODO', inicio: '2026-12-24', fim: '2026-12-28' },
     quemPediu: 'Ivo Sampaio',
+    registradaPor: 'Marcos Ribeiro',
+    registradaEm: '2026-12-23T16:08',
     entrouEm: null,
   },
   {
@@ -26,6 +30,8 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     unidade: { bloco: 'A', apartamento: '102' },
     validade: { tipo: 'UM_DIA', dia: '2026-12-26' },
     quemPediu: 'Célia Barros',
+    registradaPor: 'Marcos Ribeiro',
+    registradaEm: '2026-12-26T09:12',
     entrouEm: null,
   },
   {
@@ -35,6 +41,8 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     unidade: { bloco: 'B', apartamento: '702' },
     validade: { tipo: 'PERIODO', inicio: '2026-12-26', fim: '2026-12-30' },
     quemPediu: 'Rui Teixeira',
+    registradaPor: 'Antônio Farias',
+    registradaEm: '2026-12-25T11:30',
     entrouEm: null,
   },
   {
@@ -44,6 +52,8 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     unidade: { bloco: 'B', apartamento: '304' },
     validade: { tipo: 'UM_DIA', dia: '2026-12-26' },
     quemPediu: 'Renata Dias',
+    registradaPor: 'Marcos Ribeiro',
+    registradaEm: '2026-12-26T08:55',
     entrouEm: '2026-12-26T14:21',
   },
   {
@@ -53,6 +63,8 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     unidade: { bloco: 'A', apartamento: '503' },
     validade: { tipo: 'DIAS_DA_SEMANA', dias: [2, 6] },
     quemPediu: 'Lúcia Neri',
+    registradaPor: 'Helena Prado',
+    registradaEm: '2026-09-14T10:20',
     entrouEm: '2026-12-26T08:05',
   },
 ];

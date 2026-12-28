@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { SimboloMarca } from '@/components/comum/SimboloMarca';
-import { NOME_APLICACAO, SLOGAN_APLICACAO } from '@/constants/aplicacao';
+import { NOME_APLICACAO } from '@/constants/aplicacao';
 import { navegacaoDoPerfil } from '@/constants/navegacao';
 import type { ItemNavegacao } from '@/constants/navegacao';
+import { NOME_CONDOMINIO } from '@/mocks/condominio';
 import { useResumo } from '@/providers/ProvedorResumo';
 import type { PerfilUsuario } from '@/types/dto/usuario';
 import { manterTabDentro } from '@/utils/foco';
@@ -66,7 +67,7 @@ export function MenuLateral({
           </span>
           <span className={styles.brandText}>
             <span className={styles.brandName}>{NOME_APLICACAO}</span>
-            <span className={styles.brandTagline}>{SLOGAN_APLICACAO}</span>
+            <span className={styles.condominio}>{NOME_CONDOMINIO}</span>
           </span>
           <button
             ref={botaoFechar}

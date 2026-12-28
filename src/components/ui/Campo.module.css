@@ -17,6 +17,11 @@
   font-weight: 500;
 }
 
+.opcional {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
 .controle {
   display: flex;
   align-items: center;

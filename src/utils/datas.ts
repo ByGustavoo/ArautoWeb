@@ -20,7 +20,27 @@ export function formatarDiaMes(data: string): string {
   return `${data.slice(8, 10)}/${data.slice(5, 7)}`;
 }
 
-export function formatarAgora(dataHora: string): string {
+const DIAS_CURTOS = ['Dom.', 'Seg.', 'Ter.', 'Qua.', 'Qui.', 'Sex.', 'Sáb.'];
+
+function diaDaSemanaCurto(data: string): string {
+  return DIAS_CURTOS[new Date(meiaNoiteUtc(data)).getUTCDay()] ?? '';
+}
+
+export function formatarDiaCurto(data: string): string {
+  return `${diaDaSemanaCurto(data)}, ${formatarDiaMes(data)}`;
+}
+
+export function formatarData(data: string): string {
+  return `${formatarDiaMes(data)}/${data.slice(0, 4)}`;
+}
+
+export function formatarDiaDaVisita(dataHora: string, agora: string): string {
+  if (diasEntre(dataHora, agora) === 0) return 'Hoje';
+  if (dataHora.slice(0, 4) !== agora.slice(0, 4)) return formatarData(dataHora);
+  return `${diaDaSemanaCurto(dataHora)} ${formatarDiaMes(dataHora)}`;
+}
+
+export function formatarDiaPorExtenso(dataHora: string): string {
   const texto = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
     day: 'numeric',
@@ -28,7 +48,7 @@ export function formatarAgora(dataHora: string): string {
     timeZone: 'UTC',
   }).format(meiaNoiteUtc(dataHora));
   const dia = texto.replace('-feira', '');
-  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}, ${formatarHora(dataHora)}`;
+  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}`;
 }
 
 export function formatarMomento(dataHora: string, agora: string): string {

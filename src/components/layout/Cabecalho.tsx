@@ -1,13 +1,13 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Menu, Moon, Plus, Search, Sun } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { useBuscaNoPortao } from '@/hooks/useBuscaNoPortao';
-import { NOME_CONDOMINIO } from '@/mocks/condominio';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useTema } from '@/providers/ProvedorTema';
 import { caminhos } from '@/routes/caminhos';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
-import { formatarAgora } from '@/utils/datas';
+import { formatarDiaCurto, formatarDiaPorExtenso, formatarHora } from '@/utils/datas';
+import { juntarClasses } from '@/utils/juntarClasses';
 import { MenuDoUsuario } from './MenuDoUsuario';
 import { SinoDeAvisos } from './SinoDeAvisos';
 import styles from './Cabecalho.module.css';
@@ -21,6 +21,7 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
   const { tema, alternarTema } = useTema();
   const { pathname } = useLocation();
   const navegar = useNavigate();
+  const temBusca = pathname !== caminhos.portaria;
   const IconeDoTema = tema === 'dark' ? Sun : Moon;
 
   return (
@@ -30,14 +31,13 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
           <Menu size={20} strokeWidth={2} />
         </button>
 
-        {pathname === caminhos.portaria ? (
-          <div className={styles.local}>
-            <strong>{NOME_CONDOMINIO}</strong>
-            <span>{formatarAgora(AGORA_FICTICIO)}</span>
-          </div>
-        ) : (
-          <BuscaDoCabecalho key={pathname} />
-        )}
+        <time className={juntarClasses(styles.agora, temBusca && styles.agoraComBusca)} dateTime={AGORA_FICTICIO}>
+          <strong>{formatarHora(AGORA_FICTICIO)}</strong>
+          <span className={styles.dia}>{formatarDiaPorExtenso(AGORA_FICTICIO)}</span>
+          <span className={styles.diaCurto}>{formatarDiaCurto(AGORA_FICTICIO)}</span>
+        </time>
+
+        {temBusca ? <BuscaDoCabecalho key={pathname} /> : null}
 
         <div className={styles.actions}>
           <SinoDeAvisos />
@@ -69,7 +69,8 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
 }
 
 function BuscaDoCabecalho() {
-  const { busca, setBusca, campo, enviar } = useBuscaNoPortao();
+  const [parametros] = useSearchParams();
+  const { busca, setBusca, campo, enviar } = useBuscaNoPortao(parametros.get('busca') ?? '');
 
   return (
     <form className={styles.busca} role="search" onSubmit={enviar}>

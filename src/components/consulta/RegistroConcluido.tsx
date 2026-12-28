@@ -1,0 +1,47 @@
+import { useEffect, useRef } from 'react';
+import { Ban, CircleCheck } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Aviso } from '@/components/ui/Aviso';
+import { Botao } from '@/components/ui/Botao';
+import { caminhos } from '@/routes/caminhos';
+import type { VisitaResponseDTO } from '@/types/dto/consulta';
+import { formatarHora } from '@/utils/datas';
+import { formatarUnidade } from '@/utils/formatarUnidade';
+import styles from './Cracha.module.css';
+
+export function RegistroConcluido({ registro }: { registro: VisitaResponseDTO }) {
+  const navegar = useNavigate();
+  const aviso = useRef<HTMLDivElement>(null);
+  const { nome, dataHora, unidade, morador, negada } = registro;
+  const hora = formatarHora(dataHora);
+
+  useEffect(() => {
+    aviso.current?.focus({ preventScroll: true });
+    aviso.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
+
+  return (
+    <div className={styles.acao}>
+      <h2>Registro feito</h2>
+      {negada ? (
+        <Aviso ref={aviso} tom="negativo" icone={Ban} titulo="Entrada negada registrada" role="status">
+          <p>
+            A tentativa de <b>{nome}</b> ficou no histórico, às {hora}.
+          </p>
+        </Aviso>
+      ) : (
+        <Aviso ref={aviso} tom="positivo" icone={CircleCheck} titulo="Entrada registrada" role="status">
+          <p>
+            <b>{nome}</b> entrou às {hora}
+            {unidade ? `, para a ${formatarUnidade(unidade)}` : ''}. Quem liberou: {morador}.
+          </p>
+        </Aviso>
+      )}
+      <div className={styles.botoes}>
+        <Botao tamanho="lg" onClick={() => navegar(caminhos.portaria)}>
+          Voltar para a Portaria
+        </Botao>
+      </div>
+    </div>
+  );
+}

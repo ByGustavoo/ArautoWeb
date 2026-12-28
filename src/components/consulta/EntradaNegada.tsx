@@ -1,0 +1,49 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { Ban } from 'lucide-react';
+import { Botao } from '@/components/ui/Botao';
+import { CampoTexto } from '@/components/ui/CampoTexto';
+import { TAMANHO_MAXIMO_DO_MOTIVO } from '@/regras/validacaoEntrada';
+import { juntarClasses } from '@/utils/juntarClasses';
+import styles from './Cracha.module.css';
+
+interface EntradaNegadaProps {
+  enviando: boolean;
+  aoNegar: (motivo: string | null) => void;
+  aoVoltar?: () => void;
+}
+
+export function EntradaNegada({ enviando, aoNegar, aoVoltar }: EntradaNegadaProps) {
+  const [motivo, setMotivo] = useState('');
+
+  const enviar = (evento: FormEvent) => {
+    evento.preventDefault();
+    if (!enviando) aoNegar(motivo.trim() || null);
+  };
+
+  return (
+    <form className={juntarClasses(styles.acao, !aoVoltar && styles.acaoInterna)} onSubmit={enviar}>
+      {aoVoltar ? <h2>Entrada negada</h2> : null}
+      <CampoTexto
+        rotulo="O que aconteceu agora"
+        opcional
+        placeholder={aoVoltar ? 'Ex.: o morador não reconheceu' : 'Ex.: insistiu em entrar'}
+        maxLength={TAMANHO_MAXIMO_DO_MOTIVO}
+        autoComplete="off"
+        autoFocus={Boolean(aoVoltar)}
+        value={motivo}
+        onChange={(evento) => setMotivo(evento.target.value)}
+      />
+      <div className={styles.botoes}>
+        <Botao type="submit" variante="danger" tamanho="lg" icone={Ban} carregando={enviando}>
+          Registrar entrada negada
+        </Botao>
+        {aoVoltar ? (
+          <Botao variante="secondary" tamanho="lg" onClick={aoVoltar}>
+            Voltar
+          </Botao>
+        ) : null}
+      </div>
+    </form>
+  );
+}

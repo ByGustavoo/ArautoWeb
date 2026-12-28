@@ -1,5 +1,7 @@
 import type { TipoPessoa } from '@/types/dto/portaria';
 import type { PerfilUsuario } from '@/types/dto/usuario';
+import type { Unidade } from '@/types/unidade';
+import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 
 export const caminhos = {
   login: '/login',
@@ -12,6 +14,7 @@ export const caminhos = {
   autorizacoes: '/autorizacoes',
   passagemDeTurno: '/passagem-de-turno',
   unidades: '/unidades',
+  unidade: '/unidades/:unidade',
   importar: '/importar',
   relatorios: '/relatorios',
   registroDeAcoes: '/registro-de-acoes',
@@ -36,4 +39,8 @@ export function caminhoDoRegistroAutorizado(idAutorizacao: number): string {
 
 export function caminhoDasEncomendas(painel: 'entrega' | 'chegada'): string {
   return `${caminhos.encomendas}?painel=${painel}`;
+}
+
+export function caminhoDaUnidade(unidade: Unidade): string {
+  return `${caminhos.unidades}/${chaveDaUnidade(unidade)}`;
 }

@@ -6,6 +6,7 @@ import styles from './Campo.module.css';
 
 export interface CampoTextoProps extends InputHTMLAttributes<HTMLInputElement> {
   rotulo: string;
+  opcional?: boolean;
   erro?: string;
   invalido?: boolean;
   tamanho?: 'md' | 'lg';
@@ -13,7 +14,7 @@ export interface CampoTextoProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function CampoTexto(
-  { rotulo, erro, invalido = false, tamanho = 'md', acao, className, id, ...rest },
+  { rotulo, opcional = false, erro, invalido = false, tamanho = 'md', acao, className, id, ...rest },
   ref,
 ) {
   const idGerado = useId();
@@ -26,6 +27,7 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function
       <div className={styles.topo}>
         <label className={styles.rotulo} htmlFor={idCampo}>
           {rotulo}
+          {opcional ? <span className={styles.opcional}> (opcional)</span> : null}
         </label>
         {erro ? (
           <p className={styles.erro} id={idErro}>

@@ -38,7 +38,7 @@
 |---|---|---|
 | Login | Todos | Construída |
 | Portaria | Porteiro e síndico | Construída |
-| Consulta | Porteiro e síndico | A construir |
+| Consulta | Porteiro e síndico | Construída |
 | Registrar entrada | Porteiro e síndico | A construir |
 | Entradas | Porteiro e síndico | A construir |
 | Encomendas | Porteiro e síndico | A construir |
@@ -52,7 +52,7 @@
 | Registro de ações | Só síndico | A construir |
 | Usuários do sistema | Só síndico | A construir |
 
-As telas a construir já têm endereço e abrem uma página provisória, menos a Página da unidade.
+As telas a construir já têm endereço e abrem uma página provisória.
 
 <br>
 
@@ -78,7 +78,21 @@ As telas a construir já têm endereço e abrem uma página provisória, menos a
 
 * **Últimas entradas:** hora, nome, tipo, placa e unidade.
 
+🔹 **Consulta**
+
+* **Status em destaque:** autorizado, bloqueado, já conhecido, novo ou morador, com o que fazer em cada caso.
+
+* **Nomes parecidos:** a lista mostra quem tem nome próximo, com unidade e placa, para não confundir as pessoas.
+
+* **Confirmar com o morador:** ramal grande e a marcação de quem liberou, obrigatória para registrar.
+
+* **Cadastro rápido:** pessoa nova com nome e unidade; placa e documento são opcionais, e uma placa bloqueada impede o registro.
+
+* **Histórico de visitas:** quando veio, quem visitou e qual porteiro atendeu, com as entradas negadas em vermelho.
+
 🔹 **Menu e cabeçalho**
+
+* **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
 
 * **Sino de avisos:** encomendas paradas há 7 dias ou mais, com o ramal para interfonar.
 
@@ -168,6 +182,8 @@ $ npm run test
 
 * **Data parada:** o sistema considera sempre 26/12/2026, às 14:32, para os números baterem entre as telas.
 
+* **Registros da sessão:** o que é registrado na Consulta aparece na Portaria e some ao recarregar a página.
+
 * **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
 
 <br>
@@ -190,22 +206,23 @@ $ npm run test
 src
 ├── components
 │   ├── comum       # Marca, placa de veículo, ramal e botão de tema
+│   ├── consulta    # Lista de pessoas, crachá com o status, ações e histórico
 │   ├── layout      # Menu lateral, cabeçalho, sino de avisos e menu do usuário
 │   ├── login       # Maquete animada do condomínio
 │   ├── portaria    # Atalhos, pendências, autorizados e últimas entradas
-│   └── ui          # Botão, campos, cartão, carregamento e painel flutuante
-├── constants       # Nome do sistema, navegação por perfil e categorias de recado
-├── hooks           # Busca de dados, painel flutuante, título da aba e preferências
+│   └── ui          # Botão, campos, seletor de unidade, avisos, cartão e painel flutuante
+├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
+├── hooks           # Busca de dados, registro de entradas, título da aba e preferências
 ├── layouts         # Moldura das telas, com menu e cabeçalho
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno e encomendas, com testes
+├── regras          # Regras de login, turno, encomendas, busca, status e cadastro, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login
 ├── types           # DTOs e tipos do domínio
-└── utils           # Datas, unidades, iniciais, foco e classes
+└── utils           # Datas, unidades, placas, nomes, foco e classes
 ```
 
 <br>

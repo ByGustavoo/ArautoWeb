@@ -24,6 +24,8 @@ export interface AutorizacaoResponseDTO {
   unidade: Unidade;
   validade: ValidadeAutorizacao;
   quemPediu: string;
+  registradaPor: string;
+  registradaEm: string;
   entrouEm: string | null;
 }
 

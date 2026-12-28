@@ -1,0 +1,36 @@
+.selo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.AUTORIZADO {
+  background-color: var(--positive-soft);
+  color: var(--positive);
+}
+
+.BLOQUEADO {
+  background-color: var(--negative-soft);
+  color: var(--negative);
+}
+
+.CONHECIDO {
+  background-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.NOVO {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.MORADOR {
+  background-color: var(--neutral-soft);
+  color: var(--text);
+}

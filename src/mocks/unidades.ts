@@ -1,0 +1,90 @@
+import type { UnidadeResponseDTO, VeiculoResponseDTO } from '@/types/dto/consulta';
+import type { Unidade } from '@/types/unidade';
+import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
+import { ramalFicticio } from './ramais';
+
+const BLOCOS = ['A', 'B', 'C'];
+const ANDARES = 7;
+const APARTAMENTOS_POR_ANDAR = 6;
+const CASAS = 12;
+
+const MORADORES_CONHECIDOS: Record<string, string[]> = {
+  'a-101': ['Olívia Ramos', 'Jorge Ramos'],
+  'a-102': ['Célia Barros', 'Nilton Barros', 'Bia Barros'],
+  'a-103': ['Davi Fontes'],
+  'a-104': [],
+  'a-105': ['Cecília Nunes', 'Otto Nunes', 'Clara Nunes', 'Ravi Nunes'],
+  'a-106': ['Hélio Matos', 'Dora Matos'],
+  'a-201': ['Priscila Góes', 'Ciro Góes'],
+  'a-202': ['Samir Haddad', 'Leila Haddad', 'Omar Haddad', 'Nadir Haddad', 'Zaira Haddad'],
+  'a-203': ['Eunice Rocha'],
+  'a-204': ['Tomás Vidal', 'Iara Vidal', 'Gael Vidal'],
+  'a-205': ['Lara Pires', 'Otelo Pires'],
+  'a-206': ['Bento Aguiar', 'Sílvia Aguiar'],
+  'a-306': ['Júlio Amaral', 'Vânia Amaral'],
+  'a-405': ['Denise Lessa', 'Patrícia Lessa'],
+  'a-503': ['Lúcia Neri', 'Caio Neri'],
+  'b-101': ['Marta Siqueira'],
+  'b-304': ['Renata Dias', 'Pedro Dias', 'Alice Dias'],
+  'b-506': ['Artur Gomes', 'Nina Gomes'],
+  'b-603': ['Leandra Pires'],
+  'b-702': ['Rui Teixeira', 'Elza Teixeira'],
+  'c-105': ['Milena Castro', 'Igor Castro'],
+  'c-201': ['Regina Vasques', 'Sérgio Vasques'],
+  'c-304': ['Edson Falcone', 'Lia Falcone'],
+  'c-402': ['Nádia Porto'],
+  'c-604': ['Fernanda Lopes', 'Bruno Lopes', 'Sofia Lopes'],
+  'c-703': ['Mariana Teles', 'Hugo Teles'],
+  'casa-03': ['Hugo Sales', 'Inês Sales'],
+  'casa-08': ['Ivo Sampaio', 'Teresa Sampaio', 'Luca Sampaio'],
+};
+
+const VEICULOS_CONHECIDOS: Record<string, VeiculoResponseDTO[]> = {
+  'a-102': [{ modelo: 'Fiat Argo branco', placa: 'RTB5C20' }],
+  'b-304': [{ modelo: 'Honda HR-V prata', placa: 'QNX3C58' }],
+  'c-201': [{ modelo: 'Toyota Corolla preto', placa: 'FZK-9012' }],
+  'casa-08': [
+    { modelo: 'Jeep Compass cinza', placa: 'SGP4D71' },
+    { modelo: 'Volkswagen Polo azul', placa: 'GKM-4478' },
+  ],
+};
+
+const VAGAS_CONHECIDAS: Record<string, string[]> = { 'b-304': ['47', '48'] };
+
+const NOMES = ['Adriana', 'Caetano', 'Débora', 'Emílio', 'Flávia', 'Gilberto', 'Heitor', 'Ingrid', 'Joel', 'Kelly', 'Murilo', 'Noemi', 'Raul', 'Simone', 'Téo', 'Úrsula', 'Vítor', 'Yara', 'Zélia'];
+const SOBRENOMES = ['Abreu', 'Brandão', 'Campos', 'Duarte', 'Esteves', 'Franco', 'Guerra', 'Henriques', 'Jardim', 'Klein', 'Lacerda', 'Moura', 'Novaes'];
+
+const TODAS: Unidade[] = [
+  ...BLOCOS.flatMap((bloco) =>
+    Array.from({ length: ANDARES * APARTAMENTOS_POR_ANDAR }, (_, indice) => ({
+      bloco,
+      apartamento: `${Math.floor(indice / APARTAMENTOS_POR_ANDAR) + 1}0${(indice % APARTAMENTOS_POR_ANDAR) + 1}`,
+    })),
+  ),
+  ...Array.from({ length: CASAS }, (_, indice) => ({ casa: String(indice + 1).padStart(2, '0') })),
+];
+
+function moradoresInventados(indice: number): string[] {
+  const sobrenome = SOBRENOMES[(indice * 5) % SOBRENOMES.length];
+  return Array.from({ length: 1 + (indice % 4) }, (_, posicao) => `${NOMES[(indice * 7 + posicao * 3) % NOMES.length]} ${sobrenome}`);
+}
+
+export const UNIDADES: readonly UnidadeResponseDTO[] = TODAS.map((unidade, indice) => {
+  const chave = chaveDaUnidade(unidade);
+  return {
+    unidade,
+    ramal: ramalFicticio(unidade),
+    moradores: (MORADORES_CONHECIDOS[chave] ?? moradoresInventados(indice)).map((nome, posicao) => ({
+      nome,
+      titular: posicao === 0,
+    })),
+    veiculos: VEICULOS_CONHECIDOS[chave] ?? [],
+    vagas: VAGAS_CONHECIDAS[chave] ?? ['casa' in unidade ? 'Na garagem da casa' : String(indice + 101)],
+  };
+});
+
+export function acharUnidade(unidade: Unidade | null): UnidadeResponseDTO | null {
+  if (!unidade) return null;
+  const chave = chaveDaUnidade(unidade);
+  return UNIDADES.find((candidata) => chaveDaUnidade(candidata.unidade) === chave) ?? null;
+}
