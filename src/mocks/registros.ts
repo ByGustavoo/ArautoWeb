@@ -1,11 +1,13 @@
-import type { BloqueioResponseDTO } from '@/types/dto/consulta';
+import type { BloqueioResponseDTO, UnidadeResponseDTO } from '@/types/dto/consulta';
 import type { RetiradaResponseDTO } from '@/types/dto/encomendas';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { AutorizacaoResponseDTO, EncomendaResponseDTO, TurnoResponseDTO } from '@/types/dto/portaria';
+import type { Unidade } from '@/types/unidade';
 import { AUTORIZACOES } from './autorizacoes';
 import { BLOQUEIOS } from './bloqueios';
 import { RECADOS } from './recados';
 import { TURNO_ATUAL } from './turno';
+import { UNIDADES } from './unidades';
 import type { PessoaFicticia } from './visitas';
 
 export const REGISTROS_DA_SESSAO = {
@@ -21,5 +23,7 @@ export const REGISTROS_DA_SESSAO = {
   recados: [...RECADOS],
   reaberturas: [] as { idRecado: number; resolucao: { por: string; em: string }; por: string; em: string }[],
   turno: TURNO_ATUAL,
+  unidades: [...UNIDADES] as UnidadeResponseDTO[],
+  cadastrosDeUnidades: [] as { unidade: Unidade; por: string; em: string }[],
   turnosPassados: [] as { turno: TurnoResponseDTO; por: string; em: string }[],
 };

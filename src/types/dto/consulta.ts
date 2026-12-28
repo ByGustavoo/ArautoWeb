@@ -5,6 +5,7 @@ export type StatusConsulta = 'AUTORIZADO' | 'BLOQUEADO' | 'CONHECIDO' | 'NOVO' |
 
 export interface MoradorResponseDTO {
   nome: string;
+  telefone: string | null;
   titular: boolean;
 }
 

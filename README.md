@@ -44,7 +44,7 @@
 | Encomendas | Porteiro e síndico | Construída |
 | Autorizações e bloqueios | Porteiro e síndico | Construída |
 | Passagem de turno | Porteiro e síndico | Construída |
-| Unidades e moradores | Porteiro e síndico | A construir |
+| Unidades e moradores | Porteiro e síndico | Construída |
 | Página da unidade | Porteiro e síndico | A construir |
 | Dashboard | Só síndico | A construir |
 | Importar planilha | Só síndico | A construir |
@@ -143,6 +143,14 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Recados novos:** o contador do menu é de cada pessoa e some quando ela abre a tela.
 
 * **Passar o turno:** só quem está no turno, a qualquer hora, com o aviso de quanto falta. O sistema volta para o Login já com o usuário de quem assume.
+
+🔹 **Unidades e moradores**
+
+* **Cartões:** titular, quantos moram ali, ramal, veículos e encomendas para retirar, com filtro por bloco e casas.
+
+* **Busca:** por unidade, morador ou placa, mostrando no cartão quem foi encontrado.
+
+* **Nova unidade:** só o síndico cadastra, com ramal sugerido, titular opcional e aviso quando a unidade ou o ramal já existe.
 
 🔹 **Menu e cabeçalho**
 
@@ -269,6 +277,7 @@ src
 │   ├── passagem      # Números do turno, recados e o que o próximo turno recebe
 │   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
 │   ├── registro      # Três perguntas do registro de entrada
+│   ├── unidades      # Cartão da unidade e formulário de nova unidade
 │   └── ui            # Botão, campos, abas, alternador, caixa de marcar, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
 ├── hooks           # Busca e envio de dados, registro de entradas, título da aba e preferências
@@ -276,12 +285,12 @@ src
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno e passagem, entradas, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
+├── regras          # Regras de login, turno e passagem, entradas, unidades, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login
 ├── types           # DTOs e tipos do domínio
-└── utils           # Datas, unidades, placas, nomes, foco e classes
+└── utils           # Datas, unidades, placas, telefones, nomes, foco e classes
 ```
 
 <br>

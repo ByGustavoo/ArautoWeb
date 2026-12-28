@@ -2,7 +2,7 @@ import { ENTRADAS_DE_HOJE } from '@/mocks/entradas';
 import { PESSOAS_FREQUENTES } from '@/mocks/movimento';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
-import { UNIDADES, acharUnidade } from '@/mocks/unidades';
+import { acharUnidade } from '@/mocks/unidades';
 import { PESSOAS_CONHECIDAS } from '@/mocks/visitas';
 import type { PessoaFicticia } from '@/mocks/visitas';
 import { nomeCombina, nomeParecido, placaCombina, primeiroNomeParecido } from '@/regras/buscaDePessoas';
@@ -111,7 +111,7 @@ function descreverVisitante(pessoa: PessoaFicticia, visitas: VisitaResponseDTO[]
       autorizada: autorizacao !== null,
       visitas: daPessoa.length,
     }),
-    destino: acharUnidade(autorizacao?.unidade ?? pessoa.unidade),
+    destino: acharUnidade(autorizacao?.unidade ?? pessoa.unidade, REGISTROS_DA_SESSAO.unidades),
     visitas: daPessoa,
     autorizacao,
     bloqueio,
@@ -149,7 +149,7 @@ export async function consultar(busca: string): Promise<ConsultaResponseDTO> {
       placas: [pessoa.placa],
       descrever: () => descreverVisitante(pessoa, visitas),
     })),
-    ...UNIDADES.flatMap((moradia) =>
+    ...REGISTROS_DA_SESSAO.unidades.flatMap((moradia) =>
       moradia.moradores.map(({ nome, titular }) => ({
         nome,
         placas: titular ? moradia.veiculos.map(({ placa }) => placa) : [],
@@ -196,7 +196,7 @@ export async function buscarPessoaAutorizada(idAutorizacao: number): Promise<Pes
 
 export async function listarUnidades(): Promise<UnidadeResponseDTO[]> {
   await esperar();
-  return [...UNIDADES];
+  return [...REGISTROS_DA_SESSAO.unidades];
 }
 
 type ResultadoDoRegistro = Pick<RegistroDeEntradaResponseDTO, 'situacao' | 'liberadoPor' | 'autorizacao' | 'motivo'>;

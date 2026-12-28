@@ -1,6 +1,5 @@
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
-import { UNIDADES } from '@/mocks/unidades';
 import { acharBloqueioDaPlaca, autorizacoesAtingidas, jaTerminou } from '@/regras/regrasDeAcesso';
 import type { BloqueioResponseDTO } from '@/types/dto/consulta';
 import type { AutorizacaoResponseDTO } from '@/types/dto/portaria';
@@ -50,7 +49,7 @@ export async function buscarRegrasDeAcesso(): Promise<RegrasDeAcessoResponseDTO>
             dataHora.slice(0, 10) >= bloqueio.data && (mesmaPlaca(placa, bloqueio.placa) || mesmoNome(nome, bloqueio.nome)),
         )?.dataHora ?? null,
     })),
-    unidades: [...UNIDADES],
+    unidades: [...REGISTROS_DA_SESSAO.unidades],
   };
 }
 

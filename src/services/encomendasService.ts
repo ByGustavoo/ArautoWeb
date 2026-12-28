@@ -1,8 +1,7 @@
 import { ENCOMENDAS_PENDENTES, ENCOMENDAS_RETIRADAS } from '@/mocks/encomendas';
-import { ramalFicticio } from '@/mocks/ramais';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
-import { UNIDADES } from '@/mocks/unidades';
+import { acharUnidade } from '@/mocks/unidades';
 import type {
   EncomendasResponseDTO,
   RegistrarChegadaRequestDTO,
@@ -10,11 +9,16 @@ import type {
   RetiradaResponseDTO,
 } from '@/types/dto/encomendas';
 import type { EncomendaPendenteResponseDTO, EncomendaResponseDTO } from '@/types/dto/portaria';
+import type { Unidade } from '@/types/unidade';
 import { diasEntre } from '@/utils/datas';
 
 const DEMORA_FICTICIA_MS = 150;
 
 const esperar = () => new Promise((concluir) => setTimeout(concluir, DEMORA_FICTICIA_MS));
+
+function ramalDa(unidade: Unidade): string {
+  return acharUnidade(unidade, REGISTROS_DA_SESSAO.unidades)?.ramal ?? '';
+}
 
 export function listarEncomendasPendentes(): EncomendaPendenteResponseDTO[] {
   const { encomendas, retiradas } = REGISTROS_DA_SESSAO;
@@ -22,7 +26,7 @@ export function listarEncomendasPendentes(): EncomendaPendenteResponseDTO[] {
     .filter(({ id }) => !retiradas.some((retirada) => retirada.id === id))
     .map((encomenda) => ({
       ...encomenda,
-      ramal: ramalFicticio(encomenda.unidade),
+      ramal: ramalDa(encomenda.unidade),
       diasParada: diasEntre(encomenda.chegada, AGORA_FICTICIO),
     }))
     .sort((a, b) => b.diasParada - a.diasParada);
@@ -31,7 +35,7 @@ export function listarEncomendasPendentes(): EncomendaPendenteResponseDTO[] {
 export function listarRetiradas(): RetiradaResponseDTO[] {
   const anteriores = ENCOMENDAS_RETIRADAS.map((retirada) => ({
     ...retirada,
-    ramal: ramalFicticio(retirada.unidade),
+    ramal: ramalDa(retirada.unidade),
     diasParada: diasEntre(retirada.chegada, retirada.retiradaEm),
   }));
   return [...REGISTROS_DA_SESSAO.retiradas, ...anteriores].sort((a, b) => b.retiradaEm.localeCompare(a.retiradaEm));
@@ -39,7 +43,7 @@ export function listarRetiradas(): RetiradaResponseDTO[] {
 
 export async function buscarEncomendas(): Promise<EncomendasResponseDTO> {
   await esperar();
-  return { pendentes: listarEncomendasPendentes(), retiradas: listarRetiradas(), unidades: [...UNIDADES] };
+  return { pendentes: listarEncomendasPendentes(), retiradas: listarRetiradas(), unidades: [...REGISTROS_DA_SESSAO.unidades] };
 }
 
 export async function registrarChegada(

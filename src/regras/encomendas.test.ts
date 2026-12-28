@@ -81,8 +81,8 @@ it('separa as retiradas por dia', () => {
 
 it('marca o morador que retirou, ou acrescenta quem não mora na unidade', () => {
   const moradores = [
-    { nome: 'Nilton Barros', titular: true },
-    { nome: 'Célia Barros', titular: false },
+    { nome: 'Nilton Barros', telefone: null, titular: true },
+    { nome: 'Célia Barros', telefone: null, titular: false },
   ];
   const quem = (retiradaPor: string) =>
     listarQuemPodiaRetirar({ destinatario: 'Célia Barros', retiradaPor }, moradores).map(({ nome, detalhe }) => [

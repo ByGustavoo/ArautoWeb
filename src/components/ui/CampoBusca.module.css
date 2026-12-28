@@ -38,6 +38,23 @@
   color: var(--text-muted);
 }
 
+.limpar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  margin-right: -10px;
+  padding: 0;
+  border-radius: 6px;
+}
+
+@media (hover: hover) {
+  .limpar:hover {
+    background-color: var(--surface-muted);
+  }
+}
+
 @media (pointer: coarse) {
   .busca input {
     font-size: var(--fs-md);

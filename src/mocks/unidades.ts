@@ -1,7 +1,7 @@
+import { sugerirRamal } from '@/regras/unidades';
 import type { UnidadeResponseDTO, VeiculoResponseDTO } from '@/types/dto/consulta';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
-import { ramalFicticio } from './ramais';
 
 const BLOCOS = ['A', 'B', 'C'];
 const ANDARES = 7;
@@ -49,6 +49,10 @@ const VEICULOS_CONHECIDOS: Record<string, VeiculoResponseDTO[]> = {
   ],
 };
 
+const VEICULOS_NO_BLOCO_A = [1, 1, 0, 0, 2, 1, 1, 2, 0, 1, 1, 1];
+const MODELOS = ['Chevrolet Onix prata', 'Hyundai HB20 branco', 'Renault Kwid vermelho', 'Fiat Pulse cinza', 'Nissan Kicks azul', 'Volkswagen Nivus preto', 'Toyota Yaris prata'];
+const LETRAS = 'BCDFGHJKLMNPQRSTVWXYZ';
+
 const VAGAS_CONHECIDAS: Record<string, string[]> = { 'b-304': ['47', '48'] };
 
 const NOMES = ['Adriana', 'Caetano', 'Débora', 'Emílio', 'Flávia', 'Gilberto', 'Heitor', 'Ingrid', 'Joel', 'Kelly', 'Murilo', 'Noemi', 'Raul', 'Simone', 'Téo', 'Úrsula', 'Vítor', 'Yara', 'Zélia'];
@@ -69,22 +73,40 @@ function moradoresInventados(indice: number): string[] {
   return Array.from({ length: 1 + (indice % 4) }, (_, posicao) => `${NOMES[(indice * 7 + posicao * 3) % NOMES.length]} ${sobrenome}`);
 }
 
+function letra(posicao: number): string {
+  return LETRAS.charAt(posicao % LETRAS.length);
+}
+
+function veiculosInventados(indice: number, total: number): VeiculoResponseDTO[] {
+  return Array.from({ length: total }, (_, posicao) => {
+    const numero = String((indice * 7 + posicao * 43) % 100).padStart(2, '0');
+    return {
+      modelo: MODELOS[(indice * 3 + posicao * 2) % MODELOS.length] ?? '',
+      placa: `U${letra(indice)}${letra(indice * 5 + posicao)}${(indice + posicao) % 10}${letra(indice * 11)}${numero}`,
+    };
+  });
+}
+
 export const UNIDADES: readonly UnidadeResponseDTO[] = TODAS.map((unidade, indice) => {
   const chave = chaveDaUnidade(unidade);
   return {
     unidade,
-    ramal: ramalFicticio(unidade),
+    ramal: sugerirRamal(unidade),
     moradores: (MORADORES_CONHECIDOS[chave] ?? moradoresInventados(indice)).map((nome, posicao) => ({
       nome,
+      telefone: null,
       titular: posicao === 0,
     })),
-    veiculos: VEICULOS_CONHECIDOS[chave] ?? [],
+    veiculos: VEICULOS_CONHECIDOS[chave] ?? veiculosInventados(indice, VEICULOS_NO_BLOCO_A[indice] ?? indice % 3),
     vagas: VAGAS_CONHECIDAS[chave] ?? ['casa' in unidade ? 'Na garagem da casa' : String(indice + 101)],
   };
 });
 
-export function acharUnidade(unidade: Unidade | null): UnidadeResponseDTO | null {
+export function acharUnidade(
+  unidade: Unidade | null,
+  unidades: readonly UnidadeResponseDTO[] = UNIDADES,
+): UnidadeResponseDTO | null {
   if (!unidade) return null;
   const chave = chaveDaUnidade(unidade);
-  return UNIDADES.find((candidata) => chaveDaUnidade(candidata.unidade) === chave) ?? null;
+  return unidades.find((candidata) => chaveDaUnidade(candidata.unidade) === chave) ?? null;
 }
