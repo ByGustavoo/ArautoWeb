@@ -28,7 +28,7 @@ export function listarEncomendasPendentes(): EncomendaPendenteResponseDTO[] {
     .sort((a, b) => b.diasParada - a.diasParada);
 }
 
-function listarRetiradas(): RetiradaResponseDTO[] {
+export function listarRetiradas(): RetiradaResponseDTO[] {
   const anteriores = ENCOMENDAS_RETIRADAS.map((retirada) => ({
     ...retirada,
     ramal: ramalFicticio(retirada.unidade),

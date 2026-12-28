@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Search } from 'lucide-react';
 import { AtalhosDaPortaria } from '@/components/portaria/AtalhosDaPortaria';
 import { AutorizadosDeHoje } from '@/components/portaria/AutorizadosDeHoje';
@@ -10,13 +11,16 @@ import { useBuscaNoPortao } from '@/hooks/useBuscaNoPortao';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
+import { useUsuario } from '@/providers/ProvedorSessao';
 import { buscarPainelDaPortaria } from '@/services/portariaService';
 import styles from './PaginaPortaria.module.css';
 
 export function PaginaPortaria() {
   useTituloDaAba('Portaria');
   const { busca, setBusca, campo, enviar } = useBuscaNoPortao();
-  const { dados, falhou, tentarDeNovo } = useDados(buscarPainelDaPortaria);
+  const { id: idUsuario } = useUsuario();
+  const buscar = useCallback(() => buscarPainelDaPortaria(idUsuario), [idUsuario]);
+  const { dados, falhou, tentarDeNovo } = useDados(buscar);
   const ehEstreito = useConsultaMidia('(max-width: 599px)');
 
   return (

@@ -6,3 +6,5 @@ export const ROTULO_DA_CATEGORIA: Record<CategoriaRecado, string> = {
   ENCOMENDA: 'Encomenda',
   OUTRA: 'Outro assunto',
 };
+
+export const CATEGORIAS_DE_RECADO: CategoriaRecado[] = ['SEGURANCA', 'MANUTENCAO', 'ENCOMENDA', 'OUTRA'];

@@ -5,6 +5,7 @@ import { PaginaConsulta } from '@/pages/consulta/PaginaConsulta';
 import { PaginaEncomendas } from '@/pages/encomendas/PaginaEncomendas';
 import { PaginaEntradas } from '@/pages/entradas/PaginaEntradas';
 import { PaginaLogin } from '@/pages/login/PaginaLogin';
+import { PaginaPassagemDeTurno } from '@/pages/passagem/PaginaPassagemDeTurno';
 import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
 import { PaginaProvisoria } from '@/pages/provisoria/PaginaProvisoria';
 import { PaginaRegistrarEntrada } from '@/pages/registro/PaginaRegistrarEntrada';
@@ -13,7 +14,6 @@ import { caminhos, telaInicial } from './caminhos';
 import { RotaProtegida } from './RotaProtegida';
 
 const PROVISORIAS = [
-  { caminho: caminhos.passagemDeTurno, titulo: 'Passagem de turno' },
   { caminho: caminhos.unidades, titulo: 'Unidades e moradores' },
   { caminho: caminhos.unidade, titulo: 'Página da unidade' },
 ];
@@ -40,6 +40,7 @@ export function RotasAplicacao() {
         <Route path={caminhos.entradas} element={<PaginaEntradas />} />
         <Route path={caminhos.encomendas} element={<PaginaEncomendas />} />
         <Route path={caminhos.autorizacoes} element={<PaginaAutorizacoes />} />
+        <Route path={caminhos.passagemDeTurno} element={<PaginaPassagemDeTurno />} />
         {PROVISORIAS.map(({ caminho, titulo }) => (
           <Route key={caminho} path={caminho} element={<PaginaProvisoria titulo={titulo} />} />
         ))}

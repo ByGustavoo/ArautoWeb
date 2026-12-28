@@ -42,7 +42,7 @@ export function LayoutAplicacao() {
   if (!usuario) return <Navigate to={caminhos.login} replace />;
 
   return (
-    <ProvedorResumo>
+    <ProvedorResumo idUsuario={usuario.id}>
       <div className={juntarClasses(styles.shell, recolhido && styles.shellCollapsed)}>
         <a className="skip-link" href={`#${ID_CONTEUDO}`}>
           Pular para o conteúdo

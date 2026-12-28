@@ -1,0 +1,61 @@
+.caixa {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--accent-contrast);
+}
+
+.caixa input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 2px solid var(--text-subtle);
+  border-radius: 7px;
+  background-color: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.caixa input::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+
+.caixa input:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.caixa input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.caixa svg {
+  position: relative;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.caixa input:checked + svg {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .caixa input:hover {
+    border-color: var(--accent);
+  }
+}

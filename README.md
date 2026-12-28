@@ -43,7 +43,7 @@
 | Entradas | Porteiro e síndico | Construída |
 | Encomendas | Porteiro e síndico | Construída |
 | Autorizações e bloqueios | Porteiro e síndico | Construída |
-| Passagem de turno | Porteiro e síndico | A construir |
+| Passagem de turno | Porteiro e síndico | Construída |
 | Unidades e moradores | Porteiro e síndico | A construir |
 | Página da unidade | Porteiro e síndico | A construir |
 | Dashboard | Só síndico | A construir |
@@ -133,6 +133,16 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Bloquear:** só o síndico, pelo nome, pela placa ou pelos dois, com motivos prontos. O bloqueio vale para o condomínio todo e cancela a autorização que a pessoa tinha.
 
 * **Desbloquear:** só o síndico, com motivo opcional. A autorização antiga não volta a valer.
+
+🔹 **Passagem de turno**
+
+* **Números do turno:** entradas, entradas negadas e encomendas que chegaram e que foram retiradas.
+
+* **Recados:** texto e assunto obrigatórios. Marcar como resolvido risca o recado e oferece desfazer, e os resolvidos aparecem por 7 dias, com quem resolveu e quando.
+
+* **Recados novos:** o contador do menu é de cada pessoa e some quando ela abre a tela.
+
+* **Passar o turno:** só quem está no turno, a qualquer hora, com o aviso de quanto falta. O sistema volta para o Login já com o usuário de quem assume.
 
 🔹 **Menu e cabeçalho**
 
@@ -256,16 +266,17 @@ src
 │   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
 │   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário
 │   ├── login         # Maquete animada do condomínio
+│   ├── passagem      # Números do turno, recados e o que o próximo turno recebe
 │   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
 │   ├── registro      # Três perguntas do registro de entrada
-│   └── ui            # Botão, campos, abas, alternador, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
+│   └── ui            # Botão, campos, abas, alternador, caixa de marcar, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
 ├── hooks           # Busca e envio de dados, registro de entradas, título da aba e preferências
 ├── layouts         # Moldura das telas, com menu e cabeçalho
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno, entradas, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
+├── regras          # Regras de login, turno e passagem, entradas, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login

@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext } from 'react';
 import type { ReactNode } from 'react';
 import { useDados } from '@/hooks/useDados';
 import { buscarResumoDaPortaria } from '@/services/portariaService';
@@ -13,8 +13,9 @@ interface EstadoDoResumo {
 
 const ContextoResumo = createContext<EstadoDoResumo | null>(null);
 
-export function ProvedorResumo({ children }: { children: ReactNode }) {
-  return <ContextoResumo.Provider value={useDados(buscarResumoDaPortaria)}>{children}</ContextoResumo.Provider>;
+export function ProvedorResumo({ idUsuario, children }: { idUsuario: number; children: ReactNode }) {
+  const buscar = useCallback(() => buscarResumoDaPortaria(idUsuario), [idUsuario]);
+  return <ContextoResumo.Provider value={useDados(buscar)}>{children}</ContextoResumo.Provider>;
 }
 
 export function useEstadoDoResumo(): EstadoDoResumo {

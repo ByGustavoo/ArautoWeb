@@ -1,0 +1,130 @@
+.tela {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: calc(100dvh - var(--header-height) - 1px - var(--content-padding-top) - var(--space-6));
+  animation: chegar 220ms var(--ease-out);
+}
+
+.subtitulo {
+  max-width: none;
+  margin-top: 6px;
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+}
+
+.colunas {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 50px;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topo h2 {
+  font-size: 1.1875rem;
+}
+
+.topo h2 span {
+  color: var(--text-muted);
+}
+
+.verResolvidos {
+  min-height: var(--tap-size);
+  padding: 0;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.rolagem {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  height: 0;
+  min-height: 296px;
+  overflow-y: auto;
+}
+
+.falha {
+  padding: var(--space-4) 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.grupo {
+  scroll-margin-block: calc(var(--header-height) + var(--space-4)) 90px;
+  padding: 12px 24px 9px;
+  border-bottom: 1px solid var(--border);
+  font-family: inherit;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.vazio {
+  max-width: none;
+  padding: var(--space-4) 24px;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (hover: hover) {
+  .verResolvidos:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 1239px) {
+  .tela {
+    min-height: 0;
+  }
+
+  .colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rolagem {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 599px) {
+  .topo {
+    padding-inline: var(--space-4);
+  }
+
+  .falha,
+  .grupo,
+  .vazio {
+    padding-inline: var(--space-4);
+  }
+}

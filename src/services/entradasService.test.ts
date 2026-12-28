@@ -39,13 +39,13 @@ it('anula a entrada, que continua na lista e sai dos totais da Portaria', async 
     marcos.nome,
   );
   const usadas = async () =>
-    (await buscarPainelDaPortaria()).autorizacoesDeHoje.filter(({ entrouEm }) => entrouEm).map(({ id }) => id);
+    (await buscarPainelDaPortaria(1)).autorizacoesDeHoje.filter(({ entrouEm }) => entrouEm).map(({ id }) => id);
   expect(await usadas()).toContain(1);
 
   await anularEntrada(Number(visita.id), marcos);
   const { entradas } = await buscarEntradasDoDia('2026-12-26');
   expect(entradas[0]).toMatchObject({ nome: 'Patrícia Lemos', situacao: 'ANULADA', anulacao: { por: marcos.nome } });
-  expect((await buscarPainelDaPortaria()).entradasDeHoje).toHaveLength(23);
+  expect((await buscarPainelDaPortaria(1)).entradasDeHoje).toHaveLength(23);
   expect(await usadas()).not.toContain(1);
   await expect(anularEntrada(23, marcos)).rejects.toThrow();
 });

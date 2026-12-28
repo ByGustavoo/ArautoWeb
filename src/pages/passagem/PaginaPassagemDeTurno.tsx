@@ -1,0 +1,222 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
+import { FormularioDeRecado } from '@/components/passagem/FormularioDeRecado';
+import { ListaDeRecados, estaResolvido, idDaCaixa } from '@/components/passagem/ListaDeRecados';
+import type { RecadoDaLista } from '@/components/passagem/ListaDeRecados';
+import { NumerosDoTurno } from '@/components/passagem/NumerosDoTurno';
+import { ProximoTurno } from '@/components/passagem/ProximoTurno';
+import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { Botao } from '@/components/ui/Botao';
+import { Cartao } from '@/components/ui/Cartao';
+import { useDados } from '@/hooks/useDados';
+import { useTituloDaAba } from '@/hooks/useTituloDaAba';
+import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
+import { useSessao, useUsuario } from '@/providers/ProvedorSessao';
+import { DIAS_DOS_RESOLVIDOS, RASCUNHO_VAZIO, descreverTurno, ordenarRecados } from '@/regras/passagemDeTurno';
+import type { ErrosDoRecado } from '@/regras/passagemDeTurno';
+import {
+  buscarPassagemDeTurno,
+  escreverRecado,
+  marcarRecadosComoLidos,
+  passarTurno,
+  reabrirRecado,
+  resolverRecado,
+} from '@/services/passagemDeTurnoService';
+import type { EscreverRecadoRequestDTO, PassagemDeTurnoResponseDTO } from '@/types/dto/passagemDeTurno';
+import styles from './PaginaPassagemDeTurno.module.css';
+
+export function PaginaPassagemDeTurno() {
+  useTituloDaAba('Passagem de turno');
+  const usuario = useUsuario();
+  const buscar = useCallback(() => buscarPassagemDeTurno(usuario), [usuario]);
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar);
+
+  if (dados) return <Passagem passagem={dados} aoAtualizar={atualizar} />;
+  return (
+    <Cartao titulo="Passagem de turno">
+      {falhou ? (
+        <AvisoDaLista
+          titulo="Não foi possível carregar o turno"
+          texto="Tente de novo antes de passar o turno."
+          acao={
+            <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+              Tentar de novo
+            </Botao>
+          }
+        />
+      ) : (
+        <ListaCarregando linhas={6} />
+      )}
+    </Cartao>
+  );
+}
+
+interface PassagemProps {
+  passagem: PassagemDeTurnoResponseDTO;
+  aoAtualizar: () => Promise<void>;
+}
+
+function Passagem({ passagem, aoAtualizar }: PassagemProps) {
+  const usuario = useUsuario();
+  const { sairPassandoOTurno } = useSessao();
+  const { atualizar: atualizarResumo } = useEstadoDoResumo();
+  const { turno, numeros, emAberto, resolvidos } = passagem;
+
+  const campoDoRecado = useRef<HTMLInputElement>(null);
+  const rolagem = useRef<HTMLDivElement>(null);
+  const tituloDosResolvidos = useRef<HTMLHeadingElement>(null);
+  const [rascunho, setRascunho] = useState(RASCUNHO_VAZIO);
+  const [errosDoRecado, setErrosDoRecado] = useState<ErrosDoRecado>({});
+  const [vendoResolvidos, setVendoResolvidos] = useState(false);
+  const [resolvidosAgora, setResolvidosAgora] = useState<number[]>([]);
+  const [mudando, setMudando] = useState<number[]>([]);
+  const [falhouAoMudar, setFalhouAoMudar] = useState(false);
+  const [perguntando, setPerguntando] = useState(false);
+  const [anuncio, setAnuncio] = useState('');
+
+  const daLista = ordenarRecados<RecadoDaLista>([
+    ...emAberto,
+    ...resolvidos.filter(({ id }) => resolvidosAgora.includes(id)),
+  ]);
+  const anteriores = resolvidos.filter(({ id }) => !resolvidosAgora.includes(id));
+
+  useEffect(() => {
+    const naoLidos = emAberto.filter(({ lido }) => !lido).map(({ id }) => id);
+    if (naoLidos.length === 0) return;
+    marcarRecadosComoLidos(naoLidos, usuario).then(atualizarResumo, () => undefined);
+  }, [emAberto, usuario, atualizarResumo]);
+
+  useEffect(() => {
+    if (vendoResolvidos) tituloDosResolvidos.current?.scrollIntoView({ block: 'nearest' });
+  }, [vendoResolvidos]);
+
+  const sincronizar = () => Promise.all([aoAtualizar(), atualizarResumo()]);
+
+  const alternar = async (recado: RecadoDaLista) => {
+    const { id } = recado;
+    if (mudando.includes(id)) return;
+    const reabrir = estaResolvido(recado);
+    setFalhouAoMudar(false);
+    setMudando((atuais) => [...atuais, id]);
+    try {
+      await (reabrir ? reabrirRecado(id, usuario) : resolverRecado(id, usuario));
+      if (!reabrir) setResolvidosAgora((atuais) => [...atuais, id]);
+      await sincronizar();
+      if (reabrir) {
+        setResolvidosAgora((atuais) => atuais.filter((outro) => outro !== id));
+        requestAnimationFrame(() => document.getElementById(idDaCaixa(id))?.focus());
+      }
+      setAnuncio(reabrir ? 'O recado voltou para os que estão em aberto.' : 'Recado marcado como resolvido.');
+    } catch {
+      setFalhouAoMudar(true);
+    } finally {
+      setMudando((atuais) => atuais.filter((outro) => outro !== id));
+    }
+  };
+
+  const adicionar = async (dados: EscreverRecadoRequestDTO) => {
+    await escreverRecado(dados, usuario);
+    await sincronizar();
+    setRascunho(RASCUNHO_VAZIO);
+    setAnuncio('Recado adicionado.');
+    campoDoRecado.current?.focus();
+    rolagem.current?.scrollTo({ top: 0 });
+  };
+
+  const temRascunho = () => {
+    if (!rascunho.texto.trim()) return false;
+    setPerguntando(false);
+    setErrosDoRecado({ texto: 'Adicione ou apague este recado antes de passar o turno.' });
+    campoDoRecado.current?.focus();
+    return true;
+  };
+
+  return (
+    <div className={styles.tela}>
+      <header>
+        <h1>Passagem de turno</h1>
+        <p className={styles.subtitulo}>{descreverTurno(turno)}</p>
+      </header>
+      <NumerosDoTurno {...numeros} />
+
+      <div className={styles.colunas}>
+        <section className={styles.cartao} aria-labelledby="titulo-dos-recados">
+          <header className={styles.topo}>
+            <h2 id="titulo-dos-recados">
+              Em aberto <span>{emAberto.length}</span>
+            </h2>
+            <button
+              type="button"
+              className={styles.verResolvidos}
+              aria-expanded={vendoResolvidos}
+              onClick={() => setVendoResolvidos(!vendoResolvidos)}
+            >
+              {vendoResolvidos ? 'Esconder resolvidos' : 'Ver resolvidos'}
+            </button>
+          </header>
+          <div ref={rolagem} className={styles.rolagem}>
+            {falhouAoMudar ? (
+              <div className={styles.falha}>
+                <AvisoDeFalha falha={{ tipo: 'CONEXAO' }} />
+              </div>
+            ) : null}
+            {daLista.length > 0 ? (
+              <ListaDeRecados
+                rotulo="Recados em aberto"
+                recados={daLista}
+                mudando={mudando}
+                resolvidosAgora={resolvidosAgora}
+                compacta={vendoResolvidos}
+                aoAlternar={alternar}
+              />
+            ) : (
+              <AvisoDaLista titulo="Nenhum recado em aberto" texto="O que você escrever aqui passa para o próximo turno." />
+            )}
+            {vendoResolvidos ? (
+              <>
+                <h3 ref={tituloDosResolvidos} className={styles.grupo}>
+                  Resolvidos nos últimos {DIAS_DOS_RESOLVIDOS} dias
+                </h3>
+                {anteriores.length > 0 ? (
+                  <ListaDeRecados
+                    rotulo="Recados resolvidos"
+                    recados={anteriores}
+                    mudando={mudando}
+                    resolvidosAgora={resolvidosAgora}
+                    compacta
+                    aoAlternar={alternar}
+                  />
+                ) : (
+                  <p className={styles.vazio}>Nenhum outro recado resolvido.</p>
+                )}
+              </>
+            ) : null}
+          </div>
+          <FormularioDeRecado
+            campo={campoDoRecado}
+            rascunho={rascunho}
+            erros={errosDoRecado}
+            aoMudar={setRascunho}
+            aoValidar={setErrosDoRecado}
+            aoEnviar={adicionar}
+          />
+        </section>
+
+        <ProximoTurno
+          passagem={passagem}
+          podePassar={turno.idPorteiro === usuario.id}
+          perguntando={perguntando}
+          aoPerguntar={() => (temRascunho() ? undefined : setPerguntando(true))}
+          aoVoltar={() => setPerguntando(false)}
+          aoPassar={async () => {
+            if (temRascunho()) return;
+            sairPassandoOTurno(await passarTurno(usuario));
+          }}
+        />
+      </div>
+      <p className="visually-hidden" role="status">
+        {anuncio}
+      </p>
+    </div>
+  );
+}

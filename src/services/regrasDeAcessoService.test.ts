@@ -25,7 +25,7 @@ const sandra: AutorizarRequestDTO = {
 };
 
 const statusDe = async (busca: string) => (await consultar(busca)).pessoas[0]?.status;
-const aguardandoHoje = async () => (await buscarPainelDaPortaria()).autorizacoesDeHoje.map(({ nome }) => nome);
+const aguardandoHoje = async () => (await buscarPainelDaPortaria(1)).autorizacoesDeHoje.map(({ nome }) => nome);
 
 beforeEach(() => {
   Object.assign(REGISTROS_DA_SESSAO, {

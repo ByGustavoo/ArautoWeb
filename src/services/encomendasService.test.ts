@@ -9,7 +9,7 @@ it('tira da lista a encomenda retirada e atualiza o total do menu', async () => 
   expect(pendentes.map(({ id }) => id)).not.toContain(1);
   expect(retiradas[0]).toMatchObject({ id: 1, ramal: '3604', diasParada: 11 });
   expect(retiradas.filter(({ retiradaEm }) => retiradaEm.startsWith('2026-12-26'))).toHaveLength(3);
-  expect(await buscarResumoDaPortaria()).toMatchObject({ encomendasPendentes: 13 });
+  expect(await buscarResumoDaPortaria(1)).toMatchObject({ encomendasPendentes: 13 });
   await expect(registrarRetirada({ idEncomenda: 1, retiradaPor: 'Bruno Lopes' }, 'Marcos Ribeiro')).rejects.toThrow();
 });
 
