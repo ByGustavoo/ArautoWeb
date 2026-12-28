@@ -2,7 +2,8 @@ import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { limitarDia, mesDe, moverPeloTeclado, mudarMes, semanasDoMes } from '@/regras/calendario';
-import { formatarDiaMes, formatarDiaPorExtenso, formatarMes } from '@/utils/datas';
+import { formatarDiaPorExtenso, formatarMes } from '@/utils/datas';
+import { juntarClasses } from '@/utils/juntarClasses';
 import { Botao } from './Botao';
 import styles from './Calendario.module.css';
 
@@ -10,14 +11,28 @@ const DIAS_DA_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sex
 
 interface CalendarioProps {
   painel: RefObject<HTMLDivElement>;
-  dia: string;
+  dia: string | null;
   primeiroDia: string | null;
   ultimoDia: string;
+  hoje: string;
+  nota?: string;
+  rotulo?: string;
+  aEsquerda?: boolean;
   aoEscolher: (dia: string) => void;
 }
 
-export function Calendario({ painel, dia, primeiroDia, ultimoDia, aoEscolher }: CalendarioProps) {
-  const [emFoco, setEmFoco] = useState(dia);
+export function Calendario({
+  painel,
+  dia,
+  primeiroDia,
+  ultimoDia,
+  hoje,
+  nota,
+  rotulo = 'Escolher o dia',
+  aEsquerda = false,
+  aoEscolher,
+}: CalendarioProps) {
+  const [emFoco, setEmFoco] = useState(() => limitarDia(dia ?? hoje, primeiroDia, ultimoDia));
   const idDoMes = useId();
   const grade = useRef<HTMLTableElement>(null);
   const mes = mesDe(emFoco);
@@ -35,9 +50,9 @@ export function Calendario({ painel, dia, primeiroDia, ultimoDia, aoEscolher }: 
   return (
     <div
       ref={painel}
-      className={styles.painel}
+      className={juntarClasses(styles.painel, aEsquerda && styles.aEsquerda)}
       role="dialog"
-      aria-label="Escolher o dia"
+      aria-label={rotulo}
       tabIndex={-1}
       onKeyDown={aoTeclar}
     >
@@ -84,7 +99,7 @@ export function Calendario({ painel, dia, primeiroDia, ultimoDia, aoEscolher }: 
                       tabIndex={data === emFoco ? 0 : -1}
                       disabled={data !== limitarDia(data, primeiroDia, ultimoDia)}
                       aria-label={formatarDiaPorExtenso(data)}
-                      aria-current={data === ultimoDia ? 'date' : undefined}
+                      aria-current={data === hoje ? 'date' : undefined}
                       onClick={() => aoEscolher(data)}
                     >
                       {Number(data.slice(8))}
@@ -96,7 +111,7 @@ export function Calendario({ painel, dia, primeiroDia, ultimoDia, aoEscolher }: 
           ))}
         </tbody>
       </table>
-      {primeiroDia ? <p className={styles.nota}>Há registros desde {formatarDiaMes(primeiroDia)}.</p> : null}
+      {nota ? <p className={styles.nota}>{nota}</p> : null}
     </div>
   );
 }

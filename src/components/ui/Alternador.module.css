@@ -40,6 +40,10 @@
   color: var(--accent);
 }
 
+.negativo:has(:checked) {
+  color: var(--negative);
+}
+
 .opcao:has(:focus-visible) {
   box-shadow: var(--focus-ring);
 }
@@ -64,6 +68,11 @@
 }
 
 @media (max-width: 359px) {
+  .opcao {
+    padding-inline: 5px;
+    font-size: var(--fs-sm);
+  }
+
   .opcao svg {
     display: none;
   }

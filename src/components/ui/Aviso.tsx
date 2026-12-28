@@ -5,7 +5,7 @@ import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './Aviso.module.css';
 
 interface AvisoProps {
-  tom: 'positivo' | 'negativo' | 'destaque' | 'neutro';
+  tom: 'positivo' | 'negativo' | 'alerta' | 'destaque' | 'neutro';
   icone: LucideIcon;
   titulo: ReactNode;
   compacto?: boolean;

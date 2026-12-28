@@ -50,6 +50,14 @@
   color: var(--negative);
 }
 
+.alerta {
+  background-color: var(--warning-soft);
+}
+
+.alerta .icone {
+  color: var(--warning);
+}
+
 .destaque {
   background-color: var(--accent-soft);
 }
@@ -98,6 +106,10 @@
 
 .compacto.negativo .texto > strong {
   color: var(--negative);
+}
+
+.compacto.alerta .texto > strong {
+  color: var(--warning);
 }
 
 @media (max-width: 599px) {

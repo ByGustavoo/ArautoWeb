@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LayoutAplicacao } from '@/layouts/LayoutAplicacao';
+import { PaginaAutorizacoes } from '@/pages/autorizacoes/PaginaAutorizacoes';
 import { PaginaConsulta } from '@/pages/consulta/PaginaConsulta';
 import { PaginaEncomendas } from '@/pages/encomendas/PaginaEncomendas';
 import { PaginaEntradas } from '@/pages/entradas/PaginaEntradas';
@@ -12,7 +13,6 @@ import { caminhos, telaInicial } from './caminhos';
 import { RotaProtegida } from './RotaProtegida';
 
 const PROVISORIAS = [
-  { caminho: caminhos.autorizacoes, titulo: 'Autorizações e bloqueios' },
   { caminho: caminhos.passagemDeTurno, titulo: 'Passagem de turno' },
   { caminho: caminhos.unidades, titulo: 'Unidades e moradores' },
   { caminho: caminhos.unidade, titulo: 'Página da unidade' },
@@ -39,6 +39,7 @@ export function RotasAplicacao() {
         <Route path={caminhos.registrarEntrada} element={<PaginaRegistrarEntrada />} />
         <Route path={caminhos.entradas} element={<PaginaEntradas />} />
         <Route path={caminhos.encomendas} element={<PaginaEncomendas />} />
+        <Route path={caminhos.autorizacoes} element={<PaginaAutorizacoes />} />
         {PROVISORIAS.map(({ caminho, titulo }) => (
           <Route key={caminho} path={caminho} element={<PaginaProvisoria titulo={titulo} />} />
         ))}

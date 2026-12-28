@@ -1,6 +1,6 @@
 import type { AutorizacaoResponseDTO } from '@/types/dto/portaria';
 
-export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
+export const AUTORIZACOES: readonly AutorizacaoResponseDTO[] = [
   {
     id: 1,
     nome: 'Patrícia Lemos',
@@ -10,6 +10,7 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     quemPediu: 'Regina Vasques',
     registradaPor: 'Joana Melo',
     registradaEm: '2026-12-25T20:14',
+    alteracao: null,
     entrouEm: null,
   },
   {
@@ -21,6 +22,7 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     quemPediu: 'Ivo Sampaio',
     registradaPor: 'Marcos Ribeiro',
     registradaEm: '2026-12-23T16:08',
+    alteracao: null,
     entrouEm: null,
   },
   {
@@ -32,6 +34,7 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     quemPediu: 'Célia Barros',
     registradaPor: 'Marcos Ribeiro',
     registradaEm: '2026-12-26T09:12',
+    alteracao: null,
     entrouEm: null,
   },
   {
@@ -43,6 +46,7 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     quemPediu: 'Rui Teixeira',
     registradaPor: 'Antônio Farias',
     registradaEm: '2026-12-25T11:30',
+    alteracao: null,
     entrouEm: null,
   },
   {
@@ -54,6 +58,7 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     quemPediu: 'Renata Dias',
     registradaPor: 'Marcos Ribeiro',
     registradaEm: '2026-12-26T08:55',
+    alteracao: null,
     entrouEm: '2026-12-26T14:21',
   },
   {
@@ -65,6 +70,43 @@ export const AUTORIZACOES_DE_HOJE: readonly AutorizacaoResponseDTO[] = [
     quemPediu: 'Lúcia Neri',
     registradaPor: 'Helena Prado',
     registradaEm: '2026-09-14T10:20',
+    alteracao: null,
     entrouEm: '2026-12-26T08:05',
+  },
+  {
+    id: 7,
+    nome: 'Cleide Rocha',
+    placa: null,
+    unidade: { bloco: 'B', apartamento: '506' },
+    validade: { tipo: 'DIAS_DA_SEMANA', dias: [1, 3, 5] },
+    quemPediu: 'Artur Gomes',
+    registradaPor: 'Antônio Farias',
+    registradaEm: '2026-08-03T09:40',
+    alteracao: null,
+    entrouEm: null,
+  },
+  {
+    id: 8,
+    nome: 'Fábio Antunes',
+    placa: 'EYV1J90',
+    unidade: { bloco: 'A', apartamento: '405' },
+    validade: { tipo: 'UM_DIA', dia: '2026-12-27' },
+    quemPediu: 'Denise Lessa',
+    registradaPor: 'Marcos Ribeiro',
+    registradaEm: '2026-12-26T11:20',
+    alteracao: null,
+    entrouEm: null,
+  },
+  {
+    id: 9,
+    nome: 'Gilda Moura',
+    placa: null,
+    unidade: { bloco: 'A', apartamento: '205' },
+    validade: { tipo: 'PERIODO', inicio: '2027-01-02', fim: '2027-01-05' },
+    quemPediu: 'Lara Pires',
+    registradaPor: 'Joana Melo',
+    registradaEm: '2026-12-24T19:05',
+    alteracao: null,
+    entrouEm: null,
   },
 ];

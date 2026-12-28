@@ -1,0 +1,26 @@
+.area {
+  position: relative;
+}
+
+.botao {
+  justify-content: space-between;
+  width: 100%;
+  padding-inline: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.botao:focus-visible {
+  border-color: var(--accent);
+  border-radius: var(--radius-sm);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.botao svg {
+  color: var(--text-muted);
+}
+
+.vazio {
+  color: var(--text-subtle);
+}

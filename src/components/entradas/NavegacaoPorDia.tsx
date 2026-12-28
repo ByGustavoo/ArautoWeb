@@ -3,7 +3,7 @@ import { Botao } from '@/components/ui/Botao';
 import { Calendario } from '@/components/ui/Calendario';
 import { usePainelFlutuante } from '@/hooks/usePainelFlutuante';
 import { nomearDiaDasEntradas } from '@/regras/entradas';
-import { somarDias } from '@/utils/datas';
+import { formatarDiaMes, somarDias } from '@/utils/datas';
 import styles from './NavegacaoPorDia.module.css';
 
 interface NavegacaoPorDiaProps {
@@ -56,6 +56,8 @@ export function NavegacaoPorDia({ dia, hoje, primeiroDia, aoMudar }: NavegacaoPo
           dia={dia}
           primeiroDia={primeiroDia}
           ultimoDia={hoje}
+          hoje={hoje}
+          nota={primeiroDia ? `Há registros desde ${formatarDiaMes(primeiroDia)}.` : undefined}
           aoEscolher={(novo) => {
             mudar(novo);
             botao.current?.focus();

@@ -1,6 +1,9 @@
+import type { BloqueioResponseDTO } from '@/types/dto/consulta';
 import type { RetiradaResponseDTO } from '@/types/dto/encomendas';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
-import type { EncomendaResponseDTO } from '@/types/dto/portaria';
+import type { AutorizacaoResponseDTO, EncomendaResponseDTO } from '@/types/dto/portaria';
+import { AUTORIZACOES } from './autorizacoes';
+import { BLOQUEIOS } from './bloqueios';
 import type { PessoaFicticia } from './visitas';
 
 export const REGISTROS_DA_SESSAO = {
@@ -9,4 +12,8 @@ export const REGISTROS_DA_SESSAO = {
   pessoas: [] as PessoaFicticia[],
   encomendas: [] as EncomendaResponseDTO[],
   retiradas: [] as RetiradaResponseDTO[],
+  autorizacoes: [...AUTORIZACOES],
+  cancelamentos: [] as { autorizacao: AutorizacaoResponseDTO; por: string; em: string }[],
+  bloqueios: [...BLOQUEIOS],
+  desbloqueios: [] as { bloqueio: BloqueioResponseDTO; motivo: string | null; por: string; em: string }[],
 };

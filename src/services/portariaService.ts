@@ -1,11 +1,12 @@
-import { AUTORIZACOES_DE_HOJE } from '@/mocks/autorizacoes';
 import { RECADOS_EM_ABERTO } from '@/mocks/recados';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { TURNO_ATUAL } from '@/mocks/turno';
 import { estaParada } from '@/regras/encomendas';
+import { valeEm } from '@/regras/statusDaConsulta';
 import type { PainelPortariaResponseDTO, ResumoPortariaResponseDTO } from '@/types/dto/portaria';
 import { listarEncomendasPendentes } from './encomendasService';
 import { listarMovimento } from './entradasService';
+import { listarAutorizacoes } from './regrasDeAcessoService';
 
 const DEMORA_FICTICIA_MS = 150;
 
@@ -18,10 +19,7 @@ export function buscarPainelDaPortaria(): Promise<PainelPortariaResponseDTO> {
     return ehDeHoje && situacao === 'REGISTRADA' && unidade ? [{ ...entrada, unidade }] : [];
   });
   return responder({
-    autorizacoesDeHoje: AUTORIZACOES_DE_HOJE.map((autorizacao) => ({
-      ...autorizacao,
-      entrouEm: entradasDeHoje.find((entrada) => entrada.autorizacao?.id === autorizacao.id)?.dataHora ?? null,
-    })),
+    autorizacoesDeHoje: listarAutorizacoes().filter(({ validade }) => valeEm(validade, AGORA_FICTICIO)),
     entradasDeHoje,
     recadosEmAberto: [...RECADOS_EM_ABERTO].sort((a, b) => Number(a.lido) - Number(b.lido)),
     encomendasPendentes: listarEncomendasPendentes(),

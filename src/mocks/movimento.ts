@@ -2,7 +2,7 @@ import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { TipoPessoa } from '@/types/dto/portaria';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
-import { AUTORIZACOES_DE_HOJE } from './autorizacoes';
+import { AUTORIZACOES } from './autorizacoes';
 import { ENTRADAS_DE_HOJE } from './entradas';
 import { TURNO_ATUAL } from './turno';
 import { UNIDADES, acharUnidade } from './unidades';
@@ -178,7 +178,7 @@ const NEGADAS: EntradaSemId[] = NEGADAS_ANTERIORES.flatMap(({ dataHora, visitant
 });
 
 const DE_HOJE: RegistroDeEntradaResponseDTO[] = ENTRADAS_DE_HOJE.map((entrada) => {
-  const autorizacao = AUTORIZACOES_DE_HOJE.find(({ entrouEm, nome }) => entrouEm !== null && nome === entrada.nome);
+  const autorizacao = AUTORIZACOES.find(({ entrouEm, nome }) => entrouEm !== null && nome === entrada.nome);
   return {
     ...ENTRADA_REGISTRADA,
     ...entrada,

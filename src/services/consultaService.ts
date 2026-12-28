@@ -1,5 +1,3 @@
-import { AUTORIZACOES_DE_HOJE } from '@/mocks/autorizacoes';
-import { BLOQUEIOS } from '@/mocks/bloqueios';
 import { ENTRADAS_DE_HOJE } from '@/mocks/entradas';
 import { PESSOAS_FREQUENTES } from '@/mocks/movimento';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
@@ -23,10 +21,11 @@ import type {
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
+import { mesmaPlaca, mesmoNome } from '@/utils/mesmaPessoa';
 import { normalizarTexto } from '@/utils/normalizarTexto';
-import { normalizarPlaca } from '@/utils/placas';
 import { listarEncomendasPendentes } from './encomendasService';
 import { guardarNoMovimento, listarMovimento } from './entradasService';
+import { listarAutorizacoes, listarBloqueios } from './regrasDeAcessoService';
 
 const DEMORA_FICTICIA_MS = 150;
 const SEM_NOME = 'Pessoa não identificada';
@@ -35,10 +34,6 @@ const PRIORIDADE: Partial<Record<StatusConsulta, number>> = { BLOQUEADO: 0, AUTO
 
 const esperar = () => new Promise((concluir) => setTimeout(concluir, DEMORA_FICTICIA_MS));
 
-const mesmoNome = (a: string | null, b: string | null) =>
-  a !== null && b !== null && normalizarTexto(a) === normalizarTexto(b);
-const mesmaPlaca = (a: string | null, b: string | null) =>
-  a !== null && b !== null && normalizarPlaca(a) === normalizarPlaca(b);
 const mesmaUnidade = (a: Unidade | null, b: Unidade | null) =>
   a !== null && b !== null && chaveDaUnidade(a) === chaveDaUnidade(b);
 
@@ -53,7 +48,7 @@ export class ErroBloqueio extends Error {
 }
 
 function acharBloqueio(nome: string, placa: string | null): BloqueioResponseDTO | null {
-  return BLOQUEIOS.find((bloqueio) => mesmaPlaca(bloqueio.placa, placa) || mesmoNome(bloqueio.nome, nome)) ?? null;
+  return listarBloqueios().find((bloqueio) => mesmaPlaca(bloqueio.placa, placa) || mesmoNome(bloqueio.nome, nome)) ?? null;
 }
 
 function descreverVisita(entrada: RegistroDeEntradaResponseDTO): VisitaResponseDTO {
@@ -68,24 +63,30 @@ function listarVisitas(): VisitaResponseDTO[] {
     .map(descreverVisita);
 }
 
+function chaveDaPessoa({ nome, placa }: Pick<PessoaFicticia, 'nome' | 'placa'>): string {
+  return normalizarTexto(nome === SEM_NOME ? `${nome} ${placa}` : nome);
+}
+
 function listarVisitantes(): PessoaFicticia[] {
   const semDocumento = { tipo: 'VISITANTE' as const, empresa: null, documento: null };
   const todos: PessoaFicticia[] = [
     ...REGISTROS_DA_SESSAO.pessoas,
     ...PESSOAS_CONHECIDAS,
     ...[...ENTRADAS_DE_HOJE, ...PESSOAS_FREQUENTES].map((pessoa) => ({ ...pessoa, documento: null })),
-    ...AUTORIZACOES_DE_HOJE.map(({ nome, placa, unidade }) => ({ ...semDocumento, nome, placa, unidade })),
-    ...BLOQUEIOS.filter(({ nome }) => nome === null).map(({ placa }) => ({
+    ...listarAutorizacoes().map(({ nome, placa, unidade }) => ({ ...semDocumento, nome, placa, unidade })),
+    ...listarBloqueios().map(({ nome, placa }) => ({
       ...semDocumento,
-      nome: SEM_NOME,
+      nome: nome ?? SEM_NOME,
       placa,
       unidade: null,
     })),
   ];
   const porNome = new Map<string, PessoaFicticia>();
   todos.forEach((pessoa) => {
-    const chave = normalizarTexto(pessoa.nome);
-    if (!porNome.has(chave)) porNome.set(chave, pessoa);
+    const chave = chaveDaPessoa(pessoa);
+    const conhecida = porNome.get(chave);
+    if (!conhecida) porNome.set(chave, pessoa);
+    else if (!conhecida.placa && pessoa.placa) porNome.set(chave, { ...conhecida, placa: pessoa.placa });
   });
   return [...porNome.values()];
 }
@@ -93,12 +94,12 @@ function listarVisitantes(): PessoaFicticia[] {
 function descreverVisitante(pessoa: PessoaFicticia, visitas: VisitaResponseDTO[]): PessoaConsultadaResponseDTO {
   const bloqueio = acharBloqueio(pessoa.nome, pessoa.placa);
   const autorizacao =
-    AUTORIZACOES_DE_HOJE.find(({ nome, validade }) => mesmoNome(nome, pessoa.nome) && valeEm(validade, AGORA_FICTICIO)) ??
+    listarAutorizacoes().find(({ nome, validade }) => mesmoNome(nome, pessoa.nome) && valeEm(validade, AGORA_FICTICIO)) ??
     null;
   const daPessoa = visitas.filter(({ nome }) => mesmoNome(nome, pessoa.nome));
 
   return {
-    id: `visitante-${normalizarTexto(pessoa.nome).replace(/\s+/g, '-')}`,
+    id: `visitante-${chaveDaPessoa(pessoa).replace(/\s+/g, '-')}`,
     nome: pessoa.nome,
     tipo: pessoa.tipo,
     empresa: pessoa.empresa,
@@ -189,7 +190,7 @@ export async function reconhecerPessoa(nome: string): Promise<PessoaConsultadaRe
 }
 
 export async function buscarPessoaAutorizada(idAutorizacao: number): Promise<PessoaConsultadaResponseDTO | null> {
-  const autorizacao = AUTORIZACOES_DE_HOJE.find(({ id }) => id === idAutorizacao);
+  const autorizacao = listarAutorizacoes().find(({ id }) => id === idAutorizacao);
   return autorizacao ? reconhecerPessoa(autorizacao.nome) : null;
 }
 
@@ -217,10 +218,10 @@ export async function registrarEntrada(
   autor: string,
 ): Promise<VisitaResponseDTO> {
   await esperar();
-  const bloqueio = BLOQUEIOS.find(({ placa }) => mesmaPlaca(placa, pessoa.placa));
+  const bloqueio = listarBloqueios().find(({ placa }) => mesmaPlaca(placa, pessoa.placa));
   if (bloqueio) throw new ErroBloqueio(bloqueio);
 
-  const autorizacao = AUTORIZACOES_DE_HOJE.find(({ id }) => id === idAutorizacao);
+  const autorizacao = listarAutorizacoes().find(({ id }) => id === idAutorizacao);
   return guardarVisita(pessoa, autor, {
     situacao: 'REGISTRADA',
     liberadoPor,

@@ -16,9 +16,18 @@ interface SeletorDeUnidadeProps {
   aoEscolher: (unidade: UnidadeResponseDTO) => void;
   erro?: string;
   idCampo: string;
+  textoVazio?: string;
 }
 
-export function SeletorDeUnidade({ rotulo, unidades, escolhida, aoEscolher, erro, idCampo }: SeletorDeUnidadeProps) {
+export function SeletorDeUnidade({
+  rotulo,
+  unidades,
+  escolhida,
+  aoEscolher,
+  erro,
+  idCampo,
+  textoVazio = 'Escolha a unidade',
+}: SeletorDeUnidadeProps) {
   const [aberto, setAberto] = useState(false);
   const [texto, setTexto] = useState<string | null>(null);
   const [ativa, setAtiva] = useState(0);
@@ -92,7 +101,7 @@ export function SeletorDeUnidade({ rotulo, unidades, escolhida, aoEscolher, erro
           aria-describedby={erro ? idErro : undefined}
           autoComplete="off"
           spellCheck={false}
-          placeholder={nomeDaEscolhida || 'Escolha a unidade'}
+          placeholder={nomeDaEscolhida || textoVazio}
           value={texto ?? nomeDaEscolhida}
           onClick={abrir}
           onChange={(evento) => {

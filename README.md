@@ -42,7 +42,7 @@
 | Registrar entrada | Porteiro e síndico | Construída |
 | Entradas | Porteiro e síndico | Construída |
 | Encomendas | Porteiro e síndico | Construída |
-| Autorizações e bloqueios | Porteiro e síndico | A construir |
+| Autorizações e bloqueios | Porteiro e síndico | Construída |
 | Passagem de turno | Porteiro e síndico | A construir |
 | Unidades e moradores | Porteiro e síndico | A construir |
 | Página da unidade | Porteiro e síndico | A construir |
@@ -121,6 +121,18 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Retiradas:** lista por dia com quem retirou, e ao lado o ciclo completo da encomenda, com o morador que buscou marcado.
 
 * **Contadores:** o menu, o sino e a Portaria acompanham cada chegada e cada retirada.
+
+🔹 **Autorizações e bloqueios**
+
+* **Lista única:** bloqueados primeiro, depois quem vale hoje e as próximas, com filtros e busca por nome, placa ou unidade.
+
+* **Autorizar:** nome, placa, unidade, quem pediu e quando vale: um dia, um período ou dias da semana, com uma frase que resume a regra.
+
+* **Editar e cancelar:** pelo menu de três pontos de cada linha. O porteiro e o síndico podem mexer em qualquer autorização, e fica gravado quem mexeu.
+
+* **Bloquear:** só o síndico, pelo nome, pela placa ou pelos dois, com motivos prontos. O bloqueio vale para o condomínio todo e cancela a autorização que a pessoa tinha.
+
+* **Desbloquear:** só o síndico, com motivo opcional. A autorização antiga não volta a valer.
 
 🔹 **Menu e cabeçalho**
 
@@ -214,7 +226,7 @@ $ npm run test
 
 * **Data parada:** o sistema considera sempre 26/12/2026, às 14:32, para os números baterem entre as telas.
 
-* **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada e em Encomendas aparece na Portaria e em Entradas, quando for o caso, e some ao recarregar a página.
+* **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas, quando for o caso, e some ao recarregar a página.
 
 * **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
 
@@ -237,22 +249,23 @@ $ npm run test
 ```
 src
 ├── components
-│   ├── comum       # Marca, placa de veículo, ramal e botão de tema
-│   ├── consulta    # Lista de pessoas, crachá com o status, ações e histórico
-│   ├── encomendas  # Listas de pendentes e retiradas, ciclo da encomenda e painéis
-│   ├── entradas    # Tabela do dia, navegação por dia, ficha e anulação da entrada
-│   ├── layout      # Menu lateral, cabeçalho, sino de avisos e menu do usuário
-│   ├── login       # Maquete animada do condomínio
-│   ├── portaria    # Atalhos, pendências, autorizados e últimas entradas
-│   ├── registro    # Três perguntas do registro de entrada
-│   └── ui          # Botão, campos, abas, alternador, calendário, seletores, contador, escolhas, avisos, cartão e painel flutuante
+│   ├── autorizacoes  # Lista de regras, formulários de autorizar e bloquear e fichas
+│   ├── comum         # Marca, placa de veículo, ramal e botão de tema
+│   ├── consulta      # Lista de pessoas, crachá com o status, ações e histórico
+│   ├── encomendas    # Listas de pendentes e retiradas, ciclo da encomenda e painéis
+│   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
+│   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário
+│   ├── login         # Maquete animada do condomínio
+│   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
+│   ├── registro      # Três perguntas do registro de entrada
+│   └── ui            # Botão, campos, abas, alternador, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
 ├── hooks           # Busca e envio de dados, registro de entradas, título da aba e preferências
 ├── layouts         # Moldura das telas, com menu e cabeçalho
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno, entradas, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
+├── regras          # Regras de login, turno, entradas, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login

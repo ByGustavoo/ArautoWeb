@@ -14,6 +14,12 @@
   animation: abrir 160ms var(--ease-out);
 }
 
+.aEsquerda {
+  right: auto;
+  left: 0;
+  transform-origin: 120px 0;
+}
+
 .painel:focus-visible {
   border-radius: 14px;
   outline: none;

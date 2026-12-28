@@ -26,6 +26,7 @@ export interface AutorizacaoResponseDTO {
   quemPediu: string;
   registradaPor: string;
   registradaEm: string;
+  alteracao: { por: string; em: string } | null;
   entrouEm: string | null;
 }
 

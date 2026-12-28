@@ -1,7 +1,8 @@
 import { CircleX } from 'lucide-react';
 import { Aviso } from '@/components/ui/Aviso';
 import { useRegistroNaPortaria } from '@/hooks/useRegistroNaPortaria';
-import type { BloqueioResponseDTO, PessoaConsultadaResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
+import { descreverAlvo } from '@/regras/regrasDeAcesso';
+import type { PessoaConsultadaResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
 import { formatarDiaMes } from '@/utils/datas';
 import { AvisoDeFalha } from './AvisoDeFalha';
 import { EntradaNegada } from './EntradaNegada';
@@ -11,11 +12,6 @@ import styles from './Cracha.module.css';
 interface AcaoBloqueadoProps {
   pessoa: PessoaConsultadaResponseDTO;
   aoRegistrar: (visita: VisitaResponseDTO) => void;
-}
-
-function descreverAlvo({ nome, placa }: BloqueioResponseDTO): string {
-  if (nome && placa) return 'A pessoa e a placa';
-  return nome ? 'A pessoa' : 'A placa';
 }
 
 export function AcaoBloqueado({ pessoa, aoRegistrar }: AcaoBloqueadoProps) {
