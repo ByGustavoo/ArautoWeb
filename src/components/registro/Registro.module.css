@@ -1,0 +1,257 @@
+.passo {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.encerrado {
+  opacity: 0.6;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: var(--accent-soft);
+  font-family: var(--font-figure);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.topo h2 {
+  line-height: 1.2;
+}
+
+.dica {
+  font-size: var(--fs-base);
+  line-height: var(--lh-snug);
+  color: var(--text-muted);
+}
+
+.reconhecido {
+  flex-shrink: 0;
+  margin-right: 14px;
+}
+
+.historico {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background-color: var(--accent-soft);
+  font-size: 0.9375rem;
+}
+
+.historico svg {
+  flex-shrink: 0;
+}
+
+.empresa {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rotulo {
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+.rotulo span {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.empresa > .fichas + * {
+  margin-top: var(--space-3);
+}
+
+.ficha {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: max(40px, var(--tap-size));
+  padding-inline: 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.ficha[aria-pressed='true'] {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.ficha:focus-visible {
+  outline: none;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--focus-ring);
+}
+
+.ramal {
+  padding: 24px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-soft);
+}
+
+.ramal span {
+  display: block;
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.ramal strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-figure);
+  font-size: 4.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-figure);
+}
+
+.moradores p {
+  margin-top: var(--space-1);
+  font-size: var(--fs-md);
+}
+
+.moradores h3 {
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.opcao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.opcao input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.circulo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.opcao:has(:checked) {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.opcao:has(:checked) .circulo {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.opcao:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.nomeDaOutra {
+  margin-top: var(--space-2);
+}
+
+.erro {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--negative);
+}
+
+.botoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+@media (hover: hover) {
+  .ficha:hover,
+  .opcao:hover {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 1599px) {
+  .passo {
+    gap: 20px;
+    padding: 24px 20px;
+  }
+
+  .ramal strong {
+    font-size: 3.5rem;
+  }
+}

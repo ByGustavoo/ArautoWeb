@@ -16,6 +16,7 @@ it('confere o formato da placa e do documento só quando preenchidos', () => {
   expect(validarCadastro({ ...completo, documento: '12a' })).toEqual({ documento: 'Confira o número.' });
   expect(validarCadastro({ ...completo, placa: 'abc1d23', documento: '38.214.907-X' })).toEqual({});
   expect(validarCadastro({ ...completo, documento: '529.982.247-25' })).toEqual({});
+  expect(validarCadastro({ ...completo, documento: 'RG 38.214.907-2' })).toEqual({});
 });
 
 it('só registra a entrada com o nome de quem liberou', () => {

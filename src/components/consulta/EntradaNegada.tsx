@@ -11,9 +11,10 @@ interface EntradaNegadaProps {
   enviando: boolean;
   aoNegar: (motivo: string | null) => void;
   aoVoltar?: () => void;
+  semTitulo?: boolean;
 }
 
-export function EntradaNegada({ enviando, aoNegar, aoVoltar }: EntradaNegadaProps) {
+export function EntradaNegada({ enviando, aoNegar, aoVoltar, semTitulo = !aoVoltar }: EntradaNegadaProps) {
   const [motivo, setMotivo] = useState('');
 
   const enviar = (evento: FormEvent) => {
@@ -22,8 +23,8 @@ export function EntradaNegada({ enviando, aoNegar, aoVoltar }: EntradaNegadaProp
   };
 
   return (
-    <form className={juntarClasses(styles.acao, !aoVoltar && styles.acaoInterna)} onSubmit={enviar}>
-      {aoVoltar ? <h2>Entrada negada</h2> : null}
+    <form className={juntarClasses(styles.acao, semTitulo && styles.acaoInterna)} onSubmit={enviar}>
+      {semTitulo ? null : <h2>Entrada negada</h2>}
       <CampoTexto
         rotulo="O que aconteceu agora"
         opcional

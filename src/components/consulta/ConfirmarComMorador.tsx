@@ -7,8 +7,6 @@ import type { UnidadeResponseDTO } from '@/types/dto/consulta';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import styles from './Cracha.module.css';
 
-export const NINGUEM_LIBEROU: EscolhaDeQuemLiberou = { escolhido: null, outraPessoa: false, nomeDaOutra: '' };
-
 interface ConfirmarComMoradorProps {
   destino: UnidadeResponseDTO;
   escolha: EscolhaDeQuemLiberou;

@@ -180,6 +180,17 @@ export async function consultar(busca: string): Promise<ConsultaResponseDTO> {
   return { encontrou: exatas.length > 0, pessoas: [...ordenar(exatas), ...ordenar(parecidas)] };
 }
 
+export async function reconhecerPessoa(nome: string): Promise<PessoaConsultadaResponseDTO | null> {
+  await esperar();
+  const pessoa = listarVisitantes().find((candidata) => candidata.nome !== SEM_NOME && mesmoNome(candidata.nome, nome));
+  return pessoa ? descreverVisitante(pessoa, listarVisitas()) : null;
+}
+
+export async function buscarPessoaAutorizada(idAutorizacao: number): Promise<PessoaConsultadaResponseDTO | null> {
+  const autorizacao = AUTORIZACOES_DE_HOJE.find(({ id }) => id === idAutorizacao);
+  return autorizacao ? reconhecerPessoa(autorizacao.nome) : null;
+}
+
 export async function listarUnidades(): Promise<UnidadeResponseDTO[]> {
   await esperar();
   return [...UNIDADES];

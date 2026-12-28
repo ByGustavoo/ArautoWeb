@@ -40,6 +40,14 @@ export const PESSOAS_CONHECIDAS: readonly PessoaFicticia[] = [
   visitante('Renato Dias', A503),
   visitante('Leandro Pinho', A306),
   visitante('Rogério Tavares', null),
+  {
+    nome: 'Fabrício Nunes',
+    tipo: 'ENTREGADOR',
+    empresa: 'Mercado Livre',
+    documento: null,
+    placa: 'SGR3F62',
+    unidade: C105,
+  },
 ];
 
 type LinhaDeVisita = [nome: string, dataHora: string, unidade: Unidade, morador: string, porteiro: string];
@@ -68,6 +76,14 @@ const LINHAS: LinhaDeVisita[] = [
   ['Leandro Pinho', '2026-11-30T08:35', A306, 'Júlio Amaral', 'Marcos Ribeiro'],
 ];
 
+const ENTREGAS_DO_FABRICIO: LinhaDeVisita[] = [
+  ['Fabrício Nunes', '2026-12-22T10:18', C105, 'Milena Castro', 'Marcos Ribeiro'],
+  ['Fabrício Nunes', '2026-12-10T15:36', B304, 'Renata Dias', 'Marcos Ribeiro'],
+  ['Fabrício Nunes', '2026-11-27T11:02', C105, 'Igor Castro', 'Antônio Farias'],
+  ['Fabrício Nunes', '2026-11-09T16:47', A306, 'Júlio Amaral', 'Marcos Ribeiro'],
+  ['Fabrício Nunes', '2026-10-21T09:55', C105, 'Milena Castro', 'Marcos Ribeiro'],
+];
+
 export const VISITAS_ANTERIORES: readonly VisitaResponseDTO[] = [
   {
     id: 'negada-1',
@@ -85,6 +101,17 @@ export const VISITAS_ANTERIORES: readonly VisitaResponseDTO[] = [
     nome,
     tipo: 'VISITANTE' as const,
     empresa: null,
+    dataHora,
+    unidade,
+    morador,
+    porteiro,
+    negada: false,
+  })),
+  ...ENTREGAS_DO_FABRICIO.map(([nome, dataHora, unidade, morador, porteiro], indice) => ({
+    id: `entrega-${indice + 1}`,
+    nome,
+    tipo: 'ENTREGADOR' as const,
+    empresa: 'Mercado Livre',
     dataHora,
     unidade,
     morador,

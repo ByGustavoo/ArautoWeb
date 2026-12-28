@@ -7,13 +7,20 @@ import { caminhos } from '@/routes/caminhos';
 import type { VisitaResponseDTO } from '@/types/dto/consulta';
 import { formatarHora } from '@/utils/datas';
 import { formatarUnidade } from '@/utils/formatarUnidade';
+import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './Cracha.module.css';
 
-export function RegistroConcluido({ registro }: { registro: VisitaResponseDTO }) {
+interface RegistroConcluidoProps {
+  registro: VisitaResponseDTO;
+  aoRegistrarOutra?: () => void;
+}
+
+export function RegistroConcluido({ registro, aoRegistrarOutra }: RegistroConcluidoProps) {
   const navegar = useNavigate();
   const aviso = useRef<HTMLDivElement>(null);
   const { nome, dataHora, unidade, morador, negada } = registro;
   const hora = formatarHora(dataHora);
+  const emPasso = Boolean(aoRegistrarOutra);
 
   useEffect(() => {
     aviso.current?.focus({ preventScroll: true });
@@ -21,8 +28,8 @@ export function RegistroConcluido({ registro }: { registro: VisitaResponseDTO })
   }, []);
 
   return (
-    <div className={styles.acao}>
-      <h2>Registro feito</h2>
+    <div className={juntarClasses(styles.acao, emPasso && styles.acaoInterna)}>
+      {emPasso ? null : <h2>Registro feito</h2>}
       {negada ? (
         <Aviso ref={aviso} tom="negativo" icone={Ban} titulo="Entrada negada registrada" role="status">
           <p>
@@ -38,9 +45,14 @@ export function RegistroConcluido({ registro }: { registro: VisitaResponseDTO })
         </Aviso>
       )}
       <div className={styles.botoes}>
-        <Botao tamanho="lg" onClick={() => navegar(caminhos.portaria)}>
+        <Botao tamanho="lg" larguraTotal={emPasso} onClick={() => navegar(caminhos.portaria)}>
           Voltar para a Portaria
         </Botao>
+        {aoRegistrarOutra ? (
+          <Botao variante="secondary" tamanho="lg" larguraTotal onClick={aoRegistrarOutra}>
+            Registrar outra entrada
+          </Botao>
+        ) : null}
       </div>
     </div>
   );

@@ -19,12 +19,14 @@ export interface EscolhaDeQuemLiberou {
   nomeDaOutra: string;
 }
 
+export const NINGUEM_LIBEROU: EscolhaDeQuemLiberou = { escolhido: null, outraPessoa: false, nomeDaOutra: '' };
+
 export function validarCadastro({ nome, placa, documento, unidade }: CadastroRapido): ErrosDoCadastro {
   const erros: ErrosDoCadastro = {};
   if (!nome.trim()) erros.nome = 'Digite o nome.';
   if (!unidade) erros.unidade = 'Escolha a unidade.';
   if (placa.trim() && !placaValida(placa)) erros.placa = 'Use ABC-1234 ou ABC1D23.';
-  if (documento.trim() && !/^\d{5,13}[\dX]$/i.test(documento.replace(/[\s./-]/g, ''))) {
+  if (documento.trim() && !/^\d{5,13}[\dX]$/i.test(documento.replace(/^\s*(rg|cpf)\b|[\s./-]/gi, ''))) {
     erros.documento = 'Confira o número.';
   }
   return erros;

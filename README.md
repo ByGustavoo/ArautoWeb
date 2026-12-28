@@ -39,7 +39,7 @@
 | Login | Todos | Construída |
 | Portaria | Porteiro e síndico | Construída |
 | Consulta | Porteiro e síndico | Construída |
-| Registrar entrada | Porteiro e síndico | A construir |
+| Registrar entrada | Porteiro e síndico | Construída |
 | Entradas | Porteiro e síndico | A construir |
 | Encomendas | Porteiro e síndico | A construir |
 | Autorizações e bloqueios | Porteiro e síndico | A construir |
@@ -89,6 +89,16 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Cadastro rápido:** pessoa nova com nome e unidade; placa e documento são opcionais, e uma placa bloqueada impede o registro.
 
 * **Histórico de visitas:** quando veio, quem visitou e qual porteiro atendeu, com as entradas negadas em vermelho.
+
+🔹 **Registrar entrada**
+
+* **Três perguntas:** quem é, para onde vai e quem liberou, lado a lado, para visitante ou entregador.
+
+* **Quem já veio:** ao digitar o nome completo, a placa, o documento, a empresa e a última unidade vêm preenchidos.
+
+* **Autorizados:** quem tem autorização para hoje já vem com a unidade e com quem pediu marcados.
+
+* **Bloqueados:** a pessoa bloqueada mostra o crachá da Consulta no lugar do registro, e uma placa bloqueada impede a entrada.
 
 🔹 **Menu e cabeçalho**
 
@@ -182,7 +192,7 @@ $ npm run test
 
 * **Data parada:** o sistema considera sempre 26/12/2026, às 14:32, para os números baterem entre as telas.
 
-* **Registros da sessão:** o que é registrado na Consulta aparece na Portaria e some ao recarregar a página.
+* **Registros da sessão:** o que é registrado na Consulta e em Registrar entrada aparece na Portaria e some ao recarregar a página.
 
 * **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
 
@@ -210,14 +220,15 @@ src
 │   ├── layout      # Menu lateral, cabeçalho, sino de avisos e menu do usuário
 │   ├── login       # Maquete animada do condomínio
 │   ├── portaria    # Atalhos, pendências, autorizados e últimas entradas
-│   └── ui          # Botão, campos, seletor de unidade, avisos, cartão e painel flutuante
+│   ├── registro    # Três perguntas do registro de entrada
+│   └── ui          # Botão, campos, alternador, seletor de unidade, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
 ├── hooks           # Busca de dados, registro de entradas, título da aba e preferências
 ├── layouts         # Moldura das telas, com menu e cabeçalho
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno, encomendas, busca, status e cadastro, com testes
+├── regras          # Regras de login, turno, encomendas, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login

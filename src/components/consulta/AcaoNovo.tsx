@@ -5,13 +5,19 @@ import { Botao } from '@/components/ui/Botao';
 import { CampoTexto } from '@/components/ui/CampoTexto';
 import { SeletorDeUnidade } from '@/components/ui/SeletorDeUnidade';
 import { useRegistroNaPortaria } from '@/hooks/useRegistroNaPortaria';
-import { TAMANHO_MAXIMO_DO_NOME, quemLiberou, validarCadastro, validarQuemLiberou } from '@/regras/validacaoEntrada';
+import {
+  NINGUEM_LIBEROU,
+  TAMANHO_MAXIMO_DO_NOME,
+  quemLiberou,
+  validarCadastro,
+  validarQuemLiberou,
+} from '@/regras/validacaoEntrada';
 import type { CadastroRapido } from '@/regras/validacaoEntrada';
 import type { PessoaConsultadaResponseDTO, UnidadeResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
 import { capitalizarNome } from '@/utils/capitalizarNome';
 import { formatarPlaca } from '@/utils/placas';
 import { AvisoDeFalha } from './AvisoDeFalha';
-import { ConfirmarComMorador, NINGUEM_LIBEROU } from './ConfirmarComMorador';
+import { ConfirmarComMorador } from './ConfirmarComMorador';
 import { EntradaNegada } from './EntradaNegada';
 import { NOME_PENDENTE } from './pessoaNova';
 import styles from './Cracha.module.css';

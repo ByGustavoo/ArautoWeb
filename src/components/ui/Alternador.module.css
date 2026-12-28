@@ -1,0 +1,54 @@
+.alternador {
+  display: flex;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--neutral-soft);
+}
+
+.opcao {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: max(38px, var(--tap-size));
+  padding-inline: 18px;
+  border-radius: 7px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.opcao input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcao:has(:checked) {
+  background-color: var(--surface);
+  box-shadow: 0 1px 3px rgba(16, 17, 20, 0.12);
+  color: var(--accent);
+}
+
+.opcao:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+@media (hover: hover) {
+  .opcao:not(:has(:checked)):hover {
+    color: var(--text);
+  }
+}
+
+.opcao svg {
+  flex-shrink: 0;
+}
