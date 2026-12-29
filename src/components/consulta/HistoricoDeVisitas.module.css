@@ -36,23 +36,19 @@
 .oQue {
   flex: 1;
   min-width: 0;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
 }
 
 .linha strong {
-  overflow: hidden;
   font-size: 0.9375rem;
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .quando span,
 .oQue span {
-  overflow: hidden;
   font-size: var(--fs-sm);
   color: var(--text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .linha .negada {
@@ -101,5 +97,16 @@
     height: auto;
     min-height: 0;
     max-height: 420px;
+  }
+}
+
+@media (max-width: 359px) {
+  .linha {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+
+  .quando {
+    width: 74px;
   }
 }

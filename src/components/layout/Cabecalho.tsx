@@ -2,6 +2,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Menu, Moon, Plus, Search, Sun } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { useBuscaNoPortao } from '@/hooks/useBuscaNoPortao';
+import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useTema } from '@/providers/ProvedorTema';
 import { caminhos } from '@/routes/caminhos';
@@ -70,6 +71,7 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
 
 function BuscaDoCabecalho() {
   const [parametros] = useSearchParams();
+  const estreita = useConsultaMidia('(max-width: 479px)');
   const { busca, setBusca, campo, enviar } = useBuscaNoPortao(parametros.get('busca') ?? '');
 
   return (
@@ -79,7 +81,7 @@ function BuscaDoCabecalho() {
         ref={campo}
         value={busca}
         onChange={(evento) => setBusca(evento.target.value)}
-        placeholder="Buscar nome ou placa"
+        placeholder={estreita ? 'Buscar' : 'Buscar nome ou placa'}
         aria-label="Buscar nome ou placa"
         autoComplete="off"
         spellCheck={false}

@@ -14,7 +14,6 @@ export function PaginaRelatorios() {
     <TelaDoPeriodo
       titulo="Relatórios"
       tituloDaFalha="Não foi possível carregar os relatórios"
-      periodoEmFichas
       descrever={(periodo) => `${periodo.inicio === periodo.fim ? 'Em' : 'De'} ${descreverDatasComAno(periodo)}`}
       buscar={buscarRelatorio}
     >

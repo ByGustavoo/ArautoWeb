@@ -65,7 +65,10 @@ export function PaginaDaUnidade() {
           <MovimentoDaUnidade key={`movimento-${chave}`} itens={itens} />
         </div>
       ) : (
-        <Cartao titulo="Unidade">{mostrarEstado()}</Cartao>
+        <>
+          <h1 className="visually-hidden">Unidades e moradores</h1>
+          <Cartao titulo="Unidade">{mostrarEstado()}</Cartao>
+        </>
       )}
     </div>
   );

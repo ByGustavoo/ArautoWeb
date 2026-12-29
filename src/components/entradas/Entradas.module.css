@@ -39,6 +39,14 @@
 
 .tabela td {
   height: 58px;
+  padding-block: 8px;
+}
+
+.tabela td.colunaTipo,
+.tabela td.colunaQuem {
+  line-height: var(--lh-snug);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .tabela tbody tr {
@@ -80,14 +88,13 @@
 .nome {
   display: block;
   max-width: 100%;
-  overflow: hidden;
   padding: 0;
   outline: none;
   font-weight: 500;
   line-height: var(--lh-snug);
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .anulada .nome {
@@ -198,11 +205,11 @@
 
   .tipoJunto {
     display: block;
-    overflow: hidden;
     font-size: var(--fs-sm);
     line-height: var(--lh-snug);
+    white-space: normal;
+    overflow-wrap: anywhere;
     color: var(--text-muted);
-    text-overflow: ellipsis;
   }
 }
 
@@ -223,11 +230,6 @@
 
   .tabela tbody tr:first-child td {
     border-top: 0;
-  }
-
-  .nome,
-  .tipoJunto {
-    white-space: normal;
   }
 
   .tabela td:first-child {
@@ -253,5 +255,16 @@
 
   .seloJunto .selo {
     margin-top: 4px;
+  }
+}
+
+@media (max-width: 359px) {
+  .seloJunto .selo {
+    line-height: var(--lh-snug);
+    white-space: normal;
+  }
+
+  .selo svg {
+    flex-shrink: 0;
   }
 }

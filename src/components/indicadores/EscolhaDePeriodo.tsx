@@ -4,7 +4,6 @@ import { Ficha } from '@/components/ui/Ficha';
 import { usePainelFlutuante } from '@/hooks/usePainelFlutuante';
 import {
   PERIODOS,
-  descreverDatas,
   descreverDatasComAno,
   diasProntos,
   periodoAteHoje,
@@ -17,14 +16,13 @@ import styles from './EscolhaDePeriodo.module.css';
 interface EscolhaDePeriodoProps {
   periodo: PeriodoRequestDTO;
   agora: string;
-  emFichas?: boolean;
   aoMudar: (periodo: PeriodoRequestDTO) => void;
 }
 
-export function EscolhaDePeriodo({ periodo, agora, emFichas = false, aoMudar }: EscolhaDePeriodoProps) {
+export function EscolhaDePeriodo({ periodo, agora, aoMudar }: EscolhaDePeriodoProps) {
   const { aberto, area, botao, painel, aoSairDoFoco, alternar, fechar } = usePainelFlutuante();
   const dias = diasProntos(periodo, agora);
-  const datas = emFichas ? descreverDatasComAno(periodo) : descreverDatas(periodo);
+  const datas = descreverDatasComAno(periodo);
 
   const mudar = (novo: PeriodoRequestDTO) => {
     fechar();
@@ -33,29 +31,18 @@ export function EscolhaDePeriodo({ periodo, agora, emFichas = false, aoMudar }: 
 
   return (
     <div ref={area} className={styles.periodo} role="group" aria-label="Período" onBlur={aoSairDoFoco}>
-      {PERIODOS.map((opcao) => {
-        const rotulo = `${opcao} dias`;
-        const marcada = opcao === dias;
-        const escolher = () => mudar(periodoAteHoje(opcao, agora));
-        return emFichas ? (
-          <Ficha key={opcao} rotulo={rotulo} marcada={marcada} aoClicar={escolher} />
-        ) : (
-          <Botao
-            key={opcao}
-            variante={marcada ? 'primary' : 'secondary'}
-            tamanho="sm"
-            aria-pressed={marcada}
-            onClick={escolher}
-          >
-            {rotulo}
-          </Botao>
-        );
-      })}
+      {PERIODOS.map((opcao) => (
+        <Ficha
+          key={opcao}
+          rotulo={`${opcao} dias`}
+          marcada={opcao === dias}
+          aoClicar={() => mudar(periodoAteHoje(opcao, agora))}
+        />
+      ))}
       <Botao
         ref={botao}
-        className={juntarClasses(styles.datas, emFichas && !dias && styles.marcada)}
-        variante={dias || emFichas ? 'secondary' : 'primary'}
-        tamanho={emFichas ? 'md' : 'sm'}
+        className={juntarClasses(styles.datas, !dias && styles.marcada)}
+        variante="secondary"
         icone={CalendarDays}
         aria-label={`Escolher as datas: ${datas}`}
         aria-haspopup="dialog"

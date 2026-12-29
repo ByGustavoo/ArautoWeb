@@ -17,7 +17,6 @@ import styles from './TelaDoPeriodo.module.css';
 interface TelaDoPeriodoProps<Dados> {
   titulo: string;
   tituloDaFalha: string;
-  periodoEmFichas?: boolean;
   descrever: (periodo: PeriodoRequestDTO) => string;
   buscar: (periodo: PeriodoRequestDTO, usuario: UsuarioResponseDTO) => Promise<Dados>;
   children: (dados: Dados) => ReactNode;
@@ -26,7 +25,6 @@ interface TelaDoPeriodoProps<Dados> {
 export function TelaDoPeriodo<Dados>({
   titulo,
   tituloDaFalha,
-  periodoEmFichas,
   descrever,
   buscar,
   children,
@@ -52,7 +50,6 @@ export function TelaDoPeriodo<Dados>({
         <EscolhaDePeriodo
           periodo={periodo}
           agora={AGORA_FICTICIO}
-          emFichas={periodoEmFichas}
           aoMudar={(novo) => setParametros(escreverPeriodo(novo, AGORA_FICTICIO))}
         />
       </header>

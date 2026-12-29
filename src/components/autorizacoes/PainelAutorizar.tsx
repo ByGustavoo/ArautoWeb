@@ -9,6 +9,7 @@ import { CampoTexto } from '@/components/ui/CampoTexto';
 import { EscolhaDeDias } from '@/components/ui/EscolhaDeDias';
 import { Seletor } from '@/components/ui/Seletor';
 import { SeletorDeUnidade } from '@/components/ui/SeletorDeUnidade';
+import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useEnvio } from '@/hooks/useEnvio';
 import {
   DIAS_A_FRENTE,
@@ -51,6 +52,7 @@ interface PainelAutorizarProps {
 
 export function PainelAutorizar({ unidades, bloqueios, hoje, autorizacao, aoEnviar, aoManter }: PainelAutorizarProps) {
   const prefixo = useId();
+  const estreita = useConsultaMidia('(max-width: 479px)');
   const [formulario, setFormulario] = useState(() =>
     autorizacao ? preencherAutorizacao(autorizacao, hoje) : autorizacaoVazia(hoje),
   );
@@ -155,7 +157,7 @@ export function PainelAutorizar({ unidades, bloqueios, hoje, autorizacao, aoEnvi
             { valor: OUTRA_PESSOA, rotulo: 'Outra pessoa' },
           ]}
           valor={outraPessoa ? OUTRA_PESSOA : quemPediu || null}
-          textoVazio={destino ? 'Escolha' : 'Sem unidade'}
+          textoVazio={destino ? 'Escolha' : estreita ? '—' : 'Sem unidade'}
           desabilitado={!destino}
           erro={outraPessoa ? undefined : erroDe('quemPediu')}
           aoMudar={escolherQuemPediu}

@@ -241,3 +241,14 @@
     gap: 2px;
   }
 }
+
+@media (max-width: 359px) {
+  .agora:not(.agoraComBusca) .diaCurto {
+    display: none;
+  }
+
+  .busca {
+    gap: 6px;
+    padding-inline: var(--space-2);
+  }
+}

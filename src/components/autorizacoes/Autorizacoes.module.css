@@ -165,9 +165,7 @@
 .pessoa strong,
 .pessoa span {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .pessoa strong {
@@ -221,10 +219,6 @@
 
   .pessoa {
     grid-column: 1 / 4;
-  }
-
-  .pessoa span {
-    white-space: normal;
   }
 
   .linha > :last-child {

@@ -145,7 +145,16 @@
 @media (max-width: 479px) {
   .linha {
     gap: 10px;
-    padding-inline: var(--space-4);
+    height: auto;
+    min-height: 58px;
+    padding: 6px var(--space-4);
+  }
+
+  .nome,
+  .detalhe {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .destino {

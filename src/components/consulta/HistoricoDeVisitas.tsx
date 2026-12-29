@@ -55,7 +55,7 @@ export function HistoricoDeVisitas({ pessoa, className }: { pessoa: PessoaConsul
                 </strong>
                 <span>{moradia && visita.negada ? 'Entrada negada' : `Porteiro: ${visita.porteiro}`}</span>
               </div>
-              {visita.unidade ? <span className={styles.unidade}>{formatarUnidade(visita.unidade)}</span> : null}
+              {visita.unidade && !moradia ? <span className={styles.unidade}>{formatarUnidade(visita.unidade)}</span> : null}
             </li>
           ))}
         </ul>
