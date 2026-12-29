@@ -1,0 +1,31 @@
+.palavra {
+  display: inline-block;
+  overflow: clip;
+  margin-block: -0.12em;
+  padding-block: 0.12em;
+  vertical-align: top;
+}
+
+.interna {
+  display: inline-block;
+}
+
+[data-momento='chegando'] .interna {
+  animation: palavra-subir 820ms var(--ease-out) calc(340ms + var(--i) * 70ms) backwards;
+}
+
+[data-momento='saindo'] .interna {
+  animation: palavra-sair 380ms var(--ease-in) calc(90ms + var(--i) * 40ms) forwards;
+}
+
+@keyframes palavra-subir {
+  from {
+    transform: translateY(125%);
+  }
+}
+
+@keyframes palavra-sair {
+  to {
+    transform: translateY(-125%);
+  }
+}

@@ -164,6 +164,45 @@ table {
   border: 0;
 }
 
+.saindo-do-login .marca-em-transicao {
+  view-transition-name: marca-arauto;
+}
+
+@media (max-width: 1099px) {
+  .saindo-do-login .marca-em-transicao {
+    view-transition-name: none;
+  }
+}
+
+::view-transition-group(marca-arauto),
+::view-transition-old(marca-arauto),
+::view-transition-new(marca-arauto) {
+  animation-duration: 760ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.saindo-do-login::view-transition-old(root) {
+  animation: login-sair var(--duration-slow) var(--ease-in) both;
+}
+
+.saindo-do-login::view-transition-new(root) {
+  animation: sistema-entrar 640ms var(--ease-out) 200ms both;
+}
+
+@keyframes login-sair {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes sistema-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(1.01);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

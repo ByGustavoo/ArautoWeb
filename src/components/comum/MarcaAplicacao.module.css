@@ -5,6 +5,27 @@
   gap: var(--space-3);
 }
 
+.simbolo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+}
+
+.simbolo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 16px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.simbolo path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .texto {
   display: flex;
   flex-direction: column;
@@ -13,6 +34,8 @@
 }
 
 .nome {
+  position: relative;
+  display: inline-flex;
   font-family: var(--font-figure);
   font-size: 1.5rem;
   font-weight: 600;
@@ -24,4 +47,145 @@
   font-size: 0.9375rem;
   line-height: var(--lh-snug);
   color: var(--text-muted);
+}
+
+.letra {
+  display: inline-block;
+}
+
+[data-momento='chegando'] .marca {
+  --inicio-marca: 100ms;
+}
+
+[data-momento='chegando'] .simbolo {
+  animation:
+    logo-surgir 900ms var(--ease-spring) calc(var(--inicio-marca) + 80ms) backwards,
+    logo-pulsar 560ms var(--ease-out) calc(var(--inicio-marca) + 1100ms);
+}
+
+[data-momento='chegando'] .simbolo::after {
+  animation: onda 1.3s var(--ease-out) calc(var(--inicio-marca) + 1200ms);
+}
+
+[data-momento='chegando'] .simbolo path {
+  animation: face-encaixar 700ms var(--ease-spring) backwards;
+}
+
+[data-momento='chegando'] .simbolo path:nth-child(1) {
+  animation-delay: calc(var(--inicio-marca) + 260ms);
+}
+
+[data-momento='chegando'] .simbolo path:nth-child(2) {
+  animation-delay: calc(var(--inicio-marca) + 320ms);
+}
+
+[data-momento='chegando'] .simbolo path:nth-child(3) {
+  animation-delay: calc(var(--inicio-marca) + 380ms);
+}
+
+[data-momento='chegando'] .simbolo path:nth-child(4) {
+  animation-delay: calc(var(--inicio-marca) + 440ms);
+}
+
+[data-momento='chegando'] .letra {
+  animation: letra-emergir 480ms var(--ease-out)
+    calc(var(--inicio-marca) + 1300ms + var(--ordem-entrada) * 120ms) backwards;
+}
+
+[data-momento='chegando'] .slogan {
+  animation: slogan-entrar 480ms var(--ease-out) calc(var(--inicio-marca) + 1900ms) backwards;
+}
+
+[data-momento='saindo'] .letra {
+  animation: letra-recolher 180ms var(--ease-in) calc(40ms + var(--i) * 100ms) forwards;
+}
+
+[data-momento='saindo'] .slogan {
+  animation: slogan-sair 240ms var(--ease-in) forwards;
+}
+
+[data-momento='saindo'] .simbolo {
+  animation: logo-antecipar 340ms var(--ease-spring) 400ms;
+}
+
+[data-momento='saindo'] .simbolo::after {
+  animation: onda 700ms var(--ease-out) 380ms;
+}
+
+@keyframes logo-surgir {
+  from {
+    opacity: 0;
+    transform: scale(0.35) rotate(-20deg);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes logo-pulsar {
+  35% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 45%, transparent));
+  }
+}
+
+@keyframes face-encaixar {
+  from {
+    opacity: 0;
+    transform: scale(0.4) translateY(3px);
+  }
+}
+
+@keyframes onda {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes letra-emergir {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+
+  20% {
+    opacity: 1;
+  }
+}
+
+@keyframes letra-recolher {
+  75% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@keyframes slogan-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes slogan-sair {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes logo-antecipar {
+  40% {
+    transform: scale(1.12);
+  }
 }

@@ -35,6 +35,39 @@
   white-space: nowrap;
 }
 
+:global(.chegando-do-login) .texto {
+  overflow: visible;
+  clip-path: inset(-8px -8px -8px calc(-1 * var(--space-3)));
+}
+
+:global(.chegando-do-login) .nome {
+  animation: nome-emergir 420ms var(--ease-out) 780ms backwards;
+  animation-play-state: paused;
+}
+
+:global(.chegando-do-login) .condominio {
+  animation: condominio-entrar 360ms var(--ease-out) 1080ms backwards;
+  animation-play-state: paused;
+}
+
+:global(.chegando-do-login.marca-em-voo) .nome,
+:global(.chegando-do-login.marca-em-voo) .condominio {
+  animation-play-state: running;
+}
+
+@keyframes nome-emergir {
+  from {
+    transform: translateX(calc(-100% - var(--space-3) - var(--space-1)));
+  }
+}
+
+@keyframes condominio-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 @media (max-width: 1099px) {
   .condominio {
     line-height: 1.25;

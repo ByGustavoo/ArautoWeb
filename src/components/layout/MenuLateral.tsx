@@ -70,7 +70,7 @@ export function MenuLateral({
         aria-label="Menu principal"
       >
         <div className={styles.brand}>
-          <MarcaDoMenu condominio={nomeDoCondominio} classeDoTexto={styles.brandText} />
+          <MarcaDoMenu condominio={nomeDoCondominio} classeDoTexto={styles.brandText} recebeALogoDoLogin />
           <button
             ref={botaoFechar}
             type="button"

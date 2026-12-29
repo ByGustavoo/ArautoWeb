@@ -142,6 +142,79 @@
   right: 20px;
 }
 
+[data-momento='chegando'] .condominio,
+[data-momento='chegando'] .formulario > :nth-child(n + 3) {
+  animation: bloco-entrar 760ms var(--ease-out) backwards;
+}
+
+[data-momento='chegando'] .condominio {
+  animation-delay: 600ms;
+}
+
+[data-momento='chegando'] .formulario > :nth-child(3) {
+  animation-delay: 700ms;
+}
+
+[data-momento='chegando'] .formulario > :nth-child(4) {
+  animation-delay: 790ms;
+}
+
+[data-momento='chegando'] .formulario > :nth-child(5) {
+  animation-delay: 880ms;
+}
+
+[data-momento='chegando'] .formulario > :nth-child(n + 6) {
+  animation-delay: 970ms;
+}
+
+.tela[data-momento='saindo'] {
+  pointer-events: none;
+}
+
+[data-momento='saindo'] .condominio,
+[data-momento='saindo'] .formulario > :nth-child(n + 3),
+[data-momento='saindo'] .cena,
+[data-momento='saindo'] .tema {
+  animation: bloco-sair 340ms var(--ease-in) forwards;
+}
+
+[data-momento='saindo'] .formulario > :nth-child(5) {
+  animation-delay: 30ms;
+}
+
+[data-momento='saindo'] .formulario > :nth-child(4) {
+  animation-delay: 60ms;
+}
+
+[data-momento='saindo'] .formulario > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
+[data-momento='saindo'] .condominio {
+  animation-delay: 120ms;
+}
+
+[data-momento='saindo'] .cena,
+[data-momento='saindo'] .tema {
+  animation-delay: 240ms;
+}
+
+@keyframes bloco-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes bloco-sair {
+  to {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+    filter: blur(3px);
+  }
+}
+
 @media (hover: hover) {
   .pedir:hover {
     text-decoration-thickness: 2px;

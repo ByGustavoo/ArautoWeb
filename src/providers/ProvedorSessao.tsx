@@ -18,12 +18,14 @@ interface SessaoExpirada {
   motivo: string | null;
 }
 
+type AoAbrir = (abrir: () => void) => Promise<void> | void;
+
 interface ValorContextoSessao {
   usuario: UsuarioResponseDTO | null;
   sessaoExpirada: SessaoExpirada | null;
   turnoPassado: TurnoPassadoResponseDTO | null;
-  entrar: (dados: LoginRequestDTO) => Promise<LoginResponseDTO>;
-  criarSenha: (dados: NovaSenhaRequestDTO) => Promise<void>;
+  entrar: (dados: LoginRequestDTO, aoAbrir: AoAbrir) => Promise<LoginResponseDTO>;
+  criarSenha: (dados: NovaSenhaRequestDTO, aoAbrir: AoAbrir) => Promise<void>;
   trocarUsuario: (usuario: UsuarioResponseDTO) => void;
   sair: () => Promise<void>;
   sairPassandoOTurno: (turnoPassado: TurnoPassadoResponseDTO) => Promise<void>;
@@ -57,19 +59,27 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   useSessaoViva(usuario?.id ?? null, mudarSessao);
 
-  const entrar = useCallback(async (dados: LoginRequestDTO) => {
-    const resposta = await autenticar(dados);
-    if (!resposta.senhaProvisoria) {
-      setUsuario(resposta.usuario);
-      setTurnoPassado(null);
-    }
-    return resposta;
-  }, []);
-
-  const criarSenha = useCallback(async (dados: NovaSenhaRequestDTO) => {
-    setUsuario(await trocarSenhaProvisoria(dados));
+  const abrirSistema = useCallback((atual: UsuarioResponseDTO) => {
+    setUsuario(atual);
     setTurnoPassado(null);
   }, []);
+
+  const entrar = useCallback(
+    async (dados: LoginRequestDTO, aoAbrir: AoAbrir) => {
+      const resposta = await autenticar(dados);
+      if (!resposta.senhaProvisoria) await aoAbrir(() => abrirSistema(resposta.usuario));
+      return resposta;
+    },
+    [abrirSistema],
+  );
+
+  const criarSenha = useCallback(
+    async (dados: NovaSenhaRequestDTO, aoAbrir: AoAbrir) => {
+      const atual = await trocarSenhaProvisoria(dados);
+      await aoAbrir(() => abrirSistema(atual));
+    },
+    [abrirSistema],
+  );
 
   const sair = useCallback(async () => {
     await encerrarSessao().catch(() => undefined);

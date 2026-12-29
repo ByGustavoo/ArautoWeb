@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { ArrowLeft, CircleX, Send } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
+import { TituloEmPalavras } from '@/components/login/TituloEmPalavras';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoTexto } from '@/components/ui/CampoTexto';
@@ -58,7 +59,9 @@ export function PedirNovaSenha({ usuarioDigitado, aoEnviar }: PedirNovaSenhaProp
     <form className={styles.formulario} onSubmit={confirmar} noValidate>
       <MarcaAplicacao />
       <header className={styles.abertura}>
-        <h1 className={styles.titulo}>Pedir nova senha</h1>
+        <h1 className={styles.titulo}>
+          <TituloEmPalavras texto="Pedir nova senha" />
+        </h1>
         <p className={styles.condominio}>O síndico gera uma provisória e passa para você</p>
       </header>
       {falhou ? (

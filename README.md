@@ -75,6 +75,8 @@
 
 * **Sessão expirada:** o Login avisa o motivo, já traz o usuário preenchido e, depois da senha, volta para a tela em que a pessoa estava.
 
+* **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os campos sobem. Ao entrar, tudo se recolhe e só a logo voa até o menu. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
+
 * **Senhas erradas:** depois de 5 seguidas, o usuário espera 5 minutos.
 
 🔹 **Portaria**

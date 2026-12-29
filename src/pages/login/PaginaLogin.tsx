@@ -7,10 +7,12 @@ import { ErroApi } from '@/api/ErroApi';
 import { BotaoTema } from '@/components/comum/BotaoTema';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
 import { MaqueteCondominio } from '@/components/login/MaqueteCondominio';
+import { TituloEmPalavras } from '@/components/login/TituloEmPalavras';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
 import { CampoTexto } from '@/components/ui/CampoTexto';
+import { useMomentoDoLogin } from '@/hooks/useMomentoDoLogin';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useNomeDoCondominio } from '@/providers/ProvedorCondominio';
 import { useSessao } from '@/providers/ProvedorSessao';
@@ -39,6 +41,7 @@ export function PaginaLogin() {
   const [recusa, setRecusa] = useState<{ mensagem: string; credenciais: boolean } | null>(null);
   const [entrando, setEntrando] = useState(false);
   const [novato, setNovato] = useState<UsuarioResponseDTO | null>(null);
+  const { momento, despedir } = useMomentoDoLogin(novato ? 'senha' : pedindoSenha ? 'pedido' : 'login');
   const campoUsuario = useRef<HTMLInputElement>(null);
   const campoSenha = useRef<HTMLInputElement>(null);
 
@@ -69,7 +72,7 @@ export function PaginaLogin() {
 
     setEntrando(true);
     try {
-      const { usuario, senhaProvisoria } = await entrar(normalizarLogin(dados));
+      const { usuario, senhaProvisoria } = await entrar(normalizarLogin(dados), despedir);
       if (senhaProvisoria) setNovato(usuario);
     } catch (erro) {
       const credenciais = erro instanceof ErroApi && RECUSAS_DO_LOGIN.includes(erro.status);
@@ -83,17 +86,19 @@ export function PaginaLogin() {
   };
 
   return (
-    <div className={styles.tela}>
+    <div className={styles.tela} data-momento={momento ?? undefined} aria-busy={momento === 'saindo' || undefined}>
       <main className={styles.painel}>
         {novato ? (
-          <FormularioDeSenha usuario={novato} senhaProvisoria={dados.senha} />
+          <FormularioDeSenha usuario={novato} senhaProvisoria={dados.senha} aoAbrir={despedir} />
         ) : pedindoSenha ? (
           <PedirNovaSenha usuarioDigitado={dados.usuario} aoEnviar={recomecar} />
         ) : (
           <form className={styles.formulario} onSubmit={enviar} noValidate>
             <MarcaAplicacao />
             <header className={styles.abertura}>
-              <h1 className={styles.titulo}>Entrar na portaria</h1>
+              <h1 className={styles.titulo}>
+                <TituloEmPalavras texto="Entrar na portaria" />
+              </h1>
               <p className={styles.condominio}>{nomeDoCondominio}</p>
             </header>
             {turnoPassado ? (

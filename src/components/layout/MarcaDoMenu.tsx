@@ -7,16 +7,17 @@ import styles from './MarcaDoMenu.module.css';
 interface MarcaDoMenuProps {
   condominio: string;
   classeDoTexto?: string;
+  recebeALogoDoLogin?: boolean;
 }
 
 export const MarcaDoMenu = forwardRef<HTMLSpanElement, MarcaDoMenuProps>(function MarcaDoMenu(
-  { condominio, classeDoTexto },
+  { condominio, classeDoTexto, recebeALogoDoLogin = false },
   ref,
 ) {
   return (
     <>
       <span className={styles.simbolo}>
-        <SimboloMarca tamanho={25} emFundoEscuro />
+        <SimboloMarca tamanho={25} emFundoEscuro className={recebeALogoDoLogin ? 'marca-em-transicao' : undefined} />
       </span>
       <span className={juntarClasses(styles.texto, classeDoTexto)}>
         <span className={styles.nome}>{NOME_APLICACAO}</span>

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight, CircleX } from 'lucide-react';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
+import { TituloEmPalavras } from '@/components/login/TituloEmPalavras';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
@@ -17,9 +18,10 @@ import styles from './PaginaLogin.module.css';
 interface FormularioDeSenhaProps {
   usuario: UsuarioResponseDTO;
   senhaProvisoria: string;
+  aoAbrir: (abrir: () => void) => Promise<void>;
 }
 
-export function FormularioDeSenha({ usuario, senhaProvisoria }: FormularioDeSenhaProps) {
+export function FormularioDeSenha({ usuario, senhaProvisoria, aoAbrir }: FormularioDeSenhaProps) {
   useTituloDaAba('Crie a sua senha');
   const { criarSenha } = useSessao();
   const { enviando, falhou, enviar } = useEnvio();
@@ -40,14 +42,16 @@ export function FormularioDeSenha({ usuario, senhaProvisoria }: FormularioDeSenh
     setErros(encontrados);
     if (encontrados.novaSenha) campoNova.current?.focus();
     else if (encontrados.repetida) campoRepetida.current?.focus();
-    else enviar(() => criarSenha({ usuario: usuario.usuario, senhaProvisoria, novaSenha: dados.novaSenha }));
+    else enviar(() => criarSenha({ usuario: usuario.usuario, senhaProvisoria, novaSenha: dados.novaSenha }, aoAbrir));
   };
 
   return (
     <form className={styles.formulario} onSubmit={confirmar} noValidate>
       <MarcaAplicacao />
       <header className={styles.abertura} role="status">
-        <h1 className={styles.titulo}>Crie a sua senha</h1>
+        <h1 className={styles.titulo}>
+          <TituloEmPalavras texto="Crie a sua senha" />
+        </h1>
         <p className={styles.condominio}>
           {primeiroNome(usuario.nome)}, a senha provisória só vale para este acesso
         </p>
