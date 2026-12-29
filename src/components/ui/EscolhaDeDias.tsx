@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { CircleAlert } from 'lucide-react';
 import campo from './Campo.module.css';
+import { ErroDoCampo } from './ErroDoCampo';
 import styles from './EscolhaDeDias.module.css';
 
 const DIAS = [
@@ -33,12 +33,6 @@ export function EscolhaDeDias({ id, rotulo, dias, erro, aoMudar }: EscolhaDeDias
         <span className={campo.rotulo} id={idRotulo}>
           {rotulo}
         </span>
-        {erro ? (
-          <p className={campo.erro} id={idErro}>
-            <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-            {erro}
-          </p>
-        ) : null}
       </div>
       <div className={styles.dias}>
         {DIAS.map(({ curto, nome }, dia) => (
@@ -55,6 +49,7 @@ export function EscolhaDeDias({ id, rotulo, dias, erro, aoMudar }: EscolhaDeDias
           </button>
         ))}
       </div>
+      {erro ? <ErroDoCampo id={idErro}>{erro}</ErroDoCampo> : null}
     </div>
   );
 }

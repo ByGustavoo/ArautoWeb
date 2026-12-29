@@ -10,6 +10,7 @@ import type {
   UsuariosDoSistemaResponseDTO,
 } from '@/types/dto/usuario';
 import { tirarDoTurno, trocarNomeNoTurno } from './passagemDeTurnoService';
+import { esquecerPedidoDeSenha, listarPedidosDeSenha } from './pedidosDeSenhaService';
 
 const DEMORA_FICTICIA_MS = 150;
 
@@ -58,7 +59,7 @@ export async function buscarUsuarios(autor: UsuarioResponseDTO): Promise<Usuario
   await esperar();
   exigirSindico(autor);
   const { usuarios, turno } = REGISTROS_DA_SESSAO;
-  return { usuarios: ordenarUsuarios(usuarios).map(semSenha), turnoAtual: turno };
+  return { usuarios: ordenarUsuarios(usuarios).map(semSenha), turnoAtual: turno, pedidosDeSenha: listarPedidosDeSenha() };
 }
 
 export async function criarUsuario(
@@ -119,8 +120,17 @@ export async function gerarNovaSenha(
   exigirSindico(autor);
   const { nome } = acharAtivo(idUsuario);
   const { senha } = trocar(idUsuario, { senha: gerarSenha(sortear), senhaProvisoria: true });
+  esquecerPedidoDeSenha(idUsuario);
   anotar('Gerou uma nova senha para', nome, autor);
   return { idUsuario, senha };
+}
+
+export async function dispensarPedidoDeSenha(idUsuario: string, autor: UsuarioResponseDTO): Promise<void> {
+  await esperar();
+  exigirSindico(autor);
+  const { nome } = acharAtivo(idUsuario);
+  esquecerPedidoDeSenha(idUsuario);
+  anotar('Dispensou o pedido de senha de', nome, autor);
 }
 
 export async function desativarUsuario(idUsuario: string, autor: UsuarioResponseDTO): Promise<void> {
@@ -129,6 +139,7 @@ export async function desativarUsuario(idUsuario: string, autor: UsuarioResponse
   if (idUsuario === autor.id) throw new Error('Você não pode desativar o próprio acesso.');
   const usuario = acharAtivo(idUsuario);
   trocar(idUsuario, { ativo: false, desativacao: { por: autor.nome, em: AGORA_FICTICIO } });
+  esquecerPedidoDeSenha(idUsuario);
   tirarDoTurno(usuario, autor.nome);
   anotar('Desativou o acesso de', usuario.nome, autor);
 }

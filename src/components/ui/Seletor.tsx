@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Check, ChevronDown, CircleAlert } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { juntarClasses } from '@/utils/juntarClasses';
 import { normalizarTexto } from '@/utils/normalizarTexto';
 import campo from './Campo.module.css';
+import { ErroDoCampo } from './ErroDoCampo';
 import styles from './Seletor.module.css';
 import lista from './SeletorDeUnidade.module.css';
 
@@ -78,71 +79,68 @@ export function Seletor({
   };
 
   return (
-    <div className={juntarClasses(campo.campo, lista.area)}>
+    <div className={campo.campo}>
       <div className={campo.topo}>
         <span className={campo.rotulo} id={idRotulo}>
           {rotulo}
         </span>
-        {erro ? (
-          <p className={campo.erro} id={idErro}>
-            <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-            {erro}
-          </p>
+      </div>
+      <div className={lista.area}>
+        <button
+          id={id}
+          type="button"
+          role="combobox"
+          className={juntarClasses(campo.controle, styles.botao, erro && campo.comErro)}
+          aria-haspopup="listbox"
+          aria-expanded={aberto}
+          aria-controls={idLista}
+          aria-activedescendant={aberto ? `${idLista}-${ativa}` : undefined}
+          aria-labelledby={`${idRotulo} ${id}`}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={erro ? idErro : undefined}
+          disabled={desabilitado}
+          onClick={() => (aberto ? setAberto(false) : abrir())}
+          onKeyDown={aoTeclar}
+          onBlur={() => setAberto(false)}
+        >
+          <span className={juntarClasses(styles.texto, !escolhida && styles.vazio)}>
+            {escolhida?.rotulo ?? textoVazio}
+          </span>
+          <ChevronDown
+            className={juntarClasses(lista.seta, aberto && lista.setaAberta)}
+            size={18}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+        </button>
+        {aberto ? (
+          <ul
+            ref={caixa}
+            id={idLista}
+            className={lista.lista}
+            role="listbox"
+            aria-labelledby={idRotulo}
+            onMouseDown={(evento) => evento.preventDefault()}
+          >
+            {opcoes.map((opcao, indice) => (
+              <li
+                key={opcao.valor}
+                id={`${idLista}-${indice}`}
+                className={juntarClasses(lista.opcao, styles.opcao)}
+                role="option"
+                aria-selected={opcao === escolhida}
+                data-ativa={indice === ativa || undefined}
+                onMouseMove={() => setAtiva(indice)}
+                onClick={() => escolher(opcao)}
+              >
+                <span>{opcao.rotulo}</span>
+                {opcao === escolhida ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : null}
+              </li>
+            ))}
+          </ul>
         ) : null}
       </div>
-      <button
-        id={id}
-        type="button"
-        role="combobox"
-        className={juntarClasses(campo.controle, styles.botao, erro && campo.comErro)}
-        aria-haspopup="listbox"
-        aria-expanded={aberto}
-        aria-controls={idLista}
-        aria-activedescendant={aberto ? `${idLista}-${ativa}` : undefined}
-        aria-labelledby={`${idRotulo} ${id}`}
-        aria-invalid={erro ? true : undefined}
-        aria-describedby={erro ? idErro : undefined}
-        disabled={desabilitado}
-        onClick={() => (aberto ? setAberto(false) : abrir())}
-        onKeyDown={aoTeclar}
-        onBlur={() => setAberto(false)}
-      >
-        <span className={juntarClasses(styles.texto, !escolhida && styles.vazio)}>
-          {escolhida?.rotulo ?? textoVazio}
-        </span>
-        <ChevronDown
-          className={juntarClasses(lista.seta, aberto && lista.setaAberta)}
-          size={18}
-          strokeWidth={2}
-          aria-hidden="true"
-        />
-      </button>
-      {aberto ? (
-        <ul
-          ref={caixa}
-          id={idLista}
-          className={lista.lista}
-          role="listbox"
-          aria-labelledby={idRotulo}
-          onMouseDown={(evento) => evento.preventDefault()}
-        >
-          {opcoes.map((opcao, indice) => (
-            <li
-              key={opcao.valor}
-              id={`${idLista}-${indice}`}
-              className={juntarClasses(lista.opcao, styles.opcao)}
-              role="option"
-              aria-selected={opcao === escolhida}
-              data-ativa={indice === ativa || undefined}
-              onMouseMove={() => setAtiva(indice)}
-              onClick={() => escolher(opcao)}
-            >
-              <span>{opcao.rotulo}</span>
-              {opcao === escolhida ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {erro ? <ErroDoCampo id={idErro}>{erro}</ErroDoCampo> : null}
     </div>
   );
 }

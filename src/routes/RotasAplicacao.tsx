@@ -37,7 +37,9 @@ export function RotasAplicacao() {
 
   return (
     <Routes>
-      <Route path={caminhos.login} element={usuario ? <Navigate to={retorno} replace /> : <PaginaLogin />} />
+      <Route path={caminhos.login} element={usuario ? <Navigate to={retorno} replace /> : <PaginaLogin />}>
+        <Route path={caminhos.pedirSenha} element={null} />
+      </Route>
       <Route element={<LayoutAplicacao />}>
         <Route path={caminhos.portaria} element={<PaginaPortaria />} />
         <Route path={caminhos.consulta} element={<PaginaConsulta />} />

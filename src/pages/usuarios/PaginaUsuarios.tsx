@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { UserPlus } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
 import { Botao } from '@/components/ui/Botao';
 import { FichaDoUsuario } from '@/components/usuarios/FichaDoUsuario';
@@ -12,10 +13,12 @@ import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
 import { useSessao, useUsuario } from '@/providers/ProvedorSessao';
 import { contarUsuarios } from '@/regras/usuarios';
+import type { EstadoDosUsuarios } from '@/routes/caminhos';
 import {
   buscarUsuarios,
   criarUsuario,
   desativarUsuario,
+  dispensarPedidoDeSenha,
   editarUsuario,
   gerarNovaSenha,
   reativarUsuario,
@@ -76,13 +79,15 @@ interface UsuariosProps extends UsuariosDoSistemaResponseDTO {
   aoAtualizar: () => Promise<void>;
 }
 
-function Usuarios({ usuarios, turnoAtual, criando, aoMudarCriando, aoAtualizar }: UsuariosProps) {
+function Usuarios({ usuarios, turnoAtual, pedidosDeSenha, criando, aoMudarCriando, aoAtualizar }: UsuariosProps) {
   const autor = useUsuario();
   const { trocarUsuario } = useSessao();
   const { atualizar: atualizarResumo } = useEstadoDoResumo();
   const empilhada = useConsultaMidia('(max-width: 1239px)');
   const ficha = useRef<HTMLElement>(null);
-  const [idEscolhido, setIdEscolhido] = useState(usuarios[0]?.id ?? null);
+  const { key: visita, state } = useLocation();
+  const idPedido = (state as EstadoDosUsuarios | null)?.idUsuario ?? null;
+  const [idEscolhido, setIdEscolhido] = useState(idPedido ?? usuarios[0]?.id ?? null);
   const [senhaCriada, setSenhaCriada] = useState<SenhaProvisoriaResponseDTO | null>(null);
   const [idDesativadoAgora, setIdDesativadoAgora] = useState<string | null>(null);
 
@@ -95,6 +100,10 @@ function Usuarios({ usuarios, turnoAtual, criando, aoMudarCriando, aoAtualizar }
     setIdEscolhido(id);
     if (empilhada) requestAnimationFrame(() => ficha.current?.scrollIntoView({ block: 'start' }));
   };
+
+  useEffect(() => {
+    if (idPedido) escolher(idPedido);
+  }, [visita]);
 
   const atualizarTudo = () => Promise.all([aoAtualizar(), atualizarResumo()]);
 
@@ -120,6 +129,11 @@ function Usuarios({ usuarios, turnoAtual, criando, aoMudarCriando, aoAtualizar }
     await desativarUsuario(id, autor);
     setSenhaCriada(null);
     setIdDesativadoAgora(id);
+    await atualizarTudo();
+  };
+
+  const dispensarPedido = async ({ id }: UsuarioDoSistemaResponseDTO) => {
+    await dispensarPedidoDeSenha(id, autor);
     await atualizarTudo();
   };
 
@@ -154,9 +168,11 @@ function Usuarios({ usuarios, turnoAtual, criando, aoMudarCriando, aoAtualizar }
         usuarios={usuarios}
         turnoAtual={turnoAtual}
         ehVoce={escolhido.id === autor.id}
+        pedidoDeSenha={pedidosDeSenha.find(({ idUsuario }) => idUsuario === escolhido.id) ?? null}
         senhaCriada={senhaCriada?.idUsuario === escolhido.id ? senhaCriada.senha : null}
         aoSalvar={(dados) => salvar(escolhido, dados)}
         aoGerarSenha={async () => mostrarSenha(await gerarNovaSenha(escolhido.id, autor))}
+        aoDispensarPedido={() => dispensarPedido(escolhido)}
         aoDesativar={() => desativar(escolhido)}
       />
     );
@@ -167,6 +183,7 @@ function Usuarios({ usuarios, turnoAtual, criando, aoMudarCriando, aoAtualizar }
       <section className={styles.cartao} aria-label="Lista de usuários">
         <ListaDeUsuarios
           usuarios={usuarios}
+          pedidosDeSenha={pedidosDeSenha}
           idEscolhido={criando ? null : (escolhido?.id ?? null)}
           aoEscolher={escolher}
         />

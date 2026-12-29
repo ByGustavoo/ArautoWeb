@@ -1,14 +1,15 @@
-export const DURACAO_DA_VISITA = 16.5;
+export const DURACAO_DA_VISITA = 18;
 
 export const MOMENTOS = {
   chegouAoPortao: 2.6,
   avisoDoPortao: 2.4,
   avisoDaUnidade: 3.1,
-  liberada: 5.4,
-  cancelaSobe: 6.1,
-  entra: 6.8,
-  avisosSomem: 6.8,
-  estacionou: 10.7,
+  unidadeLibera: 5.4,
+  portaoLibera: 6.9,
+  cancelaSobe: 7.6,
+  entra: 8.3,
+  avisosSomem: 8.3,
+  estacionou: 12.2,
 } as const;
 
 const FIM_DA_RUA = 20;
@@ -35,8 +36,8 @@ export function opacidadeNaRua(y: number): number {
 }
 
 export function aberturaDaCancela(instante: number): number {
-  const naEntrada = suavizar(MOMENTOS.cancelaSobe, 6.7, instante) * (1 - suavizar(8.7, 9.4, instante));
-  const naSaida = suavizar(12.7, 13.4, instante) * (1 - suavizar(15, 15.6, instante));
+  const naEntrada = suavizar(MOMENTOS.cancelaSobe, 8.2, instante) * (1 - suavizar(10.2, 10.9, instante));
+  const naSaida = suavizar(14.2, 14.9, instante) * (1 - suavizar(16.5, 17.1, instante));
   return Math.max(naEntrada, naSaida);
 }
 
@@ -44,7 +45,8 @@ export interface SituacaoDaVisita {
   indice: number;
   portaoVisivel: boolean;
   unidadeVisivel: boolean;
-  liberada: boolean;
+  unidadeLiberada: boolean;
+  portaoLiberado: boolean;
 }
 
 export function situacaoDaVisita(tempo: number, totalDeVisitas: number): SituacaoDaVisita {
@@ -54,7 +56,8 @@ export function situacaoDaVisita(tempo: number, totalDeVisitas: number): Situaca
     indice: Math.floor(tempo / DURACAO_DA_VISITA) % totalDeVisitas,
     portaoVisivel: antesDeEntrar && instante >= MOMENTOS.avisoDoPortao,
     unidadeVisivel: antesDeEntrar && instante >= MOMENTOS.avisoDaUnidade,
-    liberada: instante >= MOMENTOS.liberada,
+    unidadeLiberada: instante >= MOMENTOS.unidadeLibera,
+    portaoLiberado: instante >= MOMENTOS.portaoLibera,
   };
 }
 

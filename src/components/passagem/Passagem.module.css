@@ -189,6 +189,10 @@
   color: var(--negative);
 }
 
+.assuntos > .erro {
+  flex-basis: 100%;
+}
+
 .erro svg {
   flex-shrink: 0;
 }

@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
-import { Ban, CircleAlert, TriangleAlert } from 'lucide-react';
+import { Ban, TriangleAlert } from 'lucide-react';
 import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import campo from '@/components/ui/Campo.module.css';
 import { CampoTexto } from '@/components/ui/CampoTexto';
+import { ErroDoCampo } from '@/components/ui/ErroDoCampo';
 import { Ficha } from '@/components/ui/Ficha';
 import { useEnvio } from '@/hooks/useEnvio';
 import {
@@ -57,6 +58,8 @@ export function PainelBloquear({ autorizacoes, bloqueios, hoje, aoEnviar }: Pain
     enviar(() => aoEnviar(montarBloqueio(formulario), atingidas.length));
   };
 
+  const erroDoMotivo = erroDe('motivo');
+
   return (
     <>
       <div>
@@ -92,24 +95,19 @@ export function PainelBloquear({ autorizacoes, bloqueios, hoje, aoEnviar }: Pain
         className={campo.campo}
         role="group"
         aria-labelledby={`${prefixo}-motivo-rotulo`}
-        aria-describedby={erroDe('motivo') ? `${prefixo}-motivo-erro` : undefined}
+        aria-describedby={erroDoMotivo ? `${prefixo}-motivo-erro` : undefined}
       >
         <div className={campo.topo}>
           <span className={campo.rotulo} id={`${prefixo}-motivo-rotulo`}>
             Motivo
           </span>
-          {erroDe('motivo') ? (
-            <p className={campo.erro} id={`${prefixo}-motivo-erro`}>
-              <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-              {erroDe('motivo')}
-            </p>
-          ) : null}
         </div>
         <div className={styles.fichas}>
           {MOTIVOS_DE_BLOQUEIO.map((opcao) => (
             <Ficha key={opcao} rotulo={opcao} marcada={motivo === opcao} aoClicar={() => mudar({ motivo: opcao })} />
           ))}
         </div>
+        {erroDoMotivo ? <ErroDoCampo id={`${prefixo}-motivo-erro`}>{erroDoMotivo}</ErroDoCampo> : null}
       </div>
       <CampoTexto
         id={`${prefixo}-detalhe`}

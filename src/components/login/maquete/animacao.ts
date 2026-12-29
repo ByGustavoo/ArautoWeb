@@ -159,9 +159,9 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
         const freando = 1 - (1 - progresso(0, MOMENTOS.chegouAoPortao, instante)) ** 2;
         if (instante < MOMENTOS.entra) mover(chegada(freando), true);
         else mover(entrada(suavizar(MOMENTOS.entra, MOMENTOS.estacionou, instante)), true);
-      } else if (distancia === 1 && instante >= 11.2) {
-        if (instante < 12.5) mover(manobra(suavizar(11.2, 12.4, instante), true), false);
-        else mover(saida(progresso(12.5, 16.3, instante) ** 1.5), true);
+      } else if (distancia === 1 && instante >= 12.7) {
+        if (instante < 14) mover(manobra(suavizar(12.7, 13.9, instante), true), false);
+        else mover(saida(progresso(14, 17.8, instante) ** 1.5), true);
       } else {
         mover(parado, false);
       }
@@ -171,7 +171,7 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
   const moverTransito = (instante: number) => {
     const percurso = FIM_DO_TRAJETO_NA_RUA - INICIO_DO_TRAJETO_NA_RUA;
     const subida = progresso(3.2, 8, instante);
-    const descida = progresso(8, 12.4, instante);
+    const descida = progresso(9.5, 13.9, instante);
     subindoARua({ x: 22.6, y: FIM_DO_TRAJETO_NA_RUA - percurso * subida, angulo: -Math.PI / 2 }, true);
     descendoARua({ x: 21.4, y: INICIO_DO_TRAJETO_NA_RUA + percurso * descida, angulo: Math.PI / 2 }, true);
   };

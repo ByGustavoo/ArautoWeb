@@ -23,7 +23,7 @@ export interface ItemNavegacao {
   icone: LucideIcon;
   destino: string;
   soSindico?: boolean;
-  contagem?: keyof Pick<ResumoPortariaResponseDTO, 'encomendasPendentes' | 'recadosNaoLidos'>;
+  contagem?: keyof Pick<ResumoPortariaResponseDTO, 'encomendasPendentes' | 'recadosNaoLidos' | 'pedidosDeSenha'>;
 }
 
 export interface SecaoNavegacao {
@@ -58,7 +58,7 @@ const SECOES: SecaoNavegacao[] = [
     itens: [
       { rotulo: 'Relatórios', icone: ChartColumn, destino: caminhos.relatorios, soSindico: true },
       { rotulo: 'Registro de ações', icone: History, destino: caminhos.registroDeAcoes, soSindico: true },
-      { rotulo: 'Usuários do sistema', icone: Users, destino: caminhos.usuarios, soSindico: true },
+      { rotulo: 'Usuários do sistema', icone: Users, destino: caminhos.usuarios, soSindico: true, contagem: 'pedidosDeSenha' },
       { rotulo: 'Dados do condomínio', icone: Building, destino: caminhos.condominio, soSindico: true },
     ],
   },

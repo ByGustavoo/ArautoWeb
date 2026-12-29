@@ -102,7 +102,8 @@ export function MenuLateral({
 
 function ItemDoMenu({ item: { rotulo, icone: Icone, destino, contagem } }: { item: ItemNavegacao }) {
   const resumo = useResumo();
-  const total = contagem ? resumo?.[contagem] : undefined;
+  const valor = contagem ? resumo?.[contagem] : undefined;
+  const total = Array.isArray(valor) ? valor.length : valor;
 
   return (
     <NavLink

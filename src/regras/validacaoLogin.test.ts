@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizarLogin, validarLogin } from './validacaoLogin';
+import { normalizarLogin, normalizarPedidoDeSenha, validarLogin, validarPedidoDeSenha } from './validacaoLogin';
 
 describe('validarLogin', () => {
   it('aponta cada campo vazio, inclusive só com espaços', () => {
@@ -22,5 +22,13 @@ describe('normalizarLogin', () => {
       usuario: 'marcos.ribeiro',
       senha: ' Abc ',
     });
+  });
+});
+
+describe('pedido de nova senha', () => {
+  it('exige o usuário e o envia como no Login', () => {
+    expect(validarPedidoDeSenha({ usuario: '   ' })).toBe('Digite o seu usuário.');
+    expect(validarPedidoDeSenha({ usuario: 'joana.melo' })).toBeUndefined();
+    expect(normalizarPedidoDeSenha({ usuario: ' Joana.Melo ' })).toEqual({ usuario: 'joana.melo' });
   });
 });

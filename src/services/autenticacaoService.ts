@@ -10,6 +10,7 @@ import type {
   UsuarioResponseDTO,
 } from '@/types/dto/usuario';
 import { assumirTurnoVago } from './passagemDeTurnoService';
+import { esquecerPedidoDeSenha } from './pedidosDeSenhaService';
 
 function montarUsuarioDeExemplo(usuario: UsuarioResponseDTO): UsuarioGuardado {
   return {
@@ -31,6 +32,7 @@ export function abrirNosDadosDeExemplo(usuario: UsuarioResponseDTO): void {
   sessao.usuarios = usuarios.map((guardado) =>
     guardado.id === usuario.id ? { ...guardado, ultimoAcesso: AGORA_FICTICIO, senhaProvisoria: false } : guardado,
   );
+  esquecerPedidoDeSenha(usuario.id);
   assumirTurnoVago(usuario);
 }
 

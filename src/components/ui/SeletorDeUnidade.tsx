@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Check, ChevronDown, CircleAlert } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { unidadeCombina } from '@/regras/filtroDeUnidades';
 import type { UnidadeResponseDTO } from '@/types/dto/consulta';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
 import campo from './Campo.module.css';
+import { ErroDoCampo } from './ErroDoCampo';
 import styles from './SeletorDeUnidade.module.css';
 
 interface SeletorDeUnidadeProps {
@@ -75,84 +76,81 @@ export function SeletorDeUnidade({
   };
 
   return (
-    <div className={juntarClasses(campo.campo, styles.area)}>
+    <div className={campo.campo}>
       <div className={campo.topo}>
         <label className={campo.rotulo} htmlFor={idCampo}>
           {rotulo}
         </label>
-        {erro ? (
-          <p className={campo.erro} id={idErro}>
-            <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-            {erro}
-          </p>
+      </div>
+      <div className={styles.area}>
+        <div className={juntarClasses(campo.controle, erro && campo.comErro)} onClick={() => entrada.current?.focus()}>
+          <input
+            ref={entrada}
+            id={idCampo}
+            className={campo.entrada}
+            role="combobox"
+            aria-expanded={aberto}
+            aria-controls={idLista}
+            aria-autocomplete="list"
+            aria-activedescendant={aberto && opcoes[ativa] ? `${idLista}-${ativa}` : undefined}
+            aria-invalid={erro ? true : undefined}
+            aria-describedby={erro ? idErro : undefined}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={nomeDaEscolhida || textoVazio}
+            value={texto ?? nomeDaEscolhida}
+            onClick={abrir}
+            onChange={(evento) => {
+              setTexto(evento.target.value);
+              setAtiva(0);
+              setAberto(true);
+            }}
+            onKeyDown={aoTeclar}
+            onBlur={fechar}
+          />
+          <ChevronDown
+            className={juntarClasses(styles.seta, aberto && styles.setaAberta)}
+            size={18}
+            strokeWidth={2}
+            aria-hidden="true"
+            onMouseDown={(evento) => {
+              evento.preventDefault();
+              entrada.current?.focus();
+              if (aberto) fechar();
+              else abrir();
+            }}
+          />
+        </div>
+        {aberto ? (
+          <ul
+            ref={lista}
+            id={idLista}
+            className={styles.lista}
+            role="listbox"
+            aria-label={rotulo}
+            onMouseDown={(evento) => evento.preventDefault()}
+          >
+            {opcoes.map((opcao, indice) => (
+              <li
+                key={chaveDaUnidade(opcao.unidade)}
+                id={`${idLista}-${indice}`}
+                className={styles.opcao}
+                role="option"
+                aria-selected={opcao === escolhida}
+                data-ativa={indice === ativa || undefined}
+                onMouseMove={() => setAtiva(indice)}
+                onClick={() => escolher(opcao)}
+              >
+                <strong>{formatarUnidade(opcao.unidade)}</strong>
+                <span>{opcao.moradores[0]?.nome ?? 'Sem moradores'}</span>
+                {opcao === escolhida ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : null}
+              </li>
+            ))}
+            {opcoes.length === 0 ? <li className={styles.nenhuma}>Nenhuma unidade com “{texto}”</li> : null}
+          </ul>
         ) : null}
       </div>
-      <div className={juntarClasses(campo.controle, erro && campo.comErro)} onClick={() => entrada.current?.focus()}>
-        <input
-          ref={entrada}
-          id={idCampo}
-          className={campo.entrada}
-          role="combobox"
-          aria-expanded={aberto}
-          aria-controls={idLista}
-          aria-autocomplete="list"
-          aria-activedescendant={aberto && opcoes[ativa] ? `${idLista}-${ativa}` : undefined}
-          aria-invalid={erro ? true : undefined}
-          aria-describedby={erro ? idErro : undefined}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={nomeDaEscolhida || textoVazio}
-          value={texto ?? nomeDaEscolhida}
-          onClick={abrir}
-          onChange={(evento) => {
-            setTexto(evento.target.value);
-            setAtiva(0);
-            setAberto(true);
-          }}
-          onKeyDown={aoTeclar}
-          onBlur={fechar}
-        />
-        <ChevronDown
-          className={juntarClasses(styles.seta, aberto && styles.setaAberta)}
-          size={18}
-          strokeWidth={2}
-          aria-hidden="true"
-          onMouseDown={(evento) => {
-            evento.preventDefault();
-            entrada.current?.focus();
-            if (aberto) fechar();
-            else abrir();
-          }}
-        />
-      </div>
-      {aberto ? (
-        <ul
-          ref={lista}
-          id={idLista}
-          className={styles.lista}
-          role="listbox"
-          aria-label={rotulo}
-          onMouseDown={(evento) => evento.preventDefault()}
-        >
-          {opcoes.map((opcao, indice) => (
-            <li
-              key={chaveDaUnidade(opcao.unidade)}
-              id={`${idLista}-${indice}`}
-              className={styles.opcao}
-              role="option"
-              aria-selected={opcao === escolhida}
-              data-ativa={indice === ativa || undefined}
-              onMouseMove={() => setAtiva(indice)}
-              onClick={() => escolher(opcao)}
-            >
-              <strong>{formatarUnidade(opcao.unidade)}</strong>
-              <span>{opcao.moradores[0]?.nome ?? 'Sem moradores'}</span>
-              {opcao === escolhida ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : null}
-            </li>
-          ))}
-          {opcoes.length === 0 ? <li className={styles.nenhuma}>Nenhuma unidade com “{texto}”</li> : null}
-        </ul>
-      ) : null}
+      {erro ? <ErroDoCampo id={idErro}>{erro}</ErroDoCampo> : null}
     </div>
   );
 }

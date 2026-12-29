@@ -69,6 +69,8 @@
 
 * **Senha provisória:** quem recebe uma do síndico cria a própria antes de entrar.
 
+* **Esqueci a senha:** o link abre uma tela que pede só o usuário e manda o pedido ao síndico. A resposta é a mesma para um usuário que não existe, e a senha atual continua valendo até o síndico gerar outra.
+
 * **Sessão no servidor:** fica num cookie que o código da página não lê, então recarregar não derruba. A do porteiro acaba 12 horas depois de entrar, e a do síndico, depois de 30 minutos sem uso.
 
 * **Sessão expirada:** o Login avisa o motivo, já traz o usuário preenchido e, depois da senha, volta para a tela em que a pessoa estava.
@@ -221,6 +223,8 @@
 
 * **Nova senha:** a atual deixa de valer na hora, e a pessoa cria a própria no próximo acesso.
 
+* **Pedidos de senha:** quem pediu pelo Login aparece marcado na lista e no contador do menu, e a ficha oferece gerar a senha ou dispensar o pedido. O pedido some sozinho se a pessoa lembrar a senha e entrar.
+
 * **Desativar e reativar:** ninguém é excluído. A tela avisa quando a pessoa está no turno ou assume o próximo, e o que ela fez continua no Registro de ações.
 
 * **Proteção:** ninguém desativa a si mesmo nem muda o próprio perfil, então sempre há um síndico.
@@ -243,7 +247,7 @@
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
 
-* **Sino de avisos:** encomendas paradas há 7 dias ou mais, com o ramal para interfonar.
+* **Sino de avisos:** encomendas paradas há 7 dias ou mais, com o ramal para interfonar, e, para o síndico, os pedidos de nova senha.
 
 * **Menu do usuário:** andamento do turno, quem assume depois, pendências, passar o turno e sair.
 
@@ -335,7 +339,7 @@ $ npm run test
 
 * **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
 
-* **Usuários do sistema:** a tela ainda é fictícia. Quem for criado, desativado ou mudar de senha nela não muda no Login, que já é da API.
+* **Usuários do sistema:** a tela ainda é fictícia. Quem for criado, desativado ou mudar de senha nela não muda no Login, que já é da API. O pedido de nova senha também é fictício: só chega ao síndico que entrar na mesma aba, sem recarregar.
 
 * **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas e no Registro de ações, quando for o caso, e some ao recarregar a página.
 

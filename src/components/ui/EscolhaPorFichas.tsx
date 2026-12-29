@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import { CircleAlert } from 'lucide-react';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
 import { CampoTexto } from './CampoTexto';
+import { ErroDoCampo } from './ErroDoCampo';
 import { Ficha } from './Ficha';
 import styles from './EscolhaPorFichas.module.css';
 
@@ -46,31 +46,25 @@ export function EscolhaPorFichas({
       className={styles.grupo}
       role="group"
       aria-labelledby={idRotulo}
-      aria-describedby={erro ? idErro : undefined}
+      aria-describedby={erro && !outra ? idErro : undefined}
     >
-      <div className={styles.topo}>
-        <p className={styles.rotulo} id={idRotulo}>
-          {rotulo} {opcional ? <span>(opcional)</span> : null}
-        </p>
-        {erro ? (
-          <p className={styles.erro} id={idErro}>
-            <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-            {erro}
-          </p>
-        ) : null}
-      </div>
+      <p className={styles.rotulo} id={idRotulo}>
+        {rotulo} {opcional ? <span>(opcional)</span> : null}
+      </p>
       <div className={styles.fichas}>
         {opcoes.map((nome) => (
           <Ficha key={nome} rotulo={nome} marcada={!outra && valor === nome} aoClicar={() => alternar(nome)} />
         ))}
         <Ficha rotulo="Outra" marcada={outra} aoClicar={alternarOutra} />
       </div>
+      {erro && !outra ? <ErroDoCampo id={idErro}>{erro}</ErroDoCampo> : null}
       {outra ? (
         <CampoTexto
           rotulo={rotuloDaOutra}
           maxLength={TAMANHO_MAXIMO_DO_NOME}
           autoComplete="off"
           autoFocus={digitando}
+          erro={erro}
           value={valor}
           onChange={(evento) => {
             setDigitando(true);

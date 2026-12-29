@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, Building2, CircleAlert, CircleCheck, House, Plus, X } from 'lucide-react';
+import { ArrowRight, Building2, CircleCheck, House, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
 import { Alternador } from '@/components/ui/Alternador';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoTexto } from '@/components/ui/CampoTexto';
+import { ErroDoCampo } from '@/components/ui/ErroDoCampo';
 import { Ficha } from '@/components/ui/Ficha';
 import { useEnvio } from '@/hooks/useEnvio';
 import {
@@ -68,6 +69,7 @@ export function PainelNovaUnidade({ unidades, inicial, aoCadastrar, aoDestacar, 
   const ramal = ramalDoFormulario(formulario);
   const erros = validarUnidade(formulario, unidades);
   const erroDe = (campo: keyof ErrosDaUnidade) => (tentou[campo] ? erros[campo] : undefined);
+  const erroDoBloco = erroDe('bloco');
   const erroDoNumero = erroDe('numero');
   const erroDoRamal = erroDe('ramal') ?? (tentou.numero && ramal ? erros.ramal : undefined);
   const repetida = !cadastrada && erroDoNumero ? acharRepetida(formulario, unidades) : null;
@@ -156,11 +158,6 @@ export function PainelNovaUnidade({ unidades, inicial, aoCadastrar, aoDestacar, 
     );
   }
 
-  const erroDoPar = [
-    { id: `${prefixo}-numero-erro`, texto: erroDoNumero },
-    { id: `${prefixo}-ramal-erro`, texto: erroDoRamal },
-  ].filter(({ texto }) => texto);
-
   return (
     <form
       className={styles.formulario}
@@ -174,21 +171,15 @@ export function PainelNovaUnidade({ unidades, inicial, aoCadastrar, aoDestacar, 
       <Alternador rotulo="Tipo de unidade" opcoes={TIPOS} valor={tipo} aoMudar={escolherTipo} />
       {tipo === 'APARTAMENTO' ? (
         <div className={styles.bloco}>
-          <div className={styles.rotulos}>
-            <span id={`${prefixo}-rotulo-do-bloco`}>Bloco</span>
-            {erroDe('bloco') && !outroBloco ? (
-              <p className={styles.erro} id={`${prefixo}-bloco-erro`}>
-                <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-                {erroDe('bloco')}
-              </p>
-            ) : null}
-          </div>
+          <span className={styles.rotulos} id={`${prefixo}-rotulo-do-bloco`}>
+            Bloco
+          </span>
           <div
             className={styles.fichas}
             id={outroBloco ? undefined : `${prefixo}-bloco`}
             role="group"
             aria-labelledby={`${prefixo}-rotulo-do-bloco`}
-            aria-describedby={erroDe('bloco') && !outroBloco ? `${prefixo}-bloco-erro` : undefined}
+            aria-describedby={erroDoBloco && !outroBloco ? `${prefixo}-bloco-erro` : undefined}
           >
             {[...new Set([...listarBlocos(unidades), ...(bloco && !outroBloco ? [bloco] : [])])].map((opcao) => (
               <Ficha
@@ -200,6 +191,9 @@ export function PainelNovaUnidade({ unidades, inicial, aoCadastrar, aoDestacar, 
             ))}
             <Ficha rotulo="Outro" marcada={outroBloco} aoClicar={escolherOutro} />
           </div>
+          {erroDoBloco && !outroBloco ? (
+            <ErroDoCampo id={`${prefixo}-bloco-erro`}>{erroDoBloco}</ErroDoCampo>
+          ) : null}
           {outroBloco ? (
             <CampoTexto
               id={`${prefixo}-bloco`}
@@ -208,48 +202,36 @@ export function PainelNovaUnidade({ unidades, inicial, aoCadastrar, aoDestacar, 
               autoComplete="off"
               autoCapitalize="characters"
               autoFocus
-              erro={erroDe('bloco') ? 'Digite o nome do bloco.' : undefined}
+              erro={erroDoBloco ? 'Digite o nome do bloco.' : undefined}
               value={bloco}
               onChange={(evento) => mudar({ bloco: evento.target.value.replace(/[^\p{L}\d]/gu, '').toUpperCase() })}
             />
           ) : null}
         </div>
       ) : null}
-      <div>
-        <div className={styles.par}>
-          <CampoTexto
-            id={`${prefixo}-numero`}
-            rotulo={tipo === 'CASA' ? 'Número da casa' : 'Apartamento'}
-            inputMode="numeric"
-            maxLength={TAMANHO_MAXIMO_DO_NUMERO}
-            autoComplete="off"
-            invalido={Boolean(erroDoNumero)}
-            aria-describedby={erroDoNumero ? `${prefixo}-numero-erro` : undefined}
-            value={numero}
-            onChange={(evento) => mudar({ numero: soNumeros(evento.target.value) })}
-            onBlur={() => numero && tentar('numero')}
-          />
-          <CampoTexto
-            id={`${prefixo}-ramal`}
-            rotulo="Ramal"
-            inputMode="numeric"
-            maxLength={TAMANHO_MAXIMO_DO_RAMAL}
-            autoComplete="off"
-            invalido={Boolean(erroDoRamal)}
-            aria-describedby={erroDoRamal ? `${prefixo}-ramal-erro` : undefined}
-            value={ramal}
-            onChange={(evento) => mudar({ ramal: soNumeros(evento.target.value) })}
-            onBlur={() => (ramal ? tentar('ramal') : mudar({ ramal: null }))}
-          />
-        </div>
-        <div aria-live="polite">
-          {erroDoPar.map(({ id, texto }) => (
-            <p key={id} id={id} className={styles.erro}>
-              <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-              {texto}
-            </p>
-          ))}
-        </div>
+      <div className={styles.par}>
+        <CampoTexto
+          id={`${prefixo}-numero`}
+          rotulo={tipo === 'CASA' ? 'Número da casa' : 'Apartamento'}
+          inputMode="numeric"
+          maxLength={TAMANHO_MAXIMO_DO_NUMERO}
+          autoComplete="off"
+          erro={erroDoNumero}
+          value={numero}
+          onChange={(evento) => mudar({ numero: soNumeros(evento.target.value) })}
+          onBlur={() => numero && tentar('numero')}
+        />
+        <CampoTexto
+          id={`${prefixo}-ramal`}
+          rotulo="Ramal"
+          inputMode="numeric"
+          maxLength={TAMANHO_MAXIMO_DO_RAMAL}
+          autoComplete="off"
+          erro={erroDoRamal}
+          value={ramal}
+          onChange={(evento) => mudar({ ramal: soNumeros(evento.target.value) })}
+          onBlur={() => (ramal ? tentar('ramal') : mudar({ ramal: null }))}
+        />
       </div>
       <CampoTexto
         id={`${prefixo}-vagas`}

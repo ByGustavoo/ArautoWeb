@@ -1,8 +1,8 @@
 import { forwardRef, useId } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
-import { CircleAlert } from 'lucide-react';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './Campo.module.css';
+import { ErroDoCampo } from './ErroDoCampo';
 
 export interface CampoTextoProps extends InputHTMLAttributes<HTMLInputElement> {
   rotulo: string;
@@ -23,6 +23,7 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function
   const idErro = `${idCampo}-erro`;
   const idDica = `${idCampo}-dica`;
   const comErro = invalido || Boolean(erro);
+  const descricoes = [erro && idErro, dica && idDica].filter(Boolean).join(' ');
 
   return (
     <div className={juntarClasses(styles.campo, className)}>
@@ -31,12 +32,7 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function
           {rotulo}
           {opcional ? <span className={styles.opcional}> (opcional)</span> : null}
         </label>
-        {erro ? (
-          <p className={styles.erro} id={idErro}>
-            <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
-            {erro}
-          </p>
-        ) : dica ? (
+        {dica ? (
           <p className={styles.dica} id={idDica}>
             {dica}
           </p>
@@ -48,11 +44,12 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function
           id={idCampo}
           className={styles.entrada}
           aria-invalid={comErro || undefined}
-          aria-describedby={erro ? idErro : dica ? idDica : undefined}
+          aria-describedby={descricoes || undefined}
           {...rest}
         />
         {acao}
       </div>
+      {erro ? <ErroDoCampo id={idErro}>{erro}</ErroDoCampo> : null}
     </div>
   );
 });

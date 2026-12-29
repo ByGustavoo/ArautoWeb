@@ -11,7 +11,7 @@ import { situacaoDaVisita } from './maquete/roteiro';
 import type { SituacaoDaVisita } from './maquete/roteiro';
 import styles from './MaqueteCondominio.module.css';
 
-const INSTANTE_PARADO = 5.9;
+const INSTANTE_PARADO = 7.4;
 const DURACAO_DA_MONTAGEM = 1.2;
 const MARGEM = 24;
 const RESPIRO_DA_LINHA = 48;
@@ -32,7 +32,8 @@ const mesmaSituacao = (a: SituacaoDaVisita, b: SituacaoDaVisita) =>
   a.indice === b.indice &&
   a.portaoVisivel === b.portaoVisivel &&
   a.unidadeVisivel === b.unidadeVisivel &&
-  a.liberada === b.liberada;
+  a.unidadeLiberada === b.unidadeLiberada &&
+  a.portaoLiberado === b.portaoLiberado;
 
 interface AvisoProps {
   titulo: string;
@@ -195,7 +196,7 @@ export function MaqueteCondominio({ className }: { className?: string }) {
         <ConteudoDoAviso
           titulo={visita.nome}
           visivel={situacao.portaoVisivel}
-          liberada={situacao.liberada}
+          liberada={situacao.portaoLiberado}
           espera={{ icone: DoorOpen, texto: 'Conferindo no portão' }}
           resposta={{ icone: ShieldCheck, texto: 'Entrada liberada' }}
         />
@@ -204,7 +205,7 @@ export function MaqueteCondominio({ className }: { className?: string }) {
         <ConteudoDoAviso
           titulo={nomeDaUnidade}
           visivel={situacao.unidadeVisivel}
-          liberada={situacao.liberada}
+          liberada={situacao.unidadeLiberada}
           espera={{ icone: Phone, texto: `Chamando ${visita.morador}`, classe: styles.chamando }}
           resposta={{ icone: Check, texto: `${visita.morador} liberou` }}
         />

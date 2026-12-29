@@ -13,6 +13,17 @@ export interface NovaSenhaRequestDTO {
   novaSenha: string;
 }
 
+export interface PedidoDeSenhaRequestDTO {
+  usuario: string;
+}
+
+export interface PedidoDeSenhaResponseDTO {
+  idUsuario: string;
+  nome: string;
+  cargo: string;
+  em: string;
+}
+
 export interface UsuarioResponseDTO {
   id: string;
   nome: string;
@@ -37,6 +48,7 @@ export interface UsuarioDoSistemaResponseDTO extends UsuarioResponseDTO {
 export interface UsuariosDoSistemaResponseDTO {
   usuarios: UsuarioDoSistemaResponseDTO[];
   turnoAtual: TurnoResponseDTO;
+  pedidosDeSenha: PedidoDeSenhaResponseDTO[];
 }
 
 export interface GuardarUsuarioRequestDTO {

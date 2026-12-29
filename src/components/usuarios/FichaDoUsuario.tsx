@@ -10,9 +10,14 @@ import { primeiroNome } from '@/regras/passagemDeTurno';
 import { descreverSaidaDoTurno, lerUsuario, mudouUsuario, prepararUsuario } from '@/regras/usuarios';
 import type { FormularioDeUsuario } from '@/regras/usuarios';
 import type { TurnoResponseDTO } from '@/types/dto/portaria';
-import type { GuardarUsuarioRequestDTO, UsuarioDoSistemaResponseDTO } from '@/types/dto/usuario';
+import type {
+  GuardarUsuarioRequestDTO,
+  PedidoDeSenhaResponseDTO,
+  UsuarioDoSistemaResponseDTO,
+} from '@/types/dto/usuario';
 import { juntarClasses } from '@/utils/juntarClasses';
 import { CamposDoUsuario } from './CamposDoUsuario';
+import { PedidoDaSenha } from './PedidoDaSenha';
 import { SenhaCriada } from './SenhaCriada';
 import { TopoDaFicha } from './TopoDaFicha';
 import styles from './Usuarios.module.css';
@@ -24,9 +29,11 @@ interface FichaDoUsuarioProps {
   usuarios: UsuarioDoSistemaResponseDTO[];
   turnoAtual: TurnoResponseDTO;
   ehVoce: boolean;
+  pedidoDeSenha: PedidoDeSenhaResponseDTO | null;
   senhaCriada: string | null;
   aoSalvar: (dados: GuardarUsuarioRequestDTO) => Promise<UsuarioDoSistemaResponseDTO>;
   aoGerarSenha: () => Promise<void>;
+  aoDispensarPedido: () => Promise<void>;
   aoDesativar: () => Promise<void>;
 }
 
@@ -35,14 +42,17 @@ export function FichaDoUsuario({
   usuarios,
   turnoAtual,
   ehVoce,
+  pedidoDeSenha,
   senhaCriada,
   aoSalvar,
   aoGerarSenha,
+  aoDispensarPedido,
   aoDesativar,
 }: FichaDoUsuarioProps) {
   const controle = useFormularioDeUsuario(lerUsuario(usuario), usuarios, usuario.id);
   const salvamento = useEnvio();
   const acao = useEnvio();
+  const dispensa = useEnvio();
   const [pergunta, setPergunta] = useState<Pergunta | null>(null);
   const [recado, setRecado] = useState('');
   const caixa = useRef<HTMLDivElement>(null);
@@ -51,7 +61,7 @@ export function FichaDoUsuario({
 
   const { formulario } = controle;
   const nome = primeiroNome(usuario.nome);
-  const ocupado = salvamento.enviando || acao.enviando;
+  const ocupado = salvamento.enviando || acao.enviando || dispensa.enviando;
   const saidaAoSalvar =
     usuario.perfil === 'PORTEIRO' && formulario.perfil === 'SINDICO'
       ? descreverSaidaDoTurno(usuario, turnoAtual, 'salvar')
@@ -91,8 +101,15 @@ export function FichaDoUsuario({
     if (evento.key === 'Escape') cancelar();
   };
 
+  const dispensar = () =>
+    dispensa.enviar(async () => {
+      await aoDispensarPedido();
+      setRecado('Pedido de senha dispensado.');
+      requestAnimationFrame(() => botaoDaSenha.current?.focus({ preventScroll: true }));
+    });
+
   const blocoDaSenha = () => {
-    if (senhaCriada || pergunta === 'DESATIVAR') return null;
+    if (senhaCriada || pedidoDeSenha || pergunta === 'DESATIVAR') return null;
     if (pergunta === 'SENHA') {
       return (
         <div
@@ -156,11 +173,21 @@ export function FichaDoUsuario({
       }}
     >
       <TopoDaFicha usuario={usuario} />
+      {pedidoDeSenha && !senhaCriada ? (
+        <PedidoDaSenha
+          pedido={pedidoDeSenha}
+          travado={salvamento.enviando || pergunta !== null}
+          gerando={acao.enviando}
+          dispensando={dispensa.enviando}
+          aoGerar={() => acao.enviar(aoGerarSenha)}
+          aoDispensar={dispensar}
+        />
+      ) : null}
       {senhaCriada ? <SenhaCriada usuario={usuario} senha={senhaCriada} /> : null}
       <CamposDoUsuario controle={{ ...controle, mudar }} perfilTravado={ehVoce} />
       {saidaAoSalvar ? <Aviso tom="alerta" compacto icone={Info} titulo={saidaAoSalvar} role="status" /> : null}
       {blocoDaSenha()}
-      <AvisoDeFalha falha={salvamento.falhou || acao.falhou ? { tipo: 'CONEXAO' } : null} />
+      <AvisoDeFalha falha={salvamento.falhou || acao.falhou || dispensa.falhou ? { tipo: 'CONEXAO' } : null} />
       {pergunta === 'DESATIVAR' ? (
         <div
           ref={caixa}

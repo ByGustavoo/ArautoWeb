@@ -75,7 +75,13 @@ export function FormularioDeRecado({ campo, rascunho, erros, aoMudar, aoValidar,
       </label>
       {erros.texto ? <Erro id={`${id}-erro`}>{erros.texto}</Erro> : null}
       {escrevendo ? (
-        <div className={styles.assuntos} id={`${id}-assuntos`} role="group" aria-label="Sobre o quê?">
+        <div
+          className={styles.assuntos}
+          id={`${id}-assuntos`}
+          role="group"
+          aria-label="Sobre o quê?"
+          aria-describedby={erros.categoria ? `${id}-erro-do-assunto` : undefined}
+        >
           <span className={styles.rotulo} aria-hidden="true">
             Sobre o quê?
           </span>
@@ -87,7 +93,7 @@ export function FormularioDeRecado({ campo, rascunho, erros, aoMudar, aoValidar,
               aoClicar={() => alterar({ categoria: opcao })}
             />
           ))}
-          {erros.categoria ? <Erro>{erros.categoria}</Erro> : null}
+          {erros.categoria ? <Erro id={`${id}-erro-do-assunto`}>{erros.categoria}</Erro> : null}
         </div>
       ) : null}
       <Botao
@@ -103,7 +109,7 @@ export function FormularioDeRecado({ campo, rascunho, erros, aoMudar, aoValidar,
   );
 }
 
-function Erro({ id, children }: { id?: string; children: string }) {
+function Erro({ id, children }: { id: string; children: string }) {
   return (
     <p className={styles.erro} id={id} role="alert">
       <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />

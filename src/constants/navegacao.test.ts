@@ -23,7 +23,7 @@ it('mostra tudo ao síndico, menos a importação, que espera a Etapa 3', () => 
 
 it('sabe o nome de toda tela que abre dentro do sistema', () => {
   const semNome = Object.values(caminhos).filter(
-    (caminho) => caminho !== caminhos.login && nomeDaTela(caminho) === 'pedida',
+    (caminho) => !caminho.startsWith(caminhos.login) && nomeDaTela(caminho) === 'pedida',
   );
   expect(semNome).toEqual([]);
 });

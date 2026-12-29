@@ -1,4 +1,5 @@
 import type { Unidade } from '@/types/unidade';
+import type { PedidoDeSenhaResponseDTO } from './usuario';
 
 export type TipoPessoa = 'VISITANTE' | 'ENTREGADOR';
 
@@ -78,4 +79,5 @@ export interface ResumoPortariaResponseDTO {
   recadosEmAberto: number;
   recadosNaoLidos: number;
   turnoAtual: TurnoResponseDTO | null;
+  pedidosDeSenha: PedidoDeSenhaResponseDTO[];
 }

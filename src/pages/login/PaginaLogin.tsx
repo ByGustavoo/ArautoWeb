@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowRight, CircleCheck, Clock } from 'lucide-react';
+import { Link, useMatch } from 'react-router-dom';
 import { ErroApi } from '@/api/ErroApi';
 import { BotaoTema } from '@/components/comum/BotaoTema';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
@@ -16,16 +17,19 @@ import { useSessao } from '@/providers/ProvedorSessao';
 import { primeiroNome } from '@/regras/passagemDeTurno';
 import { normalizarLogin, validarLogin } from '@/regras/validacaoLogin';
 import type { ErrosLogin } from '@/regras/validacaoLogin';
+import { caminhos } from '@/routes/caminhos';
 import type { LoginRequestDTO, UsuarioResponseDTO } from '@/types/dto/usuario';
 import { formatarHora } from '@/utils/datas';
 import { FormularioDeSenha } from './FormularioDeSenha';
+import { PedirNovaSenha } from './PedirNovaSenha';
 import styles from './PaginaLogin.module.css';
 
 const RECUSAS_DO_LOGIN = [401, 429];
 const FALHA_INESPERADA = 'Não foi possível entrar agora. Tente de novo.';
 
 export function PaginaLogin() {
-  useTituloDaAba('Entrar');
+  const pedindoSenha = useMatch(caminhos.pedirSenha) !== null;
+  useTituloDaAba(pedindoSenha ? 'Pedir nova senha' : 'Entrar');
   const nomeDoCondominio = useNomeDoCondominio();
   const { entrar, turnoPassado, sessaoExpirada } = useSessao();
   const proximoPorteiro = turnoPassado?.proximoPorteiro ?? null;
@@ -43,6 +47,12 @@ export function PaginaLogin() {
     setDados(proximos);
     setRecusa(null);
     if (erros[campo]) setErros({ ...erros, [campo]: validarLogin(proximos)[campo] });
+  };
+
+  const recomecar = (usuario: string) => {
+    setDados({ usuario, senha: '' });
+    setErros({});
+    setRecusa(null);
   };
 
   const enviar = async (evento: FormEvent) => {
@@ -77,6 +87,8 @@ export function PaginaLogin() {
       <main className={styles.painel}>
         {novato ? (
           <FormularioDeSenha usuario={novato} senhaProvisoria={dados.senha} />
+        ) : pedindoSenha ? (
+          <PedirNovaSenha usuarioDigitado={dados.usuario} aoEnviar={recomecar} />
         ) : (
           <form className={styles.formulario} onSubmit={enviar} noValidate>
             <MarcaAplicacao />
@@ -107,7 +119,7 @@ export function PaginaLogin() {
               rotulo="Usuário"
               name="usuario"
               tamanho="lg"
-              autoFocus={!usuarioSugerido}
+              autoFocus={!dados.usuario}
               autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
@@ -124,7 +136,7 @@ export function PaginaLogin() {
               rotulo="Senha"
               name="senha"
               tamanho="lg"
-              autoFocus={Boolean(usuarioSugerido)}
+              autoFocus={Boolean(dados.usuario)}
               autoComplete="current-password"
               required
               readOnly={entrando}
@@ -136,7 +148,12 @@ export function PaginaLogin() {
             <Botao type="submit" tamanho="lg" icone={ArrowRight} iconeNoFim larguraTotal className={styles.entrar} carregando={entrando}>
               {entrando ? 'Entrando…' : 'Entrar'}
             </Botao>
-            <p className={styles.ajuda}>Esqueceu a senha? Peça uma nova ao síndico.</p>
+            <p className={styles.ajuda}>
+              Esqueceu a senha?{' '}
+              <Link className={styles.pedir} to={caminhos.pedirSenha}>
+                Pedir uma nova ao síndico
+              </Link>
+            </p>
             <p className="visually-hidden" role="status">
               {recusa?.mensagem}
             </p>

@@ -30,11 +30,22 @@
   line-height: 1.15;
 }
 
+.titulo:focus {
+  outline: none;
+}
+
 .condominio {
   min-height: 1lh;
   margin-top: var(--space-2);
   font-size: var(--fs-md);
+  text-wrap: balance;
   color: var(--text-muted);
+}
+
+.condominio strong {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .ajuda {
@@ -42,6 +53,76 @@
   text-align: center;
   text-wrap: balance;
   color: var(--text-muted);
+}
+
+.ajuda:has(.pedir) {
+  margin-bottom: 2px;
+}
+
+.ajuda:has(.voltar) {
+  margin-bottom: -2px;
+}
+
+.pedir,
+.voltar {
+  padding-block: 12px;
+  border-radius: var(--radius-xs);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.pedir {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: -12px;
+}
+
+.passos {
+  margin: 0;
+  padding: 4px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+
+.passos li {
+  display: flex;
+  gap: 14px;
+  padding-block: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.passos li + li {
+  border-top: 1px solid var(--border);
+}
+
+.passos strong {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.numero {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--accent-soft);
+  font-family: var(--font-figure);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .entrar {
@@ -60,23 +141,30 @@
   right: 20px;
 }
 
+@media (hover: hover) {
+  .pedir:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .voltar:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 @media (max-width: 1000px) {
   .tela {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .entrar {
-  margin-top: 19px;
-}
-
-.cena {
+  .cena {
     display: none;
   }
 }
 
 @media (max-width: 600px) {
   .painel {
-    padding: 72px 24px 32px;
+    padding: 32px 24px;
   }
 
   .titulo {

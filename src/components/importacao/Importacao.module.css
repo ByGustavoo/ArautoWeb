@@ -380,7 +380,11 @@
 .emLinha {
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
+}
+
+.emLinha > .botoes {
+  margin-top: calc(var(--fs-base) * var(--lh-normal) + 6px);
 }
 
 .emLinha > div:first-child {
@@ -487,6 +491,10 @@
 
   .emLinha > div:first-child {
     flex-basis: 100%;
+  }
+
+  .emLinha > .botoes {
+    margin-top: 0;
   }
 }
 

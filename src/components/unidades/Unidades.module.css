@@ -165,33 +165,15 @@
   gap: var(--space-2);
 }
 
-.fichas + * {
+.fichas + div {
   margin-top: var(--space-2);
 }
 
 .par {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
+  align-items: start;
   gap: 14px;
-}
-
-.erro {
-  display: flex;
-  gap: 6px;
-  max-width: none;
-  font-size: var(--fs-base);
-  font-weight: 400;
-  color: var(--negative);
-}
-
-.par + div > .erro {
-  margin-top: 7px;
-}
-
-.erro svg {
-  flex-shrink: 0;
-  margin-top: 3px;
 }
 
 .acoes {

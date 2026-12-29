@@ -60,6 +60,14 @@
   color: var(--positive);
 }
 
+.selo.pedindo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: var(--warning-soft);
+  color: var(--warning);
+}
+
 .ficha {
   display: flex;
   flex: 1;
@@ -290,6 +298,25 @@
   color: var(--negative);
 }
 
+.pedido {
+  padding: 18px 20px;
+  background-color: var(--warning-soft);
+}
+
+.pedido > svg {
+  align-self: center;
+  margin-top: 0;
+  color: var(--warning);
+}
+
+.momento {
+  display: inline-block;
+}
+
+.momento::first-letter {
+  text-transform: uppercase;
+}
+
 .textoDaFaixa {
   flex: 1;
   min-width: 0;
@@ -405,6 +432,14 @@
 
   .botoes > button {
     flex: 1;
+  }
+
+  .pedido > .botoes {
+    flex-wrap: wrap;
+  }
+
+  .pedido > .botoes > button {
+    flex: 1 0 auto;
   }
 
   .recado {

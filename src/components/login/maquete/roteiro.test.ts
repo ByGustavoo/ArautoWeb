@@ -28,7 +28,20 @@ describe('situacaoDaVisita', () => {
       indice: 0,
       portaoVisivel: true,
       unidadeVisivel: true,
-      liberada: false,
+      unidadeLiberada: false,
+      portaoLiberado: false,
+    });
+  });
+
+  it('libera primeiro o apartamento e só depois, com 1 a 2 segundos de espera, o portão', () => {
+    const espera = MOMENTOS.portaoLibera - MOMENTOS.unidadeLibera;
+    expect(espera).toBeGreaterThanOrEqual(1);
+    expect(espera).toBeLessThanOrEqual(2);
+    expect(situacaoDaVisita(MOMENTOS.unidadeLibera + 0.1, 3)).toMatchObject({ unidadeLiberada: true, portaoLiberado: false });
+    expect(situacaoDaVisita(MOMENTOS.portaoLibera + 0.1, 3)).toMatchObject({
+      portaoVisivel: true,
+      unidadeLiberada: true,
+      portaoLiberado: true,
     });
   });
 
@@ -47,7 +60,7 @@ describe('situacaoDaVisita', () => {
 
 describe('aberturaDaCancela', () => {
   it('só abre depois da liberação e está aberta quando o carro entra', () => {
-    expect(aberturaDaCancela(MOMENTOS.liberada)).toBe(0);
+    expect(aberturaDaCancela(MOMENTOS.portaoLibera)).toBe(0);
     expect(aberturaDaCancela(MOMENTOS.entra)).toBe(1);
   });
 });

@@ -29,6 +29,7 @@ export const REGISTROS_DA_SESSAO = {
   acoesEmUnidades: [...ACOES_ANTERIORES],
   acoesEmUsuarios: [...ACOES_EM_USUARIOS_ANTERIORES],
   usuarios: [...USUARIOS_FICTICIOS],
+  pedidosDeSenha: [] as { idUsuario: string; em: string }[],
   condominio: CONDOMINIO,
   nomesDoCondominio: [] as { antigo: string; novo: string; por: string; em: string }[],
   edicoes: [...EDICOES_ANTERIORES],
