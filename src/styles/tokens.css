@@ -60,6 +60,7 @@
 
   --brand-surface: #16181d;
   --brand-ray: #ffffff;
+  --brand-ray-shade: #a9b3ca;
   --brand-facet: #6e9dff;
   --brand-facet-shade: #3f63c9;
 
@@ -96,6 +97,11 @@
   --text-muted: #5a5e68;
   --text-subtle: #696d77;
   --text-inverted: #f5f6f8;
+
+  --mark-ray: #16181d;
+  --mark-ray-shade: #5f6675;
+  --mark-facet: #2b4ee6;
+  --mark-facet-shade: #16309a;
 
   --accent: #2b4ee6;
   --accent-soft: #e5eaff;
@@ -140,6 +146,11 @@
   --text-muted: #a3a6ad;
   --text-subtle: #888b93;
   --text-inverted: #0e0e10;
+
+  --mark-ray: var(--brand-ray);
+  --mark-ray-shade: var(--brand-ray-shade);
+  --mark-facet: var(--brand-facet);
+  --mark-facet-shade: var(--brand-facet-shade);
 
   --accent: #7c9aff;
   --accent-soft: #1e2540;
