@@ -1,0 +1,120 @@
+.area {
+  container: tela-que-parou / inline-size;
+}
+
+.cartao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  min-height: calc(100dvh - var(--header-height) - var(--content-padding-top) - var(--space-10) - var(--space-6));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: var(--space-10) var(--space-12);
+}
+
+.texto h1 {
+  font-size: 2.125rem;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.texto p {
+  font-size: 1.0625rem;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--negative-soft);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--negative);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--space-3);
+}
+
+.acoes > button {
+  min-height: 44px;
+}
+
+.parede {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8);
+  border-left: 1px solid var(--border);
+  background-color: var(--surface-muted);
+}
+
+@container tela-que-parou (max-width: 1199px) {
+  .texto {
+    padding-inline: var(--space-8);
+  }
+
+  .texto h1 {
+    font-size: 1.75rem;
+  }
+
+  .texto p {
+    font-size: var(--fs-md);
+  }
+
+  .parede {
+    padding: var(--space-6);
+  }
+}
+
+@container tela-que-parou (max-width: 959px) {
+  .cartao {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .texto {
+    padding-block: var(--space-8);
+  }
+
+  .parede {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+
+@container tela-que-parou (max-width: 639px) {
+  .texto {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .texto h1 {
+    font-size: var(--fs-xl);
+  }
+
+  .parede {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+@container tela-que-parou (max-width: 419px) {
+  .acoes {
+    flex-direction: column;
+  }
+}

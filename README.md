@@ -235,7 +235,9 @@
 
 * **Página não encontrada:** um carro com a placa 404 para na cancela. A página sugere a tela mais parecida com o endereço digitado, só entre as que a pessoa pode abrir.
 
-* **Falha geral:** quando algo quebra, a tela orienta a recarregar e, se acontecer de novo, a anotar as entradas no papel e avisar o síndico.
+* **Uma tela só:** quando uma tela quebra, o menu e o cabeçalho continuam funcionando. No lugar dela aparece um quadro de chaves, com a chave que caiu e as outras telas a um clique, e dá para tentar de novo sem recarregar.
+
+* **Falha geral:** quando o sistema inteiro quebra, a tela orienta a recarregar e, se acontecer de novo, a anotar as entradas no papel e avisar o síndico.
 
 🔹 **Menu e cabeçalho**
 
@@ -364,7 +366,7 @@ src
 │   ├── condominio    # Prévia do nome no menu e na tela de entrada
 │   ├── consulta      # Lista de pessoas, crachá com o status, ações e histórico
 │   ├── encomendas    # Listas de pendentes e retiradas, ciclo da encomenda e painéis
-│   ├── erro          # Moldura das páginas de erro, cancela animada e proteção contra falha geral
+│   ├── erro          # Páginas de erro, cancela animada, quadro de chaves e proteção contra falhas
 │   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
 │   ├── indicadores   # Números, período, entradas por dia, rankings e encomendas mais antigas
 │   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário

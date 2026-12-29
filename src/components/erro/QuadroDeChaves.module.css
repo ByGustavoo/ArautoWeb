@@ -1,0 +1,226 @@
+.quadro {
+  width: 100%;
+  max-width: 800px;
+  padding: 22px 26px 26px;
+  border: 10px solid var(--quadro-madeira);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.ganchos {
+  --altura-da-chave: clamp(120px, 20.6dvh, 186px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.muitos {
+  --altura-da-chave: clamp(72px, 11.5dvh, 104px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gancho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 16px 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  text-align: center;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.gancho:focus-visible {
+  border-radius: var(--radius-md);
+}
+
+.gancho strong {
+  margin-top: 10px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+}
+
+.gancho small {
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+}
+
+.muitos .gancho {
+  padding: 12px 8px 12px;
+}
+
+.muitos .gancho strong {
+  margin-top: 8px;
+  font-size: var(--fs-base);
+}
+
+.muitos .gancho small {
+  font-size: var(--fs-sm);
+}
+
+.vazio {
+  border: 1.5px dashed var(--negative);
+  background-color: var(--negative-soft);
+}
+
+.vazio small {
+  font-weight: 600;
+  color: var(--negative);
+}
+
+.desenho {
+  width: auto;
+  height: var(--altura-da-chave);
+  overflow: visible;
+}
+
+.metal {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.argola {
+  fill: none;
+  stroke: #a7abb6;
+  stroke-width: 4;
+}
+
+.lamina circle {
+  fill: none;
+  stroke: #d9a441;
+  stroke-width: 10;
+}
+
+.lamina path {
+  fill: #d9a441;
+}
+
+.etiqueta {
+  fill: var(--cor);
+}
+
+.furo {
+  fill: var(--surface);
+}
+
+.contorno {
+  fill: none;
+  stroke: var(--negative);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+  opacity: 0.75;
+  animation: aparecer 400ms 1.5s var(--ease-out) backwards;
+}
+
+.chave,
+.chaveQueCaiu {
+  transform-origin: 48px 20px;
+}
+
+.chave {
+  animation: assentar 1.1s calc(var(--indice) * 60ms) ease-in-out backwards;
+}
+
+.chaveQueCaiu {
+  animation: cair 1.7s 200ms both;
+}
+
+@media (hover: hover) {
+  a.gancho:hover {
+    border-color: var(--accent);
+  }
+
+  a.gancho:hover small {
+    color: var(--accent);
+  }
+
+  a.gancho:hover .chave {
+    animation: balancar 900ms ease-in-out;
+  }
+}
+
+@keyframes assentar {
+  0% {
+    transform: rotate(9deg);
+  }
+  35% {
+    transform: rotate(-6deg);
+  }
+  70% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes balancar {
+  25% {
+    transform: rotate(7deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes cair {
+  0% {
+    transform: rotate(0);
+    animation-timing-function: ease-in-out;
+  }
+  18% {
+    transform: rotate(14deg);
+    animation-timing-function: ease-in-out;
+  }
+  36% {
+    transform: rotate(-15deg);
+    animation-timing-function: ease-in-out;
+  }
+  52% {
+    transform: rotate(10deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  85%,
+  100% {
+    transform: translateY(150px) rotate(38deg);
+    opacity: 0;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@container tela-que-parou (max-width: 639px) {
+  .quadro {
+    padding: 12px;
+    border-width: 7px;
+  }
+
+  .ganchos {
+    --altura-da-chave: 96px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .gancho {
+    padding: 12px 8px;
+  }
+
+  .gancho strong {
+    font-size: var(--fs-base);
+  }
+}

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { matchPath } from 'react-router-dom';
 import type { TelaConhecida } from '@/regras/sugestaoDeTela';
 import { caminhos } from '@/routes/caminhos';
 import type { ResumoPortariaResponseDTO } from '@/types/dto/portaria';
@@ -68,6 +69,11 @@ const TELAS_FORA_DO_MENU = [
   { rotulo: 'Registrar entrada', destino: caminhos.registrarEntrada },
 ];
 
+const TELAS_SEM_ATALHO = [
+  { rotulo: 'Unidade', destino: caminhos.unidade },
+  { rotulo: 'Importar planilha', destino: caminhos.importar },
+];
+
 export function navegacaoDoPerfil(perfil: PerfilUsuario): SecaoNavegacao[] {
   return SECOES.map((secao) => ({
     ...secao,
@@ -77,4 +83,9 @@ export function navegacaoDoPerfil(perfil: PerfilUsuario): SecaoNavegacao[] {
 
 export function telasDoPerfil(perfil: PerfilUsuario): TelaConhecida[] {
   return [...navegacaoDoPerfil(perfil).flatMap(({ itens }) => itens), ...TELAS_FORA_DO_MENU];
+}
+
+export function nomeDaTela(caminho: string): string {
+  const telas = [...telasDoPerfil('SINDICO'), ...TELAS_SEM_ATALHO];
+  return telas.find(({ destino }) => matchPath(destino, caminho))?.rotulo ?? 'pedida';
 }

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { LimiteDeErro } from '@/components/erro/LimiteDeErro';
+import { TelaQueParou } from '@/components/erro/TelaQueParou';
 import { Cabecalho } from '@/components/layout/Cabecalho';
 import { MenuLateral } from '@/components/layout/MenuLateral';
 import { CHAVE_MENU_LATERAL } from '@/constants/aplicacao';
@@ -19,7 +21,7 @@ export function LayoutAplicacao() {
   const [preferenciaRecolhido, setRecolhido] = useArmazenamentoLocal(CHAVE_MENU_LATERAL, false);
   const [menuAberto, setMenuAberto] = useState(false);
   const ehTablet = useEhTablet();
-  const { pathname } = useLocation();
+  const { pathname, key: visita } = useLocation();
   const recolhido = preferenciaRecolhido && !ehTablet;
   const fecharMenu = useCallback(() => setMenuAberto(false), []);
 
@@ -58,7 +60,12 @@ export function LayoutAplicacao() {
           <Cabecalho usuario={usuario} aoAbrirMenu={() => setMenuAberto(true)} />
           <main className={styles.content} id={ID_CONTEUDO} tabIndex={-1}>
             <div className={styles.container}>
-              <Outlet />
+              <LimiteDeErro
+                visita={visita}
+                alternativa={(falha) => <TelaQueParou perfil={usuario.perfil} {...falha} />}
+              >
+                <Outlet />
+              </LimiteDeErro>
             </div>
           </main>
         </div>

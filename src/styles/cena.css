@@ -1,5 +1,6 @@
 :root,
 [data-theme='light'] {
+  --quadro-madeira: #7b5a40;
   --maquete-fundo: #e8eeff;
   --maquete-brilho: #f8faff;
   --maquete-noite: 0;
@@ -57,6 +58,7 @@
 }
 
 [data-theme='dark'] {
+  --quadro-madeira: #5a4231;
   --maquete-fundo: #0e1535;
   --maquete-brilho: #1d2a6b;
   --maquete-noite: 1;

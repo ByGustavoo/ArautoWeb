@@ -8,7 +8,7 @@ import { RotasAplicacao } from '@/routes/RotasAplicacao';
 
 export default function Aplicacao() {
   return (
-    <LimiteDeErro alternativa={<TelaDeFalha />}>
+    <LimiteDeErro alternativa={() => <TelaDeFalha />}>
       <BrowserRouter>
         <ProvedorTema>
           <ProvedorCondominio>
