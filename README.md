@@ -47,7 +47,7 @@
 | Unidades e moradores | Porteiro e síndico | Construída |
 | Página da unidade | Porteiro e síndico | Construída |
 | Dashboard | Só síndico | Construída |
-| Importar planilha | Só síndico | A construir |
+| Importar planilha | Só síndico | Construída |
 | Relatórios | Só síndico | Construída |
 | Registro de ações | Só síndico | A construir |
 | Usuários do sistema | Só síndico | A construir |
@@ -175,6 +175,16 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Rankings:** as cinco unidades com mais visitas e com mais encomendas, somadas dos mesmos registros que aparecem na página de cada unidade.
 
 * **Encomendas mais antigas:** as três que esperam há mais tempo, com atalho para a tela Encomendas.
+
+🔹 **Importar planilha**
+
+* **Envio:** arraste o arquivo ou escolha no computador, em .xlsx ou .csv, com uma planilha modelo para baixar. Nesta etapa, a leitura é simulada: qualquer arquivo aceito mostra a mesma planilha de exemplo.
+
+* **Prévia:** cada linha é comparada com o cadastro antes de salvar, separando o que é novo, o que muda, o que está igual e o que tem erro.
+
+* **Correção na hora:** placa, unidade e titular errados são corrigidos na própria linha, com opção de desfazer.
+
+* **Quem não está na planilha não muda:** nenhum morador, veículo ou unidade é removido pela importação.
 
 🔹 **Relatórios**
 

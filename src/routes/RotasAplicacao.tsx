@@ -5,6 +5,7 @@ import { PaginaConsulta } from '@/pages/consulta/PaginaConsulta';
 import { PaginaDashboard } from '@/pages/dashboard/PaginaDashboard';
 import { PaginaEncomendas } from '@/pages/encomendas/PaginaEncomendas';
 import { PaginaEntradas } from '@/pages/entradas/PaginaEntradas';
+import { PaginaImportar } from '@/pages/importar/PaginaImportar';
 import { PaginaLogin } from '@/pages/login/PaginaLogin';
 import { PaginaPassagemDeTurno } from '@/pages/passagem/PaginaPassagemDeTurno';
 import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
@@ -20,7 +21,7 @@ import { RotaProtegida } from './RotaProtegida';
 const TELAS_DO_SINDICO = [
   { caminho: caminhos.dashboard, tela: <PaginaDashboard /> },
   { caminho: caminhos.relatorios, tela: <PaginaRelatorios /> },
-  { caminho: caminhos.importar, tela: <PaginaProvisoria titulo="Importar planilha" /> },
+  { caminho: caminhos.importar, tela: <PaginaImportar /> },
   { caminho: caminhos.registroDeAcoes, tela: <PaginaProvisoria titulo="Registro de ações" /> },
   { caminho: caminhos.usuarios, tela: <PaginaProvisoria titulo="Usuários do sistema" /> },
 ];
