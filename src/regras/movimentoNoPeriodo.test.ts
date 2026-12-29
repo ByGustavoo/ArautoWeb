@@ -3,6 +3,7 @@ import {
   contarDias,
   contarPorDia,
   contarPorUnidade,
+  descreverDatasComAno,
   descreverEntradasDoDia,
   descreverNegadasDeHoje,
   descreverPeriodo,
@@ -67,6 +68,12 @@ it('marca o início e o fim em dois cliques, em qualquer ordem', () => {
   expect(marcarDia(primeiro, '2026-12-18')).toEqual({ inicio: '2026-12-18', fim: '2026-12-18' });
   expect(contarDias({ inicio: '2026-12-10', fim: '2026-12-18' })).toBe('9 dias');
   expect(contarDias({ inicio: '2026-12-18', fim: '2026-12-18' })).toBe('1 dia');
+});
+
+it('escreve as datas com o ano, repetindo só quando ele muda', () => {
+  expect(descreverDatasComAno({ inicio: '2026-11-27', fim: '2026-12-26' })).toBe('27/11 a 26/12/2026');
+  expect(descreverDatasComAno({ inicio: '2026-12-15', fim: '2026-12-15' })).toBe('15/12/2026');
+  expect(descreverDatasComAno({ inicio: '2026-12-20', fim: '2027-01-05' })).toBe('20/12/2026 a 05/01/2027');
 });
 
 it('escreve as entradas de um dia', () => {

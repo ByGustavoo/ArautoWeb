@@ -10,17 +10,19 @@ import { PaginaPassagemDeTurno } from '@/pages/passagem/PaginaPassagemDeTurno';
 import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
 import { PaginaProvisoria } from '@/pages/provisoria/PaginaProvisoria';
 import { PaginaRegistrarEntrada } from '@/pages/registro/PaginaRegistrarEntrada';
+import { PaginaRelatorios } from '@/pages/relatorios/PaginaRelatorios';
 import { PaginaDaUnidade } from '@/pages/unidades/PaginaDaUnidade';
 import { PaginaUnidades } from '@/pages/unidades/PaginaUnidades';
 import { useSessao } from '@/providers/ProvedorSessao';
 import { caminhos, telaInicial } from './caminhos';
 import { RotaProtegida } from './RotaProtegida';
 
-const PROVISORIAS_DO_SINDICO = [
-  { caminho: caminhos.importar, titulo: 'Importar planilha' },
-  { caminho: caminhos.relatorios, titulo: 'Relatórios' },
-  { caminho: caminhos.registroDeAcoes, titulo: 'Registro de ações' },
-  { caminho: caminhos.usuarios, titulo: 'Usuários do sistema' },
+const TELAS_DO_SINDICO = [
+  { caminho: caminhos.dashboard, tela: <PaginaDashboard /> },
+  { caminho: caminhos.relatorios, tela: <PaginaRelatorios /> },
+  { caminho: caminhos.importar, tela: <PaginaProvisoria titulo="Importar planilha" /> },
+  { caminho: caminhos.registroDeAcoes, tela: <PaginaProvisoria titulo="Registro de ações" /> },
+  { caminho: caminhos.usuarios, tela: <PaginaProvisoria titulo="Usuários do sistema" /> },
 ];
 
 export function RotasAplicacao() {
@@ -40,24 +42,8 @@ export function RotasAplicacao() {
         <Route path={caminhos.passagemDeTurno} element={<PaginaPassagemDeTurno />} />
         <Route path={caminhos.unidades} element={<PaginaUnidades />} />
         <Route path={caminhos.unidade} element={<PaginaDaUnidade />} />
-        <Route
-          path={caminhos.dashboard}
-          element={
-            <RotaProtegida perfis={['SINDICO']}>
-              <PaginaDashboard />
-            </RotaProtegida>
-          }
-        />
-        {PROVISORIAS_DO_SINDICO.map(({ caminho, titulo }) => (
-          <Route
-            key={caminho}
-            path={caminho}
-            element={
-              <RotaProtegida perfis={['SINDICO']}>
-                <PaginaProvisoria titulo={titulo} />
-              </RotaProtegida>
-            }
-          />
+        {TELAS_DO_SINDICO.map(({ caminho, tela }) => (
+          <Route key={caminho} path={caminho} element={<RotaProtegida perfis={['SINDICO']}>{tela}</RotaProtegida>} />
         ))}
       </Route>
       <Route path="*" element={<Navigate to={inicio} replace />} />

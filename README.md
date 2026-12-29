@@ -48,7 +48,7 @@
 | Página da unidade | Porteiro e síndico | Construída |
 | Dashboard | Só síndico | Construída |
 | Importar planilha | Só síndico | A construir |
-| Relatórios | Só síndico | A construir |
+| Relatórios | Só síndico | Construída |
 | Registro de ações | Só síndico | A construir |
 | Usuários do sistema | Só síndico | A construir |
 
@@ -175,6 +175,14 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Rankings:** as cinco unidades com mais visitas e com mais encomendas, somadas dos mesmos registros que aparecem na página de cada unidade.
 
 * **Encomendas mais antigas:** as três que esperam há mais tempo, com atalho para a tela Encomendas.
+
+🔹 **Relatórios**
+
+* **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, como no Dashboard.
+
+* **Entradas por dia:** o mesmo gráfico do Dashboard, com os números de cada dia.
+
+* **Rankings:** as seis unidades que mais recebem visitas e encomendas, com o total de todas as unidades no canto. Só números, sem classificar morador.
 
 🔹 **Menu e cabeçalho**
 

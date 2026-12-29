@@ -17,12 +17,15 @@ export interface TotalDaUnidadeResponseDTO {
   total: number;
 }
 
-export interface DashboardResponseDTO {
+export interface RelatorioResponseDTO {
   entradasPorDia: EntradasPorDiaResponseDTO[];
+  visitasPorUnidade: TotalDaUnidadeResponseDTO[];
+  encomendasPorUnidade: TotalDaUnidadeResponseDTO[];
+}
+
+export interface DashboardResponseDTO extends RelatorioResponseDTO {
   entradasNegadas: number;
   entradasDeHoje: number;
   negadasDeHoje: { total: number; ultimaEm: string | null };
-  visitasPorUnidade: TotalDaUnidadeResponseDTO[];
-  encomendasPorUnidade: TotalDaUnidadeResponseDTO[];
   encomendasPendentes: EncomendaPendenteResponseDTO[];
 }

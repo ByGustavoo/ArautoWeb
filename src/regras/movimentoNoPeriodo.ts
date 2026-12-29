@@ -2,7 +2,7 @@ import type { EntradasPorDiaResponseDTO, PeriodoRequestDTO, TotalDaUnidadeRespon
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
-import { diasEntre, formatarDiaMes, formatarDiaPorExtenso, formatarHora, somarDias } from '@/utils/datas';
+import { diasEntre, formatarData, formatarDiaMes, formatarDiaPorExtenso, formatarHora, somarDias } from '@/utils/datas';
 import { limitarDia } from './calendario';
 import { ordenarUnidades } from './unidades';
 
@@ -57,6 +57,16 @@ export function marcarDia({ inicio, fim }: EscolhaDoPeriodo, dia: string): Escol
 
 export function descreverDatas({ inicio, fim }: EscolhaDoPeriodo): string {
   return !fim || fim === inicio ? formatarDiaMes(inicio) : `${formatarDiaMes(inicio)} a ${formatarDiaMes(fim)}`;
+}
+
+export function descreverDatasComAno({ inicio, fim }: PeriodoRequestDTO): string {
+  if (inicio === fim) return formatarData(inicio);
+  const mesmoAno = inicio.slice(0, 4) === fim.slice(0, 4);
+  return `${mesmoAno ? formatarDiaMes(inicio) : formatarData(inicio)} a ${formatarData(fim)}`;
+}
+
+export function somarUnidades(unidades: { total: number }[]): number {
+  return unidades.reduce((soma, { total }) => soma + total, 0);
 }
 
 export function contarDias({ inicio, fim }: PeriodoRequestDTO): string {
