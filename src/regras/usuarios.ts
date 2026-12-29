@@ -6,7 +6,7 @@ import type {
   UsuarioResponseDTO,
 } from '@/types/dto/usuario';
 import { capitalizarNome } from '@/utils/capitalizarNome';
-import { diasEntre, formatarData, formatarHora, formatarHoraCurta, formatarMomento } from '@/utils/datas';
+import { diasEntre, escreverDia, formatarData, formatarHora, formatarHoraCurta } from '@/utils/datas';
 import { mesmoNome } from '@/utils/mesmaPessoa';
 import { normalizarTexto } from '@/utils/normalizarTexto';
 import { primeiroNome } from './passagemDeTurno';
@@ -73,8 +73,7 @@ export function descreverOrigem(
   agora: string,
 ): string {
   const { por, em } = desativacao ?? cadastro;
-  const quando = diasEntre(em, agora) === 0 ? formatarMomento(em, agora) : `em ${formatarData(em)}`;
-  return `${desativacao ? 'Acesso desativado' : 'Cadastro feito'}${por ? ` por ${por}` : ''} ${quando}`;
+  return `${desativacao ? 'Acesso desativado' : 'Cadastro feito'}${por ? ` por ${por}` : ''} ${escreverDia(em, agora)}`;
 }
 
 export function sugerirUsuario(nome: string): string {

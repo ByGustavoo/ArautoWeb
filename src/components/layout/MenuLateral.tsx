@@ -1,15 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import { SimboloMarca } from '@/components/comum/SimboloMarca';
-import { NOME_APLICACAO } from '@/constants/aplicacao';
 import { navegacaoDoPerfil } from '@/constants/navegacao';
 import type { ItemNavegacao } from '@/constants/navegacao';
-import { NOME_CONDOMINIO } from '@/mocks/condominio';
+import { useNomeDoCondominio } from '@/providers/ProvedorCondominio';
 import { useResumo } from '@/providers/ProvedorResumo';
 import type { PerfilUsuario } from '@/types/dto/usuario';
 import { manterTabDentro } from '@/utils/foco';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { MarcaDoMenu } from './MarcaDoMenu';
 import styles from './MenuLateral.module.css';
 
 interface MenuLateralProps {
@@ -27,6 +26,7 @@ export function MenuLateral({
   aoAlternarRecolhido,
   aoFecharMobile,
 }: MenuLateralProps) {
+  const nomeDoCondominio = useNomeDoCondominio();
   const menu = useRef<HTMLElement>(null);
   const botaoFechar = useRef<HTMLButtonElement>(null);
   const IconeDeRecolher = recolhido ? PanelLeftOpen : PanelLeftClose;
@@ -62,13 +62,7 @@ export function MenuLateral({
         aria-label="Menu principal"
       >
         <div className={styles.brand}>
-          <span className={styles.brandMark}>
-            <SimboloMarca tamanho={22} emFundoEscuro />
-          </span>
-          <span className={styles.brandText}>
-            <span className={styles.brandName}>{NOME_APLICACAO}</span>
-            <span className={styles.condominio}>{NOME_CONDOMINIO}</span>
-          </span>
+          <MarcaDoMenu condominio={nomeDoCondominio} classeDoTexto={styles.brandText} />
           <button
             ref={botaoFechar}
             type="button"

@@ -29,42 +29,6 @@
   border-bottom: 1px solid var(--border);
 }
 
-.brandMark {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  background-color: var(--brand-surface);
-}
-
-.brandText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.brandName {
-  align-self: flex-start;
-  font-family: var(--font-figure);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.2;
-}
-
-.condominio {
-  overflow: hidden;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .collapsed .brandText {
   display: none;
 }
@@ -359,11 +323,6 @@
   .collapsed .item {
     justify-content: flex-start;
     padding-inline: var(--space-3);
-  }
-
-  .condominio {
-    line-height: 1.25;
-    white-space: normal;
   }
 
   .closeMobile {

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LayoutAplicacao } from '@/layouts/LayoutAplicacao';
 import { PaginaAutorizacoes } from '@/pages/autorizacoes/PaginaAutorizacoes';
+import { PaginaCondominio } from '@/pages/condominio/PaginaCondominio';
 import { PaginaConsulta } from '@/pages/consulta/PaginaConsulta';
 import { PaginaDashboard } from '@/pages/dashboard/PaginaDashboard';
 import { PaginaEncomendas } from '@/pages/encomendas/PaginaEncomendas';
@@ -25,6 +26,7 @@ const TELAS_DO_SINDICO = [
   { caminho: caminhos.importar, tela: <PaginaImportar /> },
   { caminho: caminhos.registroDeAcoes, tela: <PaginaRegistroDeAcoes /> },
   { caminho: caminhos.usuarios, tela: <PaginaUsuarios /> },
+  { caminho: caminhos.condominio, tela: <PaginaCondominio /> },
 ];
 
 export function RotasAplicacao() {

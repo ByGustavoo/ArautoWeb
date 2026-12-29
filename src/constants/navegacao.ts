@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Building,
   Building2,
   ChartColumn,
   DoorOpen,
@@ -58,6 +59,7 @@ const SECOES: SecaoNavegacao[] = [
       { rotulo: 'Relatórios', icone: ChartColumn, destino: caminhos.relatorios, soSindico: true },
       { rotulo: 'Registro de ações', icone: History, destino: caminhos.registroDeAcoes, soSindico: true },
       { rotulo: 'Usuários do sistema', icone: Users, destino: caminhos.usuarios, soSindico: true },
+      { rotulo: 'Dados do condomínio', icone: Building, destino: caminhos.condominio, soSindico: true },
     ],
   },
 ];

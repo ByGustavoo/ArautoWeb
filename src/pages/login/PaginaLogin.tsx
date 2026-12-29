@@ -10,7 +10,7 @@ import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
 import { CampoTexto } from '@/components/ui/CampoTexto';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
-import { NOME_CONDOMINIO } from '@/mocks/condominio';
+import { useNomeDoCondominio } from '@/providers/ProvedorCondominio';
 import { useSessao } from '@/providers/ProvedorSessao';
 import { primeiroNome } from '@/regras/passagemDeTurno';
 import { normalizarLogin, validarLogin } from '@/regras/validacaoLogin';
@@ -25,6 +25,7 @@ const FALHA_INESPERADA = 'Não foi possível entrar agora. Tente de novo.';
 
 export function PaginaLogin() {
   useTituloDaAba('Entrar');
+  const nomeDoCondominio = useNomeDoCondominio();
   const { entrar, turnoPassado } = useSessao();
   const proximoPorteiro = turnoPassado?.proximoPorteiro ?? null;
   const [dados, setDados] = useState<LoginRequestDTO>({ usuario: proximoPorteiro?.usuario ?? '', senha: '' });
@@ -79,7 +80,7 @@ export function PaginaLogin() {
             <MarcaAplicacao />
             <header className={styles.abertura}>
               <h1 className={styles.titulo}>Entrar na portaria</h1>
-              <p className={styles.condominio}>{NOME_CONDOMINIO}</p>
+              <p className={styles.condominio}>{nomeDoCondominio}</p>
             </header>
             {turnoPassado ? (
               <Aviso

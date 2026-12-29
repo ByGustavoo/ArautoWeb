@@ -57,6 +57,7 @@ it('mostra a última de duas ações no mesmo minuto em cima', () => {
   const vazias = {
     autorizacoes: [], edicoes: [], cancelamentos: [], bloqueios: [], desbloqueios: [], acoesEmUnidades: [],
     acoesEmUsuarios: [],
+    nomesDoCondominio: [],
     importacoes: [], encomendas: [], retiradas: [], entradas: [], reaberturas: [], turnosPassados: [],
   };
   expect(montarAcoes({ ...vazias, recados: [recado(2), recado(1)] }).map(({ id }) => id)).toEqual(['recado-2', 'recado-1']);

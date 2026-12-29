@@ -32,7 +32,7 @@
 
 ## 📌 Status do Projeto
 
-**Etapa 1 — Telas: em andamento.** O nome Vesta é provisório.
+**Etapa 1 — Telas: todas construídas, com dados fictícios.** O nome Vesta é provisório.
 
 | Tela | Quem acessa | Situação |
 |---|---|---|
@@ -51,6 +51,7 @@
 | Relatórios | Só síndico | Construída |
 | Registro de ações | Só síndico | Construída |
 | Usuários do sistema | Só síndico | Construída |
+| Dados do condomínio | Só síndico | Construída |
 
 <br>
 
@@ -216,6 +217,12 @@
 
 * **Proteção:** ninguém desativa a si mesmo nem muda o próprio perfil, então sempre há um síndico.
 
+🔹 **Dados do condomínio**
+
+* **Nome do condomínio:** aparece no menu e no Login, e só o síndico muda.
+
+* **Prévia:** o menu e a tela de entrada mudam enquanto o nome é digitado, com aviso quando ele não cabe inteiro.
+
 🔹 **Menu e cabeçalho**
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
@@ -337,6 +344,7 @@ src
 ├── components
 │   ├── autorizacoes  # Lista de regras, formulários de autorizar e bloquear e fichas
 │   ├── comum         # Marca, placa de veículo, ramal e botão de tema
+│   ├── condominio    # Prévia do nome no menu e na tela de entrada
 │   ├── consulta      # Lista de pessoas, crachá com o status, ações e histórico
 │   ├── encomendas    # Listas de pendentes e retiradas, ciclo da encomenda e painéis
 │   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
@@ -355,8 +363,8 @@ src
 ├── layouts         # Moldura das telas, com menu e cabeçalho
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
-├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, usuários e senhas, busca, status, cadastro e preenchimento, com testes
+├── providers       # Sessão, tema, nome do condomínio e resumo da portaria
+├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, usuários e senhas, nome do condomínio, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login
@@ -367,8 +375,6 @@ src
 <br>
 
 ## 🗺️ Próximas Etapas
-
-* 🖥️ **Etapa 1 — Telas:** tela Dados do condomínio, com dados fictícios.
 
 * ☕ **Etapa 2 — Funcionamento:** API em Java com Spring Boot e PostgreSQL, login de verdade e permissões conferidas no servidor.
 

@@ -5,6 +5,7 @@ import type { AutorizacaoResponseDTO, EncomendaResponseDTO, TurnoResponseDTO } f
 import { ACOES_ANTERIORES, ACOES_EM_USUARIOS_ANTERIORES, EDICOES_ANTERIORES, IMPORTACOES_ANTERIORES } from './acoesAnteriores';
 import { AUTORIZACOES } from './autorizacoes';
 import { BLOQUEIOS } from './bloqueios';
+import { CONDOMINIO } from './condominio';
 import { RECADOS } from './recados';
 import { TURNO_ATUAL } from './turno';
 import { UNIDADES } from './unidades';
@@ -28,6 +29,8 @@ export const REGISTROS_DA_SESSAO = {
   acoesEmUnidades: [...ACOES_ANTERIORES],
   acoesEmUsuarios: [...ACOES_EM_USUARIOS_ANTERIORES],
   usuarios: [...USUARIOS_FICTICIOS],
+  condominio: CONDOMINIO,
+  nomesDoCondominio: [] as { antigo: string; novo: string; por: string; em: string }[],
   edicoes: [...EDICOES_ANTERIORES],
   importacoes: [...IMPORTACOES_ANTERIORES],
   turnosPassados: [] as { turno: TurnoResponseDTO; por: string; em: string }[],

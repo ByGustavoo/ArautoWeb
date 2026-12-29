@@ -19,6 +19,7 @@ export const caminhos = {
   relatorios: '/relatorios',
   registroDeAcoes: '/registro-de-acoes',
   usuarios: '/usuarios',
+  condominio: '/condominio',
 } as const;
 
 export function telaInicial(perfil: PerfilUsuario): string {

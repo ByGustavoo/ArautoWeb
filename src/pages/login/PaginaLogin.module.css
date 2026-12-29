@@ -31,6 +31,7 @@
 }
 
 .condominio {
+  min-height: 1lh;
   margin-top: var(--space-2);
   font-size: var(--fs-md);
   color: var(--text-muted);
