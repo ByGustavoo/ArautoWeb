@@ -5,7 +5,7 @@ import type { CampoDoUsuario, FormularioDeUsuario, UsuarioConhecido } from '@/re
 export function useFormularioDeUsuario(
   inicial: FormularioDeUsuario,
   usuarios: readonly UsuarioConhecido[],
-  idAtual: number | null,
+  idAtual: string | null,
 ) {
   const prefixo = useId();
   const [formulario, setFormulario] = useState(inicial);

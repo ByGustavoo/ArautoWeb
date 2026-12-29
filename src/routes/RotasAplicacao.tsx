@@ -6,6 +6,7 @@ import { PaginaConsulta } from '@/pages/consulta/PaginaConsulta';
 import { PaginaDashboard } from '@/pages/dashboard/PaginaDashboard';
 import { PaginaEncomendas } from '@/pages/encomendas/PaginaEncomendas';
 import { PaginaEntradas } from '@/pages/entradas/PaginaEntradas';
+import { PaginaNaoEncontrada } from '@/pages/erro/PaginaNaoEncontrada';
 import { PaginaImportar } from '@/pages/importar/PaginaImportar';
 import { PaginaLogin } from '@/pages/login/PaginaLogin';
 import { PaginaPassagemDeTurno } from '@/pages/passagem/PaginaPassagemDeTurno';
@@ -30,12 +31,13 @@ const TELAS_DO_SINDICO = [
 ];
 
 export function RotasAplicacao() {
-  const { usuario } = useSessao();
+  const { usuario, sessaoExpirada } = useSessao();
   const inicio = usuario ? telaInicial(usuario.perfil) : caminhos.login;
+  const retorno = usuario && usuario.id === sessaoExpirada?.usuario.id ? sessaoExpirada.caminho : inicio;
 
   return (
     <Routes>
-      <Route path={caminhos.login} element={usuario ? <Navigate to={inicio} replace /> : <PaginaLogin />} />
+      <Route path={caminhos.login} element={usuario ? <Navigate to={retorno} replace /> : <PaginaLogin />} />
       <Route element={<LayoutAplicacao />}>
         <Route path={caminhos.portaria} element={<PaginaPortaria />} />
         <Route path={caminhos.consulta} element={<PaginaConsulta />} />
@@ -50,7 +52,8 @@ export function RotasAplicacao() {
           <Route key={caminho} path={caminho} element={<RotaProtegida perfis={['SINDICO']}>{tela}</RotaProtegida>} />
         ))}
       </Route>
-      <Route path="*" element={<Navigate to={inicio} replace />} />
+      <Route path="/" element={<Navigate to={inicio} replace />} />
+      <Route path="*" element={<PaginaNaoEncontrada />} />
     </Routes>
   );
 }

@@ -1,39 +1,89 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ErroCredenciais, autenticar } from './autenticacaoService';
+import { ErroApi } from '@/api/ErroApi';
+import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
+import { autenticar, buscarSessao, criarSenha, encerrarSessao, retomarSessao } from './autenticacaoService';
 
-async function entrarCom(usuario: string, senha: string) {
-  const resposta = autenticar({ usuario, senha }).catch((erro: unknown) => erro);
-  await vi.runAllTimersAsync();
-  return resposta;
-}
+const MARCOS = {
+  id: IDS_FICTICIOS.marcos,
+  nome: 'Marcos Ribeiro',
+  usuario: 'marcos.ribeiro',
+  perfil: 'PORTEIRO',
+  cargo: 'Porteiro',
+  turno: '06h às 18h',
+} as const;
+const BRUNO = { ...MARCOS, id: 'bruno', nome: 'Bruno Teles', usuario: 'bruno.teles', turno: null };
+
+const fetchFalso = vi.fn<typeof fetch>();
+const responder = (status: number, corpo?: unknown) =>
+  fetchFalso.mockResolvedValueOnce(new Response(corpo ? JSON.stringify(corpo) : null, { status }));
+const achar = (id: string) => REGISTROS_DA_SESSAO.usuarios.find((usuario) => usuario.id === id);
+
+beforeEach(() => {
+  fetchFalso.mockReset();
+  vi.stubGlobal('fetch', fetchFalso);
+  vi.stubGlobal('document', { cookie: 'tema=dark; XSRF-TOKEN=abc-123' });
+  return () => vi.unstubAllGlobals();
+});
 
 describe('autenticar', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    return () => vi.useRealTimers();
-  });
+  it('envia o usuário e a senha com o token que protege o envio', async () => {
+    responder(201, { usuario: MARCOS, senhaProvisoria: false });
+    expect(await autenticar({ usuario: 'marcos.ribeiro', senha: 'segredo' })).toMatchObject({ senhaProvisoria: false });
 
-  it('devolve o perfil cadastrado do usuário', async () => {
-    expect(await entrarCom('marcos.ribeiro', 'guarita123')).toMatchObject({
-      usuario: { nome: 'Marcos Ribeiro', perfil: 'PORTEIRO' },
-      senhaProvisoria: false,
-    });
-    expect(await entrarCom('helena.prado', 'guarita123')).toMatchObject({
-      usuario: { nome: 'Helena Prado', perfil: 'SINDICO' },
-      senhaProvisoria: false,
+    const [endereco, opcoes] = fetchFalso.mock.calls[0] ?? [];
+    expect(endereco).toBe('/ArautoAPI/v1/sessao');
+    expect(opcoes).toMatchObject({
+      method: 'POST',
+      headers: { 'X-XSRF-TOKEN': 'abc-123' },
+      body: JSON.stringify({ usuario: 'marcos.ribeiro', senha: 'segredo' }),
     });
   });
 
-  it('dá o mesmo erro para senha errada, usuário inexistente e usuário desativado', async () => {
-    const erros = [
-      await entrarCom('marcos.ribeiro', 'outra'),
-      await entrarCom('ninguem', 'guarita123'),
-      await entrarCom('otto.lins', 'guarita123'),
-    ];
-
-    for (const erro of erros) {
-      expect(erro).toBeInstanceOf(ErroCredenciais);
-      expect((erro as Error).message).toBe('Usuário ou senha incorretos.');
-    }
+  it.each([
+    [401, 'Usuário ou senha incorretos!', 'Usuário ou senha incorretos.'],
+    [429, 'Muitas tentativas. Tente de novo em 5 minutos!', 'Muitas tentativas. Tente de novo em 5 minutos.'],
+  ])('mostra o motivo quando a resposta é %i', async (status, detail, mensagem) => {
+    responder(status, { detail });
+    const erro = await autenticar({ usuario: 'marcos.ribeiro', senha: 'outra' }).catch((falha: unknown) => falha);
+    expect(erro).toBeInstanceOf(ErroApi);
+    expect(erro).toMatchObject({ status, message: mensagem });
   });
+
+  it('não abre os dados de exemplo enquanto a senha é provisória', async () => {
+    responder(201, { usuario: BRUNO, senhaProvisoria: true });
+    await autenticar({ usuario: 'bruno.teles', senha: 'provisória' });
+    expect(achar('bruno')).toBeUndefined();
+  });
+});
+
+it('cria a senha, anota no registro e inclui quem só existe no servidor', async () => {
+  responder(201, { usuario: BRUNO, senhaProvisoria: false });
+  const dados = { usuario: 'bruno.teles', senhaProvisoria: 'provisória', novaSenha: 'jardim florido' };
+  expect(await criarSenha(dados)).toEqual(BRUNO);
+  expect(achar('bruno')).toMatchObject({ nome: 'Bruno Teles', ativo: true });
+  expect(REGISTROS_DA_SESSAO.acoesEmUsuarios.at(-1)).toMatchObject({ acao: 'Criou a própria senha', por: 'Bruno Teles' });
+});
+
+it('retoma a sessão aberta e não inventa uma quando não há', async () => {
+  responder(200, MARCOS);
+  expect(await retomarSessao()).toEqual(MARCOS);
+  responder(204);
+  expect(await retomarSessao()).toBeNull();
+});
+
+it('avisa a API quando a conferência é automática', async () => {
+  responder(200, MARCOS);
+  await buscarSessao(true);
+  responder(200, MARCOS);
+  await buscarSessao(false);
+  const [automatica, deUso] = fetchFalso.mock.calls.map(([, opcoes]) => opcoes?.headers);
+  expect(automatica).toHaveProperty('X-Atualizacao-Automatica', 'true');
+  expect(deUso).not.toHaveProperty('X-Atualizacao-Automatica');
+});
+
+it('encerra a sessão no servidor', async () => {
+  responder(204);
+  await encerrarSessao();
+  expect(fetchFalso.mock.calls[0]?.[1]).toMatchObject({ method: 'DELETE' });
 });

@@ -1,4 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { UNIDADES } from '@/mocks/unidades';
 import type { CadastrarUnidadeRequestDTO } from '@/types/dto/unidades';
@@ -18,8 +19,8 @@ import {
   removerVeiculo,
 } from './unidadesService';
 
-const marcos = { id: 1, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
-const helena = { id: 4, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
+const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
+const helena = { id: IDS_FICTICIOS.helena, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
 const nova: CadastrarUnidadeRequestDTO = {
   unidade: { bloco: 'A', apartamento: '107' },
   ramal: '1107',

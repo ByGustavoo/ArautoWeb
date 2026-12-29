@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import { MOVIMENTO, TOTAIS_POR_DIA } from '@/mocks/movimento';
 import { resumirEntradas } from '@/regras/entradas';
 import { registrarEntrada } from './consultaService';
 import { anularEntrada, buscarEntradasDoDia } from './entradasService';
 import { buscarPainelDaPortaria } from './portariaService';
 
-const marcos = { id: 1, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
+const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
 
 it('traz os números combinados de hoje e dos últimos 30 dias', async () => {
   const { entradas, primeiroDia } = await buscarEntradasDoDia('2026-12-26');
@@ -40,13 +41,13 @@ it('anula a entrada, que continua na lista e sai dos totais da Portaria', async 
     marcos.nome,
   );
   const usadas = async () =>
-    (await buscarPainelDaPortaria(1)).autorizacoesDeHoje.filter(({ entrouEm }) => entrouEm).map(({ id }) => id);
+    (await buscarPainelDaPortaria(IDS_FICTICIOS.marcos)).autorizacoesDeHoje.filter(({ entrouEm }) => entrouEm).map(({ id }) => id);
   expect(await usadas()).toContain(1);
 
   await anularEntrada(Number(visita.id), marcos);
   const { entradas } = await buscarEntradasDoDia('2026-12-26');
   expect(entradas[0]).toMatchObject({ nome: 'Patrícia Lemos', situacao: 'ANULADA', anulacao: { por: marcos.nome } });
-  expect((await buscarPainelDaPortaria(1)).entradasDeHoje).toHaveLength(23);
+  expect((await buscarPainelDaPortaria(IDS_FICTICIOS.marcos)).entradasDeHoje).toHaveLength(23);
   expect(await usadas()).not.toContain(1);
   await expect(anularEntrada(23, marcos)).rejects.toThrow();
 });

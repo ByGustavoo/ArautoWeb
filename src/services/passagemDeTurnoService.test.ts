@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import {
   buscarPassagemDeTurno,
@@ -10,9 +11,9 @@ import {
 } from './passagemDeTurnoService';
 import { buscarResumoDaPortaria } from './portariaService';
 
-const marcos = { id: 1, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
-const joana = { id: 2, nome: 'Joana Melo', usuario: 'joana.melo', perfil: 'PORTEIRO', cargo: 'Porteira', turno: null } as const;
-const helena = { id: 4, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
+const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
+const joana = { id: IDS_FICTICIOS.joana, nome: 'Joana Melo', usuario: 'joana.melo', perfil: 'PORTEIRO', cargo: 'Porteira', turno: null } as const;
+const helena = { id: IDS_FICTICIOS.helena, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
 
 it('traz os números do turno e só os resolvidos dos últimos 7 dias', async () => {
   const passagem = await buscarPassagemDeTurno(marcos);
@@ -61,7 +62,7 @@ it('só quem está no turno passa, e o próximo recebe os recados em aberto', as
 
   const recebida = await buscarPassagemDeTurno(joana);
   expect(recebida.turno).toEqual({
-    idPorteiro: 2,
+    idPorteiro: IDS_FICTICIOS.joana,
     porteiro: 'Joana Melo',
     inicio: '2026-12-26T14:32',
     fim: '2026-12-27T06:00',

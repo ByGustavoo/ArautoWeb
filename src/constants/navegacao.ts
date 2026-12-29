@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import type { TelaConhecida } from '@/regras/sugestaoDeTela';
 import { caminhos } from '@/routes/caminhos';
 import type { ResumoPortariaResponseDTO } from '@/types/dto/portaria';
 import type { PerfilUsuario } from '@/types/dto/usuario';
@@ -64,9 +65,18 @@ const SECOES: SecaoNavegacao[] = [
   },
 ];
 
+const TELAS_FORA_DO_MENU = [
+  { rotulo: 'Consulta', destino: caminhos.consulta },
+  { rotulo: 'Registrar entrada', destino: caminhos.registrarEntrada },
+];
+
 export function navegacaoDoPerfil(perfil: PerfilUsuario): SecaoNavegacao[] {
   return SECOES.map((secao) => ({
     ...secao,
     itens: secao.itens.filter(({ soSindico }) => perfil === 'SINDICO' || !soSindico),
   })).filter(({ itens }) => itens.length > 0);
+}
+
+export function telasDoPerfil(perfil: PerfilUsuario): TelaConhecida[] {
+  return [...navegacaoDoPerfil(perfil).flatMap(({ itens }) => itens), ...TELAS_FORA_DO_MENU];
 }

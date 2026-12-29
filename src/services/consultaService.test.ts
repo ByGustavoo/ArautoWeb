@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import { UNIDADES } from '@/mocks/unidades';
 import type { RegistrarEntradaRequestDTO } from '@/types/dto/consulta';
 import { ErroBloqueio, consultar, registrarEntrada, registrarEntradaNegada } from './consultaService';
@@ -54,12 +55,12 @@ describe('registrar', () => {
     const visita = await registrarEntrada(leandro, 'Marcos Ribeiro');
     expect(visita).toMatchObject({ morador: 'Renata Dias', porteiro: 'Marcos Ribeiro', negada: false });
     expect(await resumir('Leandro Pires')).toContain('Leandro Pires: CONHECIDO');
-    expect((await buscarPainelDaPortaria(1)).entradasDeHoje[0]).toMatchObject({ id: 24, nome: 'Leandro Pires' });
+    expect((await buscarPainelDaPortaria(IDS_FICTICIOS.marcos)).entradasDeHoje[0]).toMatchObject({ id: 24, nome: 'Leandro Pires' });
   });
 
   it('marca a autorização como usada', async () => {
     await registrarEntrada({ ...leandro, nome: 'Patrícia Lemos', idAutorizacao: 1 }, 'Marcos Ribeiro');
-    const { autorizacoesDeHoje } = await buscarPainelDaPortaria(1);
+    const { autorizacoesDeHoje } = await buscarPainelDaPortaria(IDS_FICTICIOS.marcos);
     expect(autorizacoesDeHoje.filter(({ entrouEm }) => entrouEm)).toHaveLength(3);
   });
 
@@ -68,10 +69,10 @@ describe('registrar', () => {
   });
 
   it('guarda a entrada negada só no histórico', async () => {
-    const antes = (await buscarPainelDaPortaria(1)).entradasDeHoje.length;
+    const antes = (await buscarPainelDaPortaria(IDS_FICTICIOS.marcos)).entradasDeHoje.length;
     await registrarEntradaNegada({ ...leandro, nome: 'Edson Falcão', motivo: null }, 'Marcos Ribeiro');
     const [edson] = (await consultar('Edson Falcão')).pessoas;
     expect(edson?.visitas.filter(({ negada }) => negada)).toHaveLength(2);
-    expect((await buscarPainelDaPortaria(1)).entradasDeHoje).toHaveLength(antes);
+    expect((await buscarPainelDaPortaria(IDS_FICTICIOS.marcos)).entradasDeHoje).toHaveLength(antes);
   });
 });

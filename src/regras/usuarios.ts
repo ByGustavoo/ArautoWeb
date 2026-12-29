@@ -119,7 +119,7 @@ export interface UsuarioConhecido extends Pick<UsuarioDoSistemaResponseDTO, 'id'
 export function validarUsuario(
   { nome, usuario, perfil, turno, inicio, fim }: FormularioDeUsuario,
   usuarios: readonly UsuarioConhecido[],
-  idAtual: number | null,
+  idAtual: string | null,
 ): ErrosDoUsuario {
   const erros: ErrosDoUsuario = {};
   const outros = usuarios.filter(({ id }) => id !== idAtual);
@@ -210,7 +210,7 @@ export function validarNovaSenha({ novaSenha, repetida }: FormularioDeSenha, sen
   if (novaSenha.trim().length < TAMANHO_MINIMO_DA_SENHA) {
     return { novaSenha: `Use pelo menos ${TAMANHO_MINIMO_DA_SENHA} caracteres.` };
   }
-  if (novaSenha.length > TAMANHO_MAXIMO_DA_SENHA) return { novaSenha: `Use até ${TAMANHO_MAXIMO_DA_SENHA} caracteres.` };
+  if (new TextEncoder().encode(novaSenha).length > TAMANHO_MAXIMO_DA_SENHA) return { novaSenha: `Use até ${TAMANHO_MAXIMO_DA_SENHA} caracteres.` };
   if (novaSenha === senhaProvisoria) return { novaSenha: 'Use uma diferente da provisória.' };
   return repetida === novaSenha ? {} : { repetida: 'As senhas não são iguais.' };
 }

@@ -25,19 +25,19 @@ function semSenha({ senha: _senha, senhaProvisoria: _provisoria, nomesAnteriores
   return dados;
 }
 
-function achar(idUsuario: number): UsuarioGuardado {
+function achar(idUsuario: string): UsuarioGuardado {
   const usuario = REGISTROS_DA_SESSAO.usuarios.find(({ id }) => id === idUsuario);
   if (!usuario) throw new Error('O usuário não existe.');
   return usuario;
 }
 
-function acharAtivo(idUsuario: number): UsuarioGuardado {
+function acharAtivo(idUsuario: string): UsuarioGuardado {
   const usuario = achar(idUsuario);
   if (!usuario.ativo) throw new Error('O usuário está desativado.');
   return usuario;
 }
 
-function trocar(idUsuario: number, mudanca: Partial<UsuarioGuardado>): UsuarioGuardado {
+function trocar(idUsuario: string, mudanca: Partial<UsuarioGuardado>): UsuarioGuardado {
   const trocado = { ...achar(idUsuario), ...mudanca };
   const sessao = REGISTROS_DA_SESSAO;
   sessao.usuarios = sessao.usuarios.map((usuario) => (usuario.id === idUsuario ? trocado : usuario));
@@ -48,8 +48,8 @@ function anotar(acao: string, alvo: string, { nome }: UsuarioResponseDTO): void 
   REGISTROS_DA_SESSAO.acoesEmUsuarios.push({ acao, alvo, por: nome, em: AGORA_FICTICIO });
 }
 
-function conferir(dados: GuardarUsuarioRequestDTO, idAtual: number | null): void {
-  const formulario = lerUsuario({ ...dados, id: idAtual ?? 0, cargo: '' });
+function conferir(dados: GuardarUsuarioRequestDTO, idAtual: string | null): void {
+  const formulario = lerUsuario({ ...dados, id: idAtual ?? '', cargo: '' });
   const [erro] = Object.values(validarUsuario(formulario, REGISTROS_DA_SESSAO.usuarios, idAtual));
   if (erro) throw new Error(erro);
 }
@@ -71,7 +71,7 @@ export async function criarUsuario(
   const { usuarios } = REGISTROS_DA_SESSAO;
   const criado: UsuarioGuardado = {
     ...dados,
-    id: Math.max(0, ...usuarios.map(({ id }) => id)) + 1,
+    id: `usuario-${usuarios.length + 1}`,
     cargo: cargoDo(dados.perfil),
     ativo: true,
     cadastro: { por: autor.nome, em: AGORA_FICTICIO },
@@ -87,7 +87,7 @@ export async function criarUsuario(
 }
 
 export async function editarUsuario(
-  idUsuario: number,
+  idUsuario: string,
   dados: GuardarUsuarioRequestDTO,
   autor: UsuarioResponseDTO,
 ): Promise<UsuarioDoSistemaResponseDTO> {
@@ -112,7 +112,7 @@ export async function editarUsuario(
 }
 
 export async function gerarNovaSenha(
-  idUsuario: number,
+  idUsuario: string,
   autor: UsuarioResponseDTO,
 ): Promise<SenhaProvisoriaResponseDTO> {
   await esperar();
@@ -123,7 +123,7 @@ export async function gerarNovaSenha(
   return { idUsuario, senha };
 }
 
-export async function desativarUsuario(idUsuario: number, autor: UsuarioResponseDTO): Promise<void> {
+export async function desativarUsuario(idUsuario: string, autor: UsuarioResponseDTO): Promise<void> {
   await esperar();
   exigirSindico(autor);
   if (idUsuario === autor.id) throw new Error('Você não pode desativar o próprio acesso.');
@@ -134,7 +134,7 @@ export async function desativarUsuario(idUsuario: number, autor: UsuarioResponse
 }
 
 export async function reativarUsuario(
-  idUsuario: number,
+  idUsuario: string,
   autor: UsuarioResponseDTO,
 ): Promise<SenhaProvisoriaResponseDTO> {
   await esperar();

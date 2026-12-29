@@ -6,8 +6,8 @@ import styles from './Usuarios.module.css';
 
 interface ListaDeUsuariosProps {
   usuarios: UsuarioDoSistemaResponseDTO[];
-  idEscolhido: number | null;
-  aoEscolher: (id: number) => void;
+  idEscolhido: string | null;
+  aoEscolher: (id: string) => void;
 }
 
 export function ListaDeUsuarios({ usuarios, idEscolhido, aoEscolher }: ListaDeUsuariosProps) {

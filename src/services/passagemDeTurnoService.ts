@@ -24,17 +24,17 @@ const esperar = () => new Promise((concluir) => setTimeout(concluir, DEMORA_FICT
 
 function paraResposta(
   { id, categoria, texto, autor, dataHora, lidoPor }: RecadoFicticio,
-  idUsuario: number,
+  idUsuario: string,
 ): RecadoResponseDTO {
   return { id, categoria, texto, autor, dataHora, lido: lidoPor.includes(idUsuario) };
 }
 
-export function listarRecadosEmAberto(idUsuario: number): RecadoResponseDTO[] {
+export function listarRecadosEmAberto(idUsuario: string): RecadoResponseDTO[] {
   const abertos = REGISTROS_DA_SESSAO.recados.filter(({ resolucao }) => !resolucao);
   return ordenarRecados(abertos).map((recado) => paraResposta(recado, idUsuario));
 }
 
-function listarResolvidos(idUsuario: number): RecadoResolvidoResponseDTO[] {
+function listarResolvidos(idUsuario: string): RecadoResolvidoResponseDTO[] {
   return REGISTROS_DA_SESSAO.recados
     .flatMap((recado) =>
       recado.resolucao && apareceNosResolvidos(recado.resolucao.em, AGORA_FICTICIO)

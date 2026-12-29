@@ -7,14 +7,14 @@ export interface LoginRequestDTO {
   senha: string;
 }
 
-export interface CriarSenhaRequestDTO {
+export interface NovaSenhaRequestDTO {
   usuario: string;
   senhaProvisoria: string;
   novaSenha: string;
 }
 
 export interface UsuarioResponseDTO {
-  id: number;
+  id: string;
   nome: string;
   usuario: string;
   perfil: PerfilUsuario;
@@ -47,6 +47,6 @@ export interface GuardarUsuarioRequestDTO {
 }
 
 export interface SenhaProvisoriaResponseDTO {
-  idUsuario: number;
+  idUsuario: string;
   senha: string;
 }

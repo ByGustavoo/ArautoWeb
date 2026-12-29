@@ -210,7 +210,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
           aoVoltar={() => setPerguntando(false)}
           aoPassar={async () => {
             if (temRascunho()) return;
-            sairPassandoOTurno(await passarTurno(usuario));
+            await sairPassandoOTurno(await passarTurno(usuario));
           }}
         />
       </div>

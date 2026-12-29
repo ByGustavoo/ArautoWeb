@@ -1,65 +1,67 @@
+import { clienteHttp } from '@/api/clienteHttp';
+import { rotasApi } from '@/api/rotasApi';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import type { UsuarioGuardado } from '@/mocks/usuarios';
-import { validarNovaSenha } from '@/regras/usuarios';
 import type {
-  CriarSenhaRequestDTO,
   LoginRequestDTO,
   LoginResponseDTO,
+  NovaSenhaRequestDTO,
   UsuarioResponseDTO,
 } from '@/types/dto/usuario';
 import { assumirTurnoVago } from './passagemDeTurnoService';
 
-const DEMORA_FICTICIA_MS = 600;
-
-const esperar = () => new Promise((concluir) => setTimeout(concluir, DEMORA_FICTICIA_MS));
-
-export class ErroCredenciais extends Error {
-  constructor() {
-    super('Usuário ou senha incorretos.');
-    this.name = 'ErroCredenciais';
-  }
+function montarUsuarioDeExemplo(usuario: UsuarioResponseDTO): UsuarioGuardado {
+  return {
+    ...usuario,
+    ativo: true,
+    cadastro: { por: null, em: AGORA_FICTICIO },
+    desativacao: null,
+    ultimoAcesso: null,
+    senha: '',
+    senhaProvisoria: false,
+    nomesAnteriores: [],
+  };
 }
 
-function conferirSenha({ usuario, senha }: LoginRequestDTO): UsuarioGuardado {
-  const encontrado = REGISTROS_DA_SESSAO.usuarios.find((candidato) => candidato.usuario === usuario && candidato.ativo);
-  if (!encontrado || senha !== encontrado.senha) throw new ErroCredenciais();
-  return encontrado;
-}
-
-function abrirSessao(entrando: UsuarioGuardado): UsuarioResponseDTO {
-  const { id, nome, usuario, perfil, cargo, turno } = entrando;
+export function abrirNosDadosDeExemplo(usuario: UsuarioResponseDTO): void {
   const sessao = REGISTROS_DA_SESSAO;
-  sessao.usuarios = sessao.usuarios.map((guardado) =>
-    guardado.id === id ? { ...entrando, ultimoAcesso: AGORA_FICTICIO } : guardado,
+  const conhecido = sessao.usuarios.some(({ id }) => id === usuario.id);
+  const usuarios = conhecido ? sessao.usuarios : [...sessao.usuarios, montarUsuarioDeExemplo(usuario)];
+  sessao.usuarios = usuarios.map((guardado) =>
+    guardado.id === usuario.id ? { ...guardado, ultimoAcesso: AGORA_FICTICIO, senhaProvisoria: false } : guardado,
   );
-  const dados = { id, nome, usuario, perfil, cargo, turno };
-  assumirTurnoVago(dados);
-  return dados;
+  assumirTurnoVago(usuario);
+}
+
+export function buscarSessao(automatica: boolean): Promise<UsuarioResponseDTO | null> {
+  return clienteHttp.get<UsuarioResponseDTO | null>(rotasApi.sessao.atual, { automatica });
+}
+
+export async function retomarSessao(): Promise<UsuarioResponseDTO | null> {
+  const usuario = await buscarSessao(false);
+  if (usuario) abrirNosDadosDeExemplo(usuario);
+  return usuario;
 }
 
 export async function autenticar(dados: LoginRequestDTO): Promise<LoginResponseDTO> {
-  await esperar();
-  const encontrado = conferirSenha(dados);
-  if (!encontrado.senhaProvisoria) return { usuario: abrirSessao(encontrado), senhaProvisoria: false };
-  const { id, nome, usuario, perfil, cargo, turno } = encontrado;
-  return { usuario: { id, nome, usuario, perfil, cargo, turno }, senhaProvisoria: true };
+  const resposta = await clienteHttp.post<LoginResponseDTO>(rotasApi.sessao.atual, dados);
+  if (!resposta.senhaProvisoria) abrirNosDadosDeExemplo(resposta.usuario);
+  return resposta;
 }
 
-export async function criarSenha({
-  usuario,
-  senhaProvisoria,
-  novaSenha,
-}: CriarSenhaRequestDTO): Promise<UsuarioResponseDTO> {
-  await esperar();
-  const encontrado = conferirSenha({ usuario, senha: senhaProvisoria });
-  const { novaSenha: erro } = validarNovaSenha({ novaSenha, repetida: novaSenha }, senhaProvisoria);
-  if (erro || !encontrado.senhaProvisoria) throw new Error(erro ?? 'A senha provisória já foi trocada.');
+export async function criarSenha(dados: NovaSenhaRequestDTO): Promise<UsuarioResponseDTO> {
+  const { usuario } = await clienteHttp.post<LoginResponseDTO>(rotasApi.sessao.senha, dados);
   REGISTROS_DA_SESSAO.acoesEmUsuarios.push({
     acao: 'Criou a própria senha',
     alvo: null,
-    por: encontrado.nome,
+    por: usuario.nome,
     em: AGORA_FICTICIO,
   });
-  return abrirSessao({ ...encontrado, senha: novaSenha, senhaProvisoria: false });
+  abrirNosDadosDeExemplo(usuario);
+  return usuario;
+}
+
+export async function encerrarSessao(): Promise<void> {
+  await clienteHttp.delete(rotasApi.sessao.atual);
 }

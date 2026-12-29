@@ -1,0 +1,43 @@
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-size: 0.84375rem;
+}
+
+.rotulo {
+  margin-right: var(--space-1);
+  color: var(--text-muted);
+}
+
+.atalho {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding-inline: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.atalho:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+@media (hover: hover) {
+  .atalho:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+@media (max-width: 479px) {
+  .rotulo {
+    width: 100%;
+    margin-right: 0;
+  }
+}

@@ -1,24 +1,61 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { autenticar, criarSenha as trocarSenhaProvisoria } from '@/services/autenticacaoService';
+import { useSessaoViva } from '@/hooks/useSessaoViva';
+import { motivoDoFimDaSessao } from '@/regras/fimDaSessao';
+import type { UsoDaSessao } from '@/regras/fimDaSessao';
+import {
+  autenticar,
+  criarSenha as trocarSenhaProvisoria,
+  encerrarSessao,
+  retomarSessao,
+} from '@/services/autenticacaoService';
 import type { TurnoPassadoResponseDTO } from '@/types/dto/passagemDeTurno';
-import type { CriarSenhaRequestDTO, LoginRequestDTO, LoginResponseDTO, UsuarioResponseDTO } from '@/types/dto/usuario';
+import type { LoginRequestDTO, LoginResponseDTO, NovaSenhaRequestDTO, UsuarioResponseDTO } from '@/types/dto/usuario';
+
+interface SessaoExpirada {
+  usuario: UsuarioResponseDTO;
+  caminho: string;
+  motivo: string | null;
+}
 
 interface ValorContextoSessao {
   usuario: UsuarioResponseDTO | null;
+  sessaoExpirada: SessaoExpirada | null;
   turnoPassado: TurnoPassadoResponseDTO | null;
   entrar: (dados: LoginRequestDTO) => Promise<LoginResponseDTO>;
-  criarSenha: (dados: CriarSenhaRequestDTO) => Promise<void>;
+  criarSenha: (dados: NovaSenhaRequestDTO) => Promise<void>;
   trocarUsuario: (usuario: UsuarioResponseDTO) => void;
-  sair: () => void;
-  sairPassandoOTurno: (turnoPassado: TurnoPassadoResponseDTO) => void;
+  sair: () => Promise<void>;
+  sairPassandoOTurno: (turnoPassado: TurnoPassadoResponseDTO) => Promise<void>;
 }
 
 const ContextoSessao = createContext<ValorContextoSessao | null>(null);
 
 export function ProvedorSessao({ children }: { children: ReactNode }) {
+  const [conferindo, setConferindo] = useState(true);
   const [usuario, setUsuario] = useState<UsuarioResponseDTO | null>(null);
+  const [sessaoExpirada, setSessaoExpirada] = useState<SessaoExpirada | null>(null);
   const [turnoPassado, setTurnoPassado] = useState<TurnoPassadoResponseDTO | null>(null);
+
+  useEffect(() => {
+    retomarSessao()
+      .then(setUsuario, () => undefined)
+      .finally(() => setConferindo(false));
+  }, []);
+
+  const mudarSessao = useCallback(
+    (atual: UsuarioResponseDTO | null, uso: UsoDaSessao) => {
+      if (usuario && !atual) {
+        const { pathname, search } = window.location;
+        const motivo = motivoDoFimDaSessao(usuario.perfil, uso, Date.now());
+        setSessaoExpirada({ usuario, caminho: `${pathname}${search}`, motivo });
+      }
+      setUsuario(atual);
+    },
+    [usuario],
+  );
+
+  useSessaoViva(usuario?.id ?? null, mudarSessao);
 
   const entrar = useCallback(async (dados: LoginRequestDTO) => {
     const resposta = await autenticar(dados);
@@ -29,23 +66,42 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     return resposta;
   }, []);
 
-  const criarSenha = useCallback(async (dados: CriarSenhaRequestDTO) => {
+  const criarSenha = useCallback(async (dados: NovaSenhaRequestDTO) => {
     setUsuario(await trocarSenhaProvisoria(dados));
     setTurnoPassado(null);
   }, []);
 
-  const sair = useCallback(() => setUsuario(null), []);
-
-  const sairPassandoOTurno = useCallback((passado: TurnoPassadoResponseDTO) => {
-    setTurnoPassado(passado);
+  const sair = useCallback(async () => {
+    await encerrarSessao().catch(() => undefined);
+    setSessaoExpirada(null);
     setUsuario(null);
   }, []);
 
-  const valor = useMemo<ValorContextoSessao>(
-    () => ({ usuario, turnoPassado, entrar, criarSenha, trocarUsuario: setUsuario, sair, sairPassandoOTurno }),
-    [usuario, turnoPassado, entrar, criarSenha, sair, sairPassandoOTurno],
+  const sairPassandoOTurno = useCallback(
+    async (passado: TurnoPassadoResponseDTO) => {
+      await encerrarSessao().catch(() => undefined);
+      setSessaoExpirada(null);
+      setTurnoPassado(passado);
+      setUsuario(null);
+    },
+    [],
   );
 
+  const valor = useMemo<ValorContextoSessao>(
+    () => ({
+      usuario,
+      sessaoExpirada,
+      turnoPassado,
+      entrar,
+      criarSenha,
+      trocarUsuario: setUsuario,
+      sair,
+      sairPassandoOTurno,
+    }),
+    [usuario, sessaoExpirada, turnoPassado, entrar, criarSenha, sair, sairPassandoOTurno],
+  );
+
+  if (conferindo) return null;
   return <ContextoSessao.Provider value={valor}>{children}</ContextoSessao.Provider>;
 }
 

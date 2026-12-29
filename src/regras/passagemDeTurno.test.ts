@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import {
   apareceNosResolvidos,
   descreverFimDoTurno,
@@ -9,7 +10,7 @@ import {
 } from './passagemDeTurno';
 
 const turno = {
-  idPorteiro: 1,
+  idPorteiro: IDS_FICTICIOS.marcos,
   porteiro: 'Marcos Ribeiro',
   inicio: '2026-12-26T06:00',
   fim: '2026-12-26T18:00',

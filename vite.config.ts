@@ -25,5 +25,6 @@ export default defineConfig({
   server: {
     port: 5230,
     strictPort: true,
+    proxy: { '/ArautoAPI': 'http://localhost:9019' },
   },
 });

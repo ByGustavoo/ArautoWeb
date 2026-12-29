@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import {
   USUARIO_VAZIO,
@@ -20,7 +21,7 @@ import {
 
 const AGORA = '2026-12-26T14:32';
 const JOANA: UsuarioResponseDTO = {
-  id: 2,
+  id: IDS_FICTICIOS.joana,
   nome: 'Joana Melo',
   usuario: 'joana.melo',
   perfil: 'PORTEIRO',
@@ -28,10 +29,10 @@ const JOANA: UsuarioResponseDTO = {
   turno: '18h às 06h',
 };
 const TIAGO = { ...USUARIO_VAZIO, nome: 'Tiago Moreira', usuario: 'tiago.moreira' };
-const TURNO = { idPorteiro: 1, porteiro: 'Marcos Ribeiro', inicio: '2026-12-26T06:00', fim: '2026-12-26T18:00', proximoPorteiro: 'Joana Melo' };
+const TURNO = { idPorteiro: IDS_FICTICIOS.marcos, porteiro: 'Marcos Ribeiro', inicio: '2026-12-26T06:00', fim: '2026-12-26T18:00', proximoPorteiro: 'Joana Melo' };
 
 describe('validarUsuario', () => {
-  const erros = (mudanca: Partial<typeof TIAGO>, id: number | null = null) =>
+  const erros = (mudanca: Partial<typeof TIAGO>, id: string | null = null) =>
     validarUsuario({ ...TIAGO, ...mudanca }, [{ ...JOANA, nomesAnteriores: ['Joana Prates'] }], id);
 
   it('aceita um cadastro completo e aponta o que falta', () => {
@@ -47,7 +48,7 @@ describe('validarUsuario', () => {
     expect(erros({ usuario: ' Joana.Melo ' }).usuario).toBe('Já é de Joana Melo');
     expect(erros({ nome: 'joana melo' }).nome).toBe('Já existe alguém com este nome.');
     expect(erros({ nome: 'Joana Prates' }).nome).toBe('Já existe alguém com este nome.');
-    expect(erros({ nome: 'Joana Melo', usuario: 'joana.melo' }, 2)).toEqual({});
+    expect(erros({ nome: 'Joana Melo', usuario: 'joana.melo' }, IDS_FICTICIOS.joana)).toEqual({});
   });
 
   it('confere o formato e o tamanho do usuário', () => {
@@ -133,7 +134,7 @@ describe('descrições', () => {
   });
 
   it('avisa quando a pessoa está no turno ou assume o próximo', () => {
-    const marcos = { id: 1, nome: 'Marcos Ribeiro' };
+    const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro' };
     expect(descreverSaidaDoTurno(JOANA, TURNO, 'desativar')).toBe(
       'Joana assume o turno hoje, às 18h. Combine quem fica no lugar.',
     );
@@ -143,7 +144,7 @@ describe('descrições', () => {
     expect(descreverSaidaDoTurno(marcos, { ...TURNO, proximoPorteiro: null }, 'desativar')).toBe(
       'Marcos está no turno até as 18h. Combine quem fica no lugar.',
     );
-    expect(descreverSaidaDoTurno({ id: 3, nome: 'Antônio Farias' }, TURNO, 'desativar')).toBeNull();
+    expect(descreverSaidaDoTurno({ id: IDS_FICTICIOS.antonio, nome: 'Antônio Farias' }, TURNO, 'desativar')).toBeNull();
   });
 });
 

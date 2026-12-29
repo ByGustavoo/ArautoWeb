@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleCheck, Clock } from 'lucide-react';
+import { ErroApi } from '@/api/ErroApi';
 import { BotaoTema } from '@/components/comum/BotaoTema';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
 import { MaqueteCondominio } from '@/components/login/MaqueteCondominio';
@@ -15,20 +16,21 @@ import { useSessao } from '@/providers/ProvedorSessao';
 import { primeiroNome } from '@/regras/passagemDeTurno';
 import { normalizarLogin, validarLogin } from '@/regras/validacaoLogin';
 import type { ErrosLogin } from '@/regras/validacaoLogin';
-import { ErroCredenciais } from '@/services/autenticacaoService';
 import type { LoginRequestDTO, UsuarioResponseDTO } from '@/types/dto/usuario';
 import { formatarHora } from '@/utils/datas';
 import { FormularioDeSenha } from './FormularioDeSenha';
 import styles from './PaginaLogin.module.css';
 
+const RECUSAS_DO_LOGIN = [401, 429];
 const FALHA_INESPERADA = 'Não foi possível entrar agora. Tente de novo.';
 
 export function PaginaLogin() {
   useTituloDaAba('Entrar');
   const nomeDoCondominio = useNomeDoCondominio();
-  const { entrar, turnoPassado } = useSessao();
+  const { entrar, turnoPassado, sessaoExpirada } = useSessao();
   const proximoPorteiro = turnoPassado?.proximoPorteiro ?? null;
-  const [dados, setDados] = useState<LoginRequestDTO>({ usuario: proximoPorteiro?.usuario ?? '', senha: '' });
+  const usuarioSugerido = proximoPorteiro?.usuario ?? sessaoExpirada?.usuario.usuario ?? '';
+  const [dados, setDados] = useState<LoginRequestDTO>({ usuario: usuarioSugerido, senha: '' });
   const [erros, setErros] = useState<ErrosLogin>({});
   const [recusa, setRecusa] = useState<{ mensagem: string; credenciais: boolean } | null>(null);
   const [entrando, setEntrando] = useState(false);
@@ -60,7 +62,7 @@ export function PaginaLogin() {
       const { usuario, senhaProvisoria } = await entrar(normalizarLogin(dados));
       if (senhaProvisoria) setNovato(usuario);
     } catch (erro) {
-      const credenciais = erro instanceof ErroCredenciais;
+      const credenciais = erro instanceof ErroApi && RECUSAS_DO_LOGIN.includes(erro.status);
       flushSync(() => {
         setRecusa({ mensagem: credenciais ? erro.message : FALHA_INESPERADA, credenciais });
         setEntrando(false);
@@ -94,13 +96,18 @@ export function PaginaLogin() {
                   ? `${primeiroNome(proximoPorteiro.nome)}, entre com a sua senha para assumir.`
                   : 'Quem vai assumir já pode entrar.'}
               </Aviso>
+            ) : sessaoExpirada ? (
+              <Aviso tom="alerta" compacto icone={Clock} titulo="Sua sessão acabou" role="status">
+                {sessaoExpirada.motivo ? <span>{sessaoExpirada.motivo}</span> : null}
+                <span>Digite a senha para voltar de onde parou.</span>
+              </Aviso>
             ) : null}
             <CampoTexto
               ref={campoUsuario}
               rotulo="Usuário"
               name="usuario"
               tamanho="lg"
-              autoFocus={!proximoPorteiro}
+              autoFocus={!usuarioSugerido}
               autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
@@ -117,7 +124,7 @@ export function PaginaLogin() {
               rotulo="Senha"
               name="senha"
               tamanho="lg"
-              autoFocus={proximoPorteiro !== null}
+              autoFocus={Boolean(usuarioSugerido)}
               autoComplete="current-password"
               required
               readOnly={entrando}

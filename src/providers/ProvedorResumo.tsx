@@ -13,7 +13,7 @@ interface EstadoDoResumo {
 
 const ContextoResumo = createContext<EstadoDoResumo | null>(null);
 
-export function ProvedorResumo({ idUsuario, children }: { idUsuario: number; children: ReactNode }) {
+export function ProvedorResumo({ idUsuario, children }: { idUsuario: string; children: ReactNode }) {
   const buscar = useCallback(() => buscarResumoDaPortaria(idUsuario), [idUsuario]);
   return <ContextoResumo.Provider value={useDados(buscar)}>{children}</ContextoResumo.Provider>;
 }

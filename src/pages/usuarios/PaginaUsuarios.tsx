@@ -84,11 +84,11 @@ function Usuarios({ usuarios, turnoAtual, criando, aoMudarCriando, aoAtualizar }
   const ficha = useRef<HTMLElement>(null);
   const [idEscolhido, setIdEscolhido] = useState(usuarios[0]?.id ?? null);
   const [senhaCriada, setSenhaCriada] = useState<SenhaProvisoriaResponseDTO | null>(null);
-  const [idDesativadoAgora, setIdDesativadoAgora] = useState<number | null>(null);
+  const [idDesativadoAgora, setIdDesativadoAgora] = useState<string | null>(null);
 
   const escolhido = usuarios.find(({ id }) => id === idEscolhido) ?? usuarios[0] ?? null;
 
-  const escolher = (id: number) => {
+  const escolher = (id: string) => {
     aoMudarCriando(false);
     setSenhaCriada(null);
     setIdDesativadoAgora(null);

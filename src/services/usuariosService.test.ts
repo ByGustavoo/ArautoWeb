@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import type { UsuarioDoSistemaResponseDTO, UsuarioResponseDTO } from '@/types/dto/usuario';
 
 const NOVO = { nome: 'Tiago Moreira', usuario: 'tiago.moreira', perfil: 'PORTEIRO' as const, turno: null };
@@ -6,8 +7,7 @@ const NOVO = { nome: 'Tiago Moreira', usuario: 'tiago.moreira', perfil: 'PORTEIR
 async function montar() {
   vi.resetModules();
   const { REGISTROS_DA_SESSAO: sessao } = await import('@/mocks/registros');
-  const { SENHA_FICTICIA } = await import('@/mocks/usuarios');
-  const { autenticar, criarSenha } = await import('./autenticacaoService');
+  const { abrirNosDadosDeExemplo } = await import('./autenticacaoService');
   const servico = await import('./usuariosService');
   const achar = (usuario: string) => {
     const encontrado = sessao.usuarios.find((candidato) => candidato.usuario === usuario);
@@ -18,7 +18,7 @@ async function montar() {
   const buscar = async (usuario: string): Promise<UsuarioDoSistemaResponseDTO | undefined> =>
     (await servico.buscarUsuarios(helena)).usuarios.find((candidato) => candidato.usuario === usuario);
   const ultimaAcao = () => sessao.acoesEmUsuarios.at(-1);
-  return { sessao, servico, autenticar, criarSenha, achar, helena, buscar, ultimaAcao, SENHA_FICTICIA };
+  return { sessao, servico, abrirNosDadosDeExemplo, achar, helena, buscar, ultimaAcao };
 }
 
 let c: Awaited<ReturnType<typeof montar>>;
@@ -32,10 +32,10 @@ it('só atende o síndico', async () => {
   const tentativas = [
     c.servico.buscarUsuarios(marcos),
     c.servico.criarUsuario(NOVO, marcos),
-    c.servico.editarUsuario(2, NOVO, marcos),
-    c.servico.gerarNovaSenha(2, marcos),
-    c.servico.desativarUsuario(2, marcos),
-    c.servico.reativarUsuario(5, marcos),
+    c.servico.editarUsuario(IDS_FICTICIOS.joana, NOVO, marcos),
+    c.servico.gerarNovaSenha(IDS_FICTICIOS.joana, marcos),
+    c.servico.desativarUsuario(IDS_FICTICIOS.joana, marcos),
+    c.servico.reativarUsuario(IDS_FICTICIOS.otto, marcos),
   ];
   for (const resposta of await Promise.allSettled(tentativas)) expect(resposta.status).toBe('rejected');
   expect(c.sessao.usuarios).toHaveLength(5);
@@ -61,17 +61,9 @@ it('cria com senha provisória, que a pessoa troca no primeiro acesso', async ()
   expect(await c.buscar('tiago.moreira')).toMatchObject({ ativo: true, cargo: 'Porteiro', ultimoAcesso: null });
   expect(c.ultimaAcao()).toMatchObject({ acao: 'Criou o usuário de', alvo: 'Tiago Moreira', por: 'Helena Prado' });
 
-  const login = { usuario: 'tiago.moreira', senha };
-  expect(await c.autenticar(login)).toMatchObject({ senhaProvisoria: true });
-  expect((await c.buscar('tiago.moreira'))?.ultimoAcesso).toBeNull();
-
-  const troca = { usuario: 'tiago.moreira', senhaProvisoria: senha };
-  await expect(c.criarSenha({ ...troca, novaSenha: 'curta' })).rejects.toThrow('pelo menos 8');
-  await expect(c.criarSenha({ ...troca, novaSenha: senha })).rejects.toThrow('diferente');
-  await c.criarSenha({ ...troca, novaSenha: 'minha-senha' });
-
-  await expect(c.autenticar(login)).rejects.toThrow('incorretos');
-  expect(await c.autenticar({ ...login, senha: 'minha-senha' })).toMatchObject({ senhaProvisoria: false });
+  expect(c.achar('tiago.moreira')).toMatchObject({ senha, senhaProvisoria: true });
+  c.abrirNosDadosDeExemplo(c.achar('tiago.moreira'));
+  expect(c.achar('tiago.moreira').senhaProvisoria).toBe(false);
   expect((await c.buscar('tiago.moreira'))?.ultimoAcesso).toBe('2026-12-26T14:32');
 });
 
@@ -82,45 +74,43 @@ it('recusa dados inválidos ou repetidos sem salvar', async () => {
 });
 
 it('gera uma senha nova e a antiga deixa de valer', async () => {
-  const { senha } = await c.servico.gerarNovaSenha(2, c.helena);
-  await expect(c.autenticar({ usuario: 'joana.melo', senha: c.SENHA_FICTICIA })).rejects.toThrow('incorretos');
-  expect(await c.autenticar({ usuario: 'joana.melo', senha })).toMatchObject({ senhaProvisoria: true });
+  const { senha } = await c.servico.gerarNovaSenha(IDS_FICTICIOS.joana, c.helena);
+  expect(c.achar('joana.melo')).toMatchObject({ senha, senhaProvisoria: true });
   expect(JSON.stringify(c.sessao.acoesEmUsuarios)).not.toContain(senha);
 });
 
 it('desativa quem ia assumir o turno e reativa com outra senha', async () => {
-  await c.servico.desativarUsuario(2, c.helena);
+  await c.servico.desativarUsuario(IDS_FICTICIOS.joana, c.helena);
   expect(await c.buscar('joana.melo')).toMatchObject({ ativo: false, desativacao: { por: 'Helena Prado' } });
   expect(c.sessao.turno).toMatchObject({ porteiro: 'Marcos Ribeiro', proximoPorteiro: null });
-  await expect(c.autenticar({ usuario: 'joana.melo', senha: c.SENHA_FICTICIA })).rejects.toThrow('incorretos');
 
-  const { senha } = await c.servico.reativarUsuario(2, c.helena);
+  const { senha } = await c.servico.reativarUsuario(IDS_FICTICIOS.joana, c.helena);
   expect(await c.buscar('joana.melo')).toMatchObject({ ativo: true, desativacao: null });
-  expect(await c.autenticar({ usuario: 'joana.melo', senha })).toMatchObject({ senhaProvisoria: true });
+  expect(c.achar('joana.melo')).toMatchObject({ senha, senhaProvisoria: true });
 });
 
 it('passa o turno adiante quando desativa quem está nele', async () => {
-  await c.servico.desativarUsuario(1, c.helena);
-  expect(c.sessao.turno).toMatchObject({ idPorteiro: 2, porteiro: 'Joana Melo', proximoPorteiro: null });
+  await c.servico.desativarUsuario(IDS_FICTICIOS.marcos, c.helena);
+  expect(c.sessao.turno).toMatchObject({ idPorteiro: IDS_FICTICIOS.joana, porteiro: 'Joana Melo', proximoPorteiro: null });
   expect(c.sessao.turnosPassados).toMatchObject([{ por: 'Helena Prado' }]);
 });
 
 it('entrega o turno ao próximo porteiro que entrar, se ninguém ficou nele', async () => {
-  await c.servico.desativarUsuario(2, c.helena);
-  await c.servico.desativarUsuario(1, c.helena);
-  await c.autenticar({ usuario: 'antonio.farias', senha: c.SENHA_FICTICIA });
-  expect(c.sessao.turno).toMatchObject({ idPorteiro: 3, porteiro: 'Antônio Farias' });
+  await c.servico.desativarUsuario(IDS_FICTICIOS.joana, c.helena);
+  await c.servico.desativarUsuario(IDS_FICTICIOS.marcos, c.helena);
+  c.abrirNosDadosDeExemplo(c.achar('antonio.farias'));
+  expect(c.sessao.turno).toMatchObject({ idPorteiro: IDS_FICTICIOS.antonio, porteiro: 'Antônio Farias' });
 });
 
 it('não deixa ninguém desativar a si mesmo nem mudar o próprio perfil', async () => {
-  await expect(c.servico.desativarUsuario(4, c.helena)).rejects.toThrow('próprio acesso');
+  await expect(c.servico.desativarUsuario(IDS_FICTICIOS.helena, c.helena)).rejects.toThrow('próprio acesso');
   const dados = { nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'PORTEIRO' as const, turno: null };
-  await expect(c.servico.editarUsuario(4, dados, c.helena)).rejects.toThrow('próprio perfil');
+  await expect(c.servico.editarUsuario(IDS_FICTICIOS.helena, dados, c.helena)).rejects.toThrow('próprio perfil');
 });
 
 it('leva o nome novo para o turno e para o Registro de ações', async () => {
   const dados = { nome: 'Marcos Ribeiro Sá', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO' as const, turno: '06h às 18h' };
-  await c.servico.editarUsuario(1, dados, c.helena);
+  await c.servico.editarUsuario(IDS_FICTICIOS.marcos, dados, c.helena);
   expect(c.sessao.turno.porteiro).toBe('Marcos Ribeiro Sá');
 
   const { buscarRegistroDeAcoes } = await import('./registroDeAcoesService');

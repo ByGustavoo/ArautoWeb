@@ -58,7 +58,7 @@ export interface RecadoResponseDTO {
 }
 
 export interface TurnoResponseDTO {
-  idPorteiro: number;
+  idPorteiro: string;
   porteiro: string;
   inicio: string;
   fim: string;

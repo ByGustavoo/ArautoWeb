@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import { buscarPainelDaPortaria, buscarResumoDaPortaria } from './portariaService';
 
 it('traz os números combinados para o dia de exemplo', async () => {
-  const [painel, resumo] = await Promise.all([buscarPainelDaPortaria(1), buscarResumoDaPortaria(1)]);
+  const [painel, resumo] = await Promise.all([buscarPainelDaPortaria(IDS_FICTICIOS.marcos), buscarResumoDaPortaria(IDS_FICTICIOS.marcos)]);
   expect(painel.entradasDeHoje).toHaveLength(23);
   expect(painel.entradasDeHoje.filter(({ tipo }) => tipo === 'VISITANTE')).toHaveLength(14);
   expect(painel.autorizacoesDeHoje.filter(({ entrouEm }) => entrouEm)).toHaveLength(2);

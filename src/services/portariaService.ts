@@ -12,7 +12,7 @@ const DEMORA_FICTICIA_MS = 150;
 
 const responder = <T>(dados: T) => new Promise<T>((concluir) => setTimeout(() => concluir(dados), DEMORA_FICTICIA_MS));
 
-export function buscarPainelDaPortaria(idUsuario: number): Promise<PainelPortariaResponseDTO> {
+export function buscarPainelDaPortaria(idUsuario: string): Promise<PainelPortariaResponseDTO> {
   const entradasDeHoje = listarMovimento().flatMap((entrada) => {
     const { unidade, situacao, dataHora } = entrada;
     const ehDeHoje = dataHora.slice(0, 10) === AGORA_FICTICIO.slice(0, 10);
@@ -26,7 +26,7 @@ export function buscarPainelDaPortaria(idUsuario: number): Promise<PainelPortari
   });
 }
 
-export function buscarResumoDaPortaria(idUsuario: number): Promise<ResumoPortariaResponseDTO> {
+export function buscarResumoDaPortaria(idUsuario: string): Promise<ResumoPortariaResponseDTO> {
   const pendentes = listarEncomendasPendentes();
   const recados = listarRecadosEmAberto(idUsuario);
   return responder({

@@ -5,7 +5,7 @@
 <br>
 
 <div align="center">
-  <strong>Arauto</strong> é um sistema web de portaria para condomínios. Reúne entradas de visitantes e entregadores, visitas autorizadas, encomendas e recados entre turnos em um só lugar, com acessos diferentes para o porteiro e para o síndico. O projeto está na etapa das telas, que funcionam com dados fictícios, ainda sem API e sem banco.
+  <strong>Arauto</strong> é um sistema web de portaria para condomínios. Reúne entradas de visitantes e entregadores, visitas autorizadas, encomendas e recados entre turnos em um só lugar, com acessos diferentes para o porteiro e para o síndico. As telas estão prontas; o Login já usa a ArautoAPI, e o restante ainda funciona com dados fictícios.
 </div>
 
 <br> <br>
@@ -32,7 +32,9 @@
 
 ## 📌 Status do Projeto
 
-**Etapa 1 — Telas: todas construídas, com dados fictícios.**
+**Etapa 1 — Telas:** todas construídas.
+
+**Etapa 2 — Funcionamento:** em andamento. O Login, a sessão e a troca da senha provisória já são da API; as outras telas passam para ela uma parte por vez.
 
 | Tela | Quem acessa | Situação |
 |---|---|---|
@@ -52,6 +54,8 @@
 | Registro de ações | Só síndico | Construída |
 | Usuários do sistema | Só síndico | Construída |
 | Dados do condomínio | Só síndico | Construída |
+| Página não encontrada (404) | Todos | Construída |
+| Falha geral | Todos | Construída |
 
 <br>
 
@@ -65,7 +69,11 @@
 
 * **Senha provisória:** quem recebe uma do síndico cria a própria antes de entrar.
 
-* **Sessão só em memória:** recarregar a página sai do sistema. O navegador guarda só o tema e o menu recolhido.
+* **Sessão no servidor:** fica num cookie que o código da página não lê, então recarregar não derruba. A do porteiro acaba 12 horas depois de entrar, e a do síndico, depois de 30 minutos sem uso.
+
+* **Sessão expirada:** o Login avisa o motivo, já traz o usuário preenchido e, depois da senha, volta para a tela em que a pessoa estava.
+
+* **Senhas erradas:** depois de 5 seguidas, o usuário espera 5 minutos.
 
 🔹 **Portaria**
 
@@ -223,6 +231,12 @@
 
 * **Prévia:** o menu e a tela de entrada mudam enquanto o nome é digitado, com aviso quando ele não cabe inteiro.
 
+🔹 **Páginas de erro**
+
+* **Página não encontrada:** um carro com a placa 404 para na cancela. A página sugere a tela mais parecida com o endereço digitado, só entre as que a pessoa pode abrir.
+
+* **Falha geral:** quando algo quebra, a tela orienta a recarregar e, se acontecer de novo, a anotar as entradas no papel e avisar o síndico.
+
 🔹 **Menu e cabeçalho**
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
@@ -238,6 +252,8 @@
 ## ⚙️ Pré-requisitos
 
 * Node.js 20.19 ou superior da versão 20, ou 22.12 em diante
+
+* ArautoAPI no ar em `http://localhost:9019`, com o banco dela
 
 <br>
 
@@ -265,7 +281,7 @@ $ npm run dev
 
 <br>
 
-Para entrar, use um dos usuários fictícios de `src/mocks/usuarios.ts`, onde também está a senha de exemplo:
+Para entrar, use um dos usuários de exemplo do banco de desenvolvimento da ArautoAPI, com a senha de `src/mocks/usuarios.ts`:
 
 | Usuário | Perfil |
 |---|---|
@@ -311,17 +327,17 @@ $ npm run test
 
 ## 🧾 Dados Fictícios
 
-* **Origem:** tudo o que aparece nas telas vem de `src/mocks`. Nomes, placas e unidades são inventados.
+* **Origem:** tudo o que aparece nas telas vem de `src/mocks`, menos quem está usando o sistema, que vem da API. Nomes, placas e unidades são inventados.
 
 * **Data parada:** o sistema considera sempre 26/12/2026, às 14:32, para os números baterem entre as telas.
 
 * **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
 
-* **Usuários da sessão:** quem for criado ou mudar de senha em Usuários do sistema já entra pelo Login, até a página ser recarregada.
+* **Usuários do sistema:** a tela ainda é fictícia. Quem for criado, desativado ou mudar de senha nela não muda no Login, que já é da API.
 
 * **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas e no Registro de ações, quando for o caso, e some ao recarregar a página.
 
-* **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
+* **Serviços:** as telas buscam os dados por `src/services`. O de autenticação chama a API por `src/api`; os outros devolvem os DTOs com uma pequena espera, como uma API faria.
 
 <br>
 
@@ -341,12 +357,14 @@ $ npm run test
 
 ```
 src
+├── api             # Chamadas à ArautoAPI, rotas e erros
 ├── components
 │   ├── autorizacoes  # Lista de regras, formulários de autorizar e bloquear e fichas
 │   ├── comum         # Marca, placa de veículo, ramal e botão de tema
 │   ├── condominio    # Prévia do nome no menu e na tela de entrada
 │   ├── consulta      # Lista de pessoas, crachá com o status, ações e histórico
 │   ├── encomendas    # Listas de pendentes e retiradas, ciclo da encomenda e painéis
+│   ├── erro          # Moldura das páginas de erro, cancela animada e proteção contra falha geral
 │   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
 │   ├── indicadores   # Números, período, entradas por dia, rankings e encomendas mais antigas
 │   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário
@@ -364,9 +382,9 @@ src
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema, nome do condomínio e resumo da portaria
-├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, usuários e senhas, nome do condomínio, busca, status, cadastro e preenchimento, com testes
+├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, usuários e senhas, fim da sessão, sugestão de tela, nome do condomínio, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
-├── services        # Acesso aos dados, hoje fictícios
+├── services        # Acesso aos dados: autenticação pela API, o resto fictício
 ├── styles          # Tokens, estilos globais e cena do login
 ├── types           # DTOs e tipos do domínio
 └── utils           # Datas, unidades, placas, telefones, nomes, foco e classes
@@ -376,7 +394,7 @@ src
 
 ## 🗺️ Próximas Etapas
 
-* ☕ **Etapa 2 — Funcionamento:** API em Java com Spring Boot e PostgreSQL, login de verdade e permissões conferidas no servidor.
+* ☕ **Etapa 2 — Funcionamento:** API em Java com Spring Boot e PostgreSQL, com permissões conferidas no servidor, em 9 partes. A primeira, do Login, está pronta.
 
 * 📊 **Etapa 3 — Dados reais:** importação de planilha e relatórios.
 

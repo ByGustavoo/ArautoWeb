@@ -1,4 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
+import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import { AUTORIZACOES } from '@/mocks/autorizacoes';
 import { BLOQUEIOS } from '@/mocks/bloqueios';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
@@ -14,8 +15,8 @@ import {
   editarAutorizacao,
 } from './regrasDeAcessoService';
 
-const marcos = { id: 1, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
-const helena = { id: 4, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
+const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
+const helena = { id: IDS_FICTICIOS.helena, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
 const sandra: AutorizarRequestDTO = {
   nome: 'Sandra Freitas',
   placa: 'HJK-2207',
@@ -25,7 +26,7 @@ const sandra: AutorizarRequestDTO = {
 };
 
 const statusDe = async (busca: string) => (await consultar(busca)).pessoas[0]?.status;
-const aguardandoHoje = async () => (await buscarPainelDaPortaria(1)).autorizacoesDeHoje.map(({ nome }) => nome);
+const aguardandoHoje = async () => (await buscarPainelDaPortaria(IDS_FICTICIOS.marcos)).autorizacoesDeHoje.map(({ nome }) => nome);
 
 beforeEach(() => {
   Object.assign(REGISTROS_DA_SESSAO, {
