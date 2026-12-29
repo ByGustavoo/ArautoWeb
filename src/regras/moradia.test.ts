@@ -24,7 +24,7 @@ const UNIDADES: UnidadeResponseDTO[] = [
   { unidade: B304, ramal: '2304', moradores: FAMILIA, vagas: ['47', '48'], veiculos: [{ placa: 'QNX3C58', modelo: 'Honda HR-V', cor: 'prata' }] },
   { unidade: A101, ramal: '1101', moradores: [], vagas: ['101'], veiculos: [{ placa: 'GHT-5031', modelo: 'Fiat Argo', cor: 'branco' }] },
 ];
-const BLOQUEIOS = [{ id: 1, nome: null, placa: 'KLM-9012', motivo: 'Briga', bloqueadoPor: 'Helena Prado', data: '2026-12-01' }];
+const BLOQUEIOS = [{ id: 1, nome: null, placa: 'KLM-9012', motivo: 'Briga', bloqueadoPor: 'Helena Prado', data: '2026-12-01', bloqueadoEm: '2026-12-01T10:05' }];
 const titulares = (moradores: MoradorResponseDTO[]) => moradores.filter(({ titular }) => titular).map(({ nome }) => nome);
 
 describe('vagas', () => {

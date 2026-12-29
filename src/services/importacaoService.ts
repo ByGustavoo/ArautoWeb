@@ -46,13 +46,16 @@ export async function importarPlanilha(
   if (mudadas.length === 0) throw new Error('A planilha não tem mudanças para salvar.');
 
   sessao.unidades = comparacao.unidades;
-  mudadas.forEach(({ linha, mudancas }) => {
-    sessao.acoesEmUnidades.push({
+  sessao.importacoes.push({
+    arquivo,
+    por: usuario.nome,
+    em: AGORA_FICTICIO,
+    mudancas: mudadas.map(({ linha, mudancas }) => ({
+      linha: linha.linha,
+      nome: linha.nome,
       unidade: linha.unidade,
-      acao: `Importou ${linha.nome} de ${arquivo}: ${mudancas.join('; ')}`,
-      por: usuario.nome,
-      em: AGORA_FICTICIO,
-    });
+      mudanca: mudancas.join('. '),
+    })),
   });
   return { mudancasSalvas: mudadas.length, salvaEm: AGORA_FICTICIO };
 }

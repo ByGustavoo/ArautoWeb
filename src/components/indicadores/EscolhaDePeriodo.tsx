@@ -1,22 +1,17 @@
-import { useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
-import { Calendario } from '@/components/ui/Calendario';
 import { Ficha } from '@/components/ui/Ficha';
 import { usePainelFlutuante } from '@/hooks/usePainelFlutuante';
 import {
   PERIODOS,
-  contarDias,
   descreverDatas,
   descreverDatasComAno,
   diasProntos,
-  marcarDia,
   periodoAteHoje,
-  primeiroDiaDoHistorico,
 } from '@/regras/movimentoNoPeriodo';
-import type { EscolhaDoPeriodo } from '@/regras/movimentoNoPeriodo';
 import type { PeriodoRequestDTO } from '@/types/dto/dashboard';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { CalendarioDoPeriodo } from './CalendarioDoPeriodo';
 import styles from './EscolhaDePeriodo.module.css';
 
 interface EscolhaDePeriodoProps {
@@ -28,10 +23,7 @@ interface EscolhaDePeriodoProps {
 
 export function EscolhaDePeriodo({ periodo, agora, emFichas = false, aoMudar }: EscolhaDePeriodoProps) {
   const { aberto, area, botao, painel, aoSairDoFoco, alternar, fechar } = usePainelFlutuante();
-  const [escolha, setEscolha] = useState<EscolhaDoPeriodo>(periodo);
-  const hoje = agora.slice(0, 10);
   const dias = diasProntos(periodo, agora);
-  const { inicio, fim } = escolha;
   const datas = emFichas ? descreverDatasComAno(periodo) : descreverDatas(periodo);
 
   const mudar = (novo: PeriodoRequestDTO) => {
@@ -68,42 +60,19 @@ export function EscolhaDePeriodo({ periodo, agora, emFichas = false, aoMudar }: 
         aria-label={`Escolher as datas: ${datas}`}
         aria-haspopup="dialog"
         aria-expanded={aberto}
-        onClick={() => {
-          setEscolha(periodo);
-          alternar();
-        }}
+        onClick={alternar}
       >
         {datas}
       </Botao>
       {aberto ? (
-        <Calendario
+        <CalendarioDoPeriodo
           painel={painel}
-          rotulo="Escolher o período"
-          dia={periodo.fim}
-          periodo={escolha}
-          primeiroDia={primeiroDiaDoHistorico(agora)}
-          ultimoDia={hoje}
-          hoje={hoje}
-          aoEscolher={(dia) => setEscolha((atual) => marcarDia(atual, dia))}
-          rodape={
-            <>
-              <p className={styles.escolha} aria-live="polite">
-                <strong>{descreverDatas(escolha)}</strong>
-                {fim ? contarDias({ inicio, fim }) : 'Escolha o último dia'}
-              </p>
-              <Botao
-                tamanho="sm"
-                disabled={!fim}
-                onClick={() => {
-                  if (!fim) return;
-                  mudar({ inicio, fim });
-                  botao.current?.focus();
-                }}
-              >
-                Ver período
-              </Botao>
-            </>
-          }
+          periodo={periodo}
+          agora={agora}
+          aoMudar={(novo) => {
+            mudar(novo);
+            botao.current?.focus();
+          }}
         />
       ) : null}
     </div>

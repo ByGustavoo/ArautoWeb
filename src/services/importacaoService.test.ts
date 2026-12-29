@@ -12,7 +12,7 @@ const arquivo = 'moradores-dezembro.xlsx';
 
 beforeEach(() => {
   REGISTROS_DA_SESSAO.unidades = [...UNIDADES];
-  REGISTROS_DA_SESSAO.acoesEmUnidades = [];
+  REGISTROS_DA_SESSAO.importacoes = [];
 });
 
 it('ler não salva nada', async () => {
@@ -30,8 +30,8 @@ it('salva as 23 mudanças, deixa as linhas com erro de fora e guarda quem import
   expect(casa13?.unidade).toMatchObject({ ramal: '4013', moradores: [{ nome: 'Davi Rezende', titular: true }, { nome: 'Luísa Rezende' }] });
   expect(c303?.unidade.veiculos.some(({ placa }) => placa === 'AB-12')).toBe(false);
   expect(c304?.unidade.moradores[0]).toMatchObject({ nome: 'Lia Falcone', titular: true });
-  expect(REGISTROS_DA_SESSAO.acoesEmUnidades).toHaveLength(23);
-  expect(REGISTROS_DA_SESSAO.acoesEmUnidades.every(({ por }) => por === 'Helena Prado')).toBe(true);
+  expect(REGISTROS_DA_SESSAO.importacoes).toMatchObject([{ arquivo, por: 'Helena Prado' }]);
+  expect(REGISTROS_DA_SESSAO.importacoes[0]?.mudancas).toHaveLength(23);
   expect((await consultar('Ravi Antunes')).pessoas[0]).toMatchObject({ nome: 'Ravi Antunes', tipo: 'MORADOR' });
 });
 

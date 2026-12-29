@@ -75,6 +75,16 @@ export function guardarMorador(
   );
 }
 
+export function descreverGravacao(
+  moradores: readonly MoradorResponseDTO[],
+  { nomeAtual, nome, telefone, titular }: GuardarMoradorRequestDTO,
+): string {
+  if (nomeAtual === null) return 'Adicionou o cadastro de';
+  const atual = moradores.find((morador) => morador.nome === nomeAtual);
+  const soOTelefone = atual?.nome === nome && atual.titular === titular && atual.telefone !== telefone;
+  return soOTelefone ? 'Mudou o telefone de' : 'Editou o cadastro de';
+}
+
 export function precisaDeNovoTitular(moradores: readonly MoradorResponseDTO[], nome: string): boolean {
   return moradores.length > 1 && moradores.some((morador) => morador.nome === nome && morador.titular);
 }

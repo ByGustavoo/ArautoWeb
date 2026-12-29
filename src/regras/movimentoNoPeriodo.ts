@@ -9,8 +9,6 @@ import { ordenarUnidades } from './unidades';
 export const PERIODOS = [7, 30, 90] as const;
 export const PERIODO_PADRAO = 30;
 
-export type DiasDoPeriodo = (typeof PERIODOS)[number];
-
 export function periodoAteHoje(dias: number, hoje: string): PeriodoRequestDTO {
   return { inicio: somarDias(hoje, 1 - dias), fim: hoje.slice(0, 10) };
 }
@@ -19,9 +17,13 @@ export function primeiroDiaDoHistorico(hoje: string): string {
   return periodoAteHoje(Math.max(...PERIODOS), hoje).inicio;
 }
 
-export function diasProntos({ inicio, fim }: PeriodoRequestDTO, hoje: string): DiasDoPeriodo | null {
+export function diasProntos(
+  { inicio, fim }: PeriodoRequestDTO,
+  hoje: string,
+  opcoes: readonly number[] = PERIODOS,
+): number | null {
   if (fim !== hoje.slice(0, 10)) return null;
-  return PERIODOS.find((dias) => periodoAteHoje(dias, hoje).inicio === inicio) ?? null;
+  return opcoes.find((dias) => periodoAteHoje(dias, hoje).inicio === inicio) ?? null;
 }
 
 function ehDiaDoHistorico(dia: string | null, hoje: string): dia is string {
@@ -31,17 +33,27 @@ function ehDiaDoHistorico(dia: string | null, hoje: string): dia is string {
   return existe && limitarDia(dia, primeiroDiaDoHistorico(hoje), hoje.slice(0, 10)) === dia;
 }
 
-export function lerPeriodo(endereco: URLSearchParams, hoje: string): PeriodoRequestDTO {
+export function lerPeriodo(
+  endereco: URLSearchParams,
+  hoje: string,
+  opcoes: readonly number[] = PERIODOS,
+  padrao: number = PERIODO_PADRAO,
+): PeriodoRequestDTO {
   const inicio = endereco.get('de');
   const fim = endereco.get('ate');
   if (ehDiaDoHistorico(inicio, hoje) && ehDiaDoHistorico(fim, hoje) && inicio <= fim) return { inicio, fim };
   const pedido = endereco.get('periodo');
-  return periodoAteHoje(PERIODOS.find((dias) => String(dias) === pedido) ?? PERIODO_PADRAO, hoje);
+  return periodoAteHoje(opcoes.find((dias) => String(dias) === pedido) ?? padrao, hoje);
 }
 
-export function escreverPeriodo(periodo: PeriodoRequestDTO, hoje: string): Record<string, string> {
-  const dias = diasProntos(periodo, hoje);
-  if (dias === PERIODO_PADRAO) return {};
+export function escreverPeriodo(
+  periodo: PeriodoRequestDTO,
+  hoje: string,
+  opcoes: readonly number[] = PERIODOS,
+  padrao: number = PERIODO_PADRAO,
+): Record<string, string> {
+  const dias = diasProntos(periodo, hoje, opcoes);
+  if (dias === padrao) return {};
   return dias ? { periodo: String(dias) } : { de: periodo.inicio, ate: periodo.fim };
 }
 

@@ -28,6 +28,7 @@ interface CalendarioProps {
   hoje: string;
   nota?: string;
   periodo?: PeriodoMarcado;
+  topo?: ReactNode;
   rodape?: ReactNode;
   rotulo?: string;
   aEsquerda?: boolean;
@@ -42,6 +43,7 @@ export function Calendario({
   hoje,
   nota,
   periodo,
+  topo,
   rodape,
   rotulo = 'Escolher o dia',
   aEsquerda = false,
@@ -71,6 +73,7 @@ export function Calendario({
       tabIndex={-1}
       onKeyDown={aoTeclar}
     >
+      {topo}
       <header className={styles.topo}>
         <Botao
           variante="secondary"

@@ -84,12 +84,14 @@ export async function editarAutorizacao(
 ): Promise<AutorizacaoResponseDTO> {
   await esperar();
   recusarPlacaBloqueada(dados.placa);
-  const { autorizacoes } = REGISTROS_DA_SESSAO;
+  const { autorizacoes, edicoes } = REGISTROS_DA_SESSAO;
   const posicao = autorizacoes.findIndex(({ id }) => id === idAutorizacao);
   const atual = autorizacoes[posicao];
   if (!atual) throw new Error('A autorização não existe mais.');
 
-  const editada = { ...atual, ...dados, alteracao: { por: usuario.nome, em: AGORA_FICTICIO } };
+  const alteracao = { por: usuario.nome, em: AGORA_FICTICIO };
+  const editada = { ...atual, ...dados, alteracao };
+  edicoes.push({ antes: atual, ...alteracao });
   autorizacoes[posicao] = editada;
   return editada;
 }
@@ -118,6 +120,7 @@ export async function bloquear(dados: BloquearRequestDTO, usuario: UsuarioRespon
     id: proximoId([...bloqueios, ...desbloqueios.map((desbloqueio) => desbloqueio.bloqueio)]),
     bloqueadoPor: `${usuario.nome}, ${usuario.cargo.toLowerCase()}`,
     data: HOJE,
+    bloqueadoEm: AGORA_FICTICIO,
   };
   bloqueios.unshift(bloqueio);
   retirarAutorizacoes(

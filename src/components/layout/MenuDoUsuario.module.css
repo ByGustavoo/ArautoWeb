@@ -27,19 +27,6 @@
   color: var(--text);
 }
 
-.iniciais {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: var(--neutral-soft);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
 .identidade {
   display: flex;
   flex-direction: column;

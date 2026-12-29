@@ -46,7 +46,7 @@ export const AUTORIZACOES: readonly AutorizacaoResponseDTO[] = [
     quemPediu: 'Rui Teixeira',
     registradaPor: 'Antônio Farias',
     registradaEm: '2026-12-25T11:30',
-    alteracao: null,
+    alteracao: { por: 'Helena Prado', em: '2026-12-26T09:12' },
     entrouEm: null,
   },
   {

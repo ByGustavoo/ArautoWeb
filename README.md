@@ -49,7 +49,7 @@
 | Dashboard | Só síndico | Construída |
 | Importar planilha | Só síndico | Construída |
 | Relatórios | Só síndico | Construída |
-| Registro de ações | Só síndico | A construir |
+| Registro de ações | Só síndico | Construída |
 | Usuários do sistema | Só síndico | A construir |
 
 As telas a construir já têm endereço e abrem uma página provisória.
@@ -194,6 +194,16 @@ As telas a construir já têm endereço e abrem uma página provisória.
 
 * **Rankings:** as seis unidades que mais recebem visitas e encomendas, com o total de todas as unidades no canto. Só números, sem classificar morador.
 
+🔹 **Registro de ações**
+
+* **Quem fez o quê, e quando:** entradas, encomendas, autorizações, bloqueios, cadastro e turno numa tabela só, montada com o que as outras telas guardam. É só consulta: ninguém edita nem apaga.
+
+* **Filtros:** tipo da ação, usuário, período e busca por pessoa, placa ou unidade. Quem foi desativado continua na lista de usuários.
+
+* **Período:** hoje, hoje e ontem, 7 ou 30 dias, ou as datas escolhidas no calendário. Fica guardado no endereço da tela.
+
+* **Importação numa linha só:** a planilha importada aparece como uma ação, e as mudanças abrem num painel ao lado.
+
 🔹 **Menu e cabeçalho**
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
@@ -288,7 +298,7 @@ $ npm run test
 
 * **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
 
-* **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas, quando for o caso, e some ao recarregar a página.
+* **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas e no Registro de ações, quando for o caso, e some ao recarregar a página.
 
 * **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
 
@@ -322,6 +332,7 @@ src
 │   ├── passagem      # Números do turno, recados e o que o próximo turno recebe
 │   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
 │   ├── registro      # Três perguntas do registro de entrada
+│   ├── registroDeAcoes # Tabela de ações, período, usuário e mudanças da importação
 │   ├── unidades      # Cartões, cadastro da unidade, moradores, veículos e movimento
 │   └── ui            # Botão, campos, abas, alternador, caixa de marcar, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado

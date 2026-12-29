@@ -30,6 +30,7 @@ export interface BloqueioResponseDTO {
   motivo: string;
   bloqueadoPor: string;
   data: string;
+  bloqueadoEm: string;
 }
 
 export interface VisitaResponseDTO {

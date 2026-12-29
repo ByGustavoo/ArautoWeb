@@ -11,6 +11,7 @@ import { PaginaPassagemDeTurno } from '@/pages/passagem/PaginaPassagemDeTurno';
 import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
 import { PaginaProvisoria } from '@/pages/provisoria/PaginaProvisoria';
 import { PaginaRegistrarEntrada } from '@/pages/registro/PaginaRegistrarEntrada';
+import { PaginaRegistroDeAcoes } from '@/pages/registroDeAcoes/PaginaRegistroDeAcoes';
 import { PaginaRelatorios } from '@/pages/relatorios/PaginaRelatorios';
 import { PaginaDaUnidade } from '@/pages/unidades/PaginaDaUnidade';
 import { PaginaUnidades } from '@/pages/unidades/PaginaUnidades';
@@ -22,7 +23,7 @@ const TELAS_DO_SINDICO = [
   { caminho: caminhos.dashboard, tela: <PaginaDashboard /> },
   { caminho: caminhos.relatorios, tela: <PaginaRelatorios /> },
   { caminho: caminhos.importar, tela: <PaginaImportar /> },
-  { caminho: caminhos.registroDeAcoes, tela: <PaginaProvisoria titulo="Registro de ações" /> },
+  { caminho: caminhos.registroDeAcoes, tela: <PaginaRegistroDeAcoes /> },
   { caminho: caminhos.usuarios, tela: <PaginaProvisoria titulo="Usuários do sistema" /> },
 ];
 

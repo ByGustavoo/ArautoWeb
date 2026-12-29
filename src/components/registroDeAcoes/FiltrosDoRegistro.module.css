@@ -1,0 +1,114 @@
+.periodo,
+.usuario {
+  position: relative;
+}
+
+.botao {
+  width: 100%;
+}
+
+.botao[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.periodo > [role='dialog'] {
+  width: min(340px, 100vw - var(--space-4) * 2);
+}
+
+.prontos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.prontos button {
+  flex-grow: 1;
+  justify-content: center;
+  gap: 5px;
+  height: var(--tap-size);
+  padding-inline: 9px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.lista {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-popover);
+  width: min(300px, 100vw - var(--space-4) * 2);
+  max-height: calc(100dvh - var(--header-height) - var(--space-12) * 2);
+  padding: var(--space-2);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  transform-origin: calc(100% - 86px) 0;
+  animation: abrir 160ms var(--ease-out);
+}
+
+.lista:focus,
+.lista:focus-visible {
+  border-radius: 14px;
+  outline: none;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-inline: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  line-height: var(--lh-snug);
+  cursor: pointer;
+}
+
+.opcao small {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.opcao > svg {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.opcao[data-ativa] {
+  background-color: var(--surface-muted);
+}
+
+.opcao[aria-selected='true'] {
+  background-color: var(--accent-soft);
+}
+
+.lista:focus-visible .opcao[aria-selected='true'][data-ativa] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (max-width: 767px) {
+  .periodo > [role='dialog'] {
+    right: auto;
+    left: 0;
+    transform-origin: 80px 0;
+  }
+}

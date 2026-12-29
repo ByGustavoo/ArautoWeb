@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { ChevronDown, LogOut, NotebookPen, Package } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Botao } from '@/components/ui/Botao';
+import { Iniciais } from '@/components/ui/Iniciais';
 import { usePainelFlutuante } from '@/hooks/usePainelFlutuante';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useResumo } from '@/providers/ProvedorResumo';
@@ -11,7 +12,6 @@ import { caminhos } from '@/routes/caminhos';
 import type { ResumoPortariaResponseDTO, TurnoResponseDTO } from '@/types/dto/portaria';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import { formatarHoraCurta } from '@/utils/datas';
-import { iniciais } from '@/utils/iniciais';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './MenuDoUsuario.module.css';
 
@@ -39,7 +39,7 @@ export function MenuDoUsuario({ usuario }: { usuario: UsuarioResponseDTO }) {
         aria-expanded={aberto}
         aria-label={`Menu de ${usuario.nome}, ${descricao}`}
       >
-        <span className={styles.iniciais}>{iniciais(usuario.nome)}</span>
+        <Iniciais nome={usuario.nome} />
         <span className={styles.identidade}>
           <span className={styles.nome}>{usuario.nome}</span>
           <small>{descricao}</small>

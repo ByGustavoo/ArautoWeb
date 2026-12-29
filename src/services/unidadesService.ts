@@ -1,7 +1,7 @@
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { ordenarUnidades } from '@/regras/unidades';
-import { guardarMorador as comMorador, precisaDeNovoTitular, removerMorador as semMorador } from '@/regras/moradia';
+import { descreverGravacao, guardarMorador as comMorador, precisaDeNovoTitular, removerMorador as semMorador } from '@/regras/moradia';
 import type { UnidadeResponseDTO } from '@/types/dto/consulta';
 import type {
   CadastrarUnidadeRequestDTO,
@@ -16,6 +16,7 @@ import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { mesmaPlaca, mesmoNome } from '@/utils/mesmaPessoa';
+import { formatarPlaca } from '@/utils/placas';
 import { listarEncomendasPendentes, listarRetiradas } from './encomendasService';
 import { listarMovimento } from './entradasService';
 import { listarBloqueios } from './regrasDeAcessoService';
@@ -37,8 +38,13 @@ function exigirSindico({ perfil }: UsuarioResponseDTO): void {
   if (perfil !== 'SINDICO') throw new Error('Só o síndico pode cadastrar e editar unidades.');
 }
 
-function anotar(unidade: Unidade, acao: string, { nome }: UsuarioResponseDTO): void {
-  REGISTROS_DA_SESSAO.acoesEmUnidades.push({ unidade, acao, por: nome, em: AGORA_FICTICIO });
+interface Anotacao {
+  acao: string;
+  alvo?: string;
+}
+
+function anotar(unidade: Unidade, { acao, alvo }: Anotacao, { nome }: UsuarioResponseDTO): void {
+  REGISTROS_DA_SESSAO.acoesEmUnidades.push({ unidade, acao, alvo: alvo ?? null, por: nome, em: AGORA_FICTICIO });
 }
 
 function achar(chave: string): UnidadeResponseDTO | null {
@@ -102,14 +108,14 @@ export async function cadastrarUnidade(
     moradores: titular ? [{ ...titular, titular: true }] : [],
   };
   sessao.unidades = ordenarUnidades([...sessao.unidades, cadastrada]);
-  anotar(unidade, 'Cadastrou a unidade', usuario);
+  anotar(unidade, { acao: 'Cadastrou a unidade' }, usuario);
   return cadastrada;
 }
 
 async function alterar(
   chave: string,
   usuario: UsuarioResponseDTO,
-  acao: string,
+  anotacao: Anotacao | ((atual: UnidadeResponseDTO) => Anotacao),
   mudar: (atual: UnidadeResponseDTO) => Partial<UnidadeResponseDTO>,
 ): Promise<UnidadeResponseDTO> {
   await esperar();
@@ -118,7 +124,7 @@ async function alterar(
   const alterada = { ...atual, ...mudar(atual) };
   const sessao = REGISTROS_DA_SESSAO;
   sessao.unidades = sessao.unidades.map((unidade) => (unidade === atual ? alterada : unidade));
-  anotar(atual.unidade, acao, usuario);
+  anotar(atual.unidade, typeof anotacao === 'function' ? anotacao(atual) : anotacao, usuario);
   return alterada;
 }
 
@@ -128,7 +134,8 @@ export function guardarMorador(
   usuario: UsuarioResponseDTO,
 ): Promise<UnidadeResponseDTO> {
   const { nomeAtual, nome } = dados;
-  return alterar(chave, usuario, `${nomeAtual ? 'Editou' : 'Adicionou'} o cadastro de ${nome}`, ({ moradores }) => {
+  const anotacao = ({ moradores }: UnidadeResponseDTO) => ({ acao: descreverGravacao(moradores, dados), alvo: nome });
+  return alterar(chave, usuario, anotacao, ({ moradores }) => {
     if (nomeAtual && !moradores.some((morador) => morador.nome === nomeAtual)) {
       throw new Error('A pessoa não mora mais na unidade.');
     }
@@ -144,7 +151,7 @@ export function removerMorador(
   { nome, novoTitular }: RemoverMoradorRequestDTO,
   usuario: UsuarioResponseDTO,
 ): Promise<UnidadeResponseDTO> {
-  return alterar(chave, usuario, `Removeu ${nome}`, ({ moradores }) => {
+  return alterar(chave, usuario, { acao: 'Removeu o cadastro de', alvo: nome }, ({ moradores }) => {
     const assume = moradores.some((morador) => morador.nome === novoTitular && morador.nome !== nome);
     if (precisaDeNovoTitular(moradores, nome) && !assume) throw new Error('Escolha quem passa a ser titular.');
     return { moradores: semMorador(moradores, nome, novoTitular) };
@@ -156,8 +163,8 @@ export function guardarVeiculo(
   { placaAtual, ...veiculo }: GuardarVeiculoRequestDTO,
   usuario: UsuarioResponseDTO,
 ): Promise<UnidadeResponseDTO> {
-  const acao = `${placaAtual ? 'Editou' : 'Adicionou'} o veículo ${veiculo.placa}`;
-  return alterar(chave, usuario, acao, ({ veiculos }) => {
+  const anotacao = { acao: `${placaAtual ? 'Editou' : 'Adicionou'} o veículo`, alvo: veiculo.placa };
+  return alterar(chave, usuario, anotacao, ({ veiculos }) => {
     const mudouAPlaca = !mesmaPlaca(placaAtual, veiculo.placa);
     const usadas = REGISTROS_DA_SESSAO.unidades.flatMap((unidade) => unidade.veiculos.map(({ placa }) => placa));
     if (mudouAPlaca && usadas.some((placa) => mesmaPlaca(placa, veiculo.placa))) {
@@ -179,7 +186,7 @@ export function removerVeiculo(
   placa: string,
   usuario: UsuarioResponseDTO,
 ): Promise<UnidadeResponseDTO> {
-  return alterar(chave, usuario, `Removeu o veículo ${placa}`, ({ veiculos }) => ({
+  return alterar(chave, usuario, { acao: 'Removeu o veículo', alvo: formatarPlaca(placa) }, ({ veiculos }) => ({
     veiculos: veiculos.filter((veiculo) => !mesmaPlaca(veiculo.placa, placa)),
   }));
 }
@@ -189,7 +196,7 @@ export function editarUnidade(
   dados: EditarUnidadeRequestDTO,
   usuario: UsuarioResponseDTO,
 ): Promise<UnidadeResponseDTO> {
-  return alterar(chave, usuario, 'Editou a unidade', (atual) => {
+  return alterar(chave, usuario, { acao: 'Editou a unidade' }, (atual) => {
     if (REGISTROS_DA_SESSAO.unidades.some((unidade) => unidade !== atual && unidade.ramal === dados.ramal)) {
       throw new Error('O ramal já é de outra unidade.');
     }
@@ -204,5 +211,5 @@ export async function excluirUnidade(chave: string, usuario: UsuarioResponseDTO)
   if (!podeExcluir(excluida)) throw new Error('A unidade tem moradores, veículos ou histórico.');
   const sessao = REGISTROS_DA_SESSAO;
   sessao.unidades = sessao.unidades.filter((unidade) => unidade !== excluida);
-  anotar(excluida.unidade, 'Excluiu a unidade', usuario);
+  anotar(excluida.unidade, { acao: 'Excluiu a unidade' }, usuario);
 }

@@ -138,7 +138,7 @@ it('recusa placa de outra unidade, placa bloqueada, ramal repetido, nome incompl
   const veiculo = { modelo: 'Fiat Argo', cor: 'branco' };
   const motivo = (dados: Partial<LinhaDaPlanilhaDTO>) =>
     compararPlanilha([montar(dados)], UNIDADES, [
-      { id: 1, nome: null, placa: 'ZZZ9Z99', motivo: '', bloqueadoPor: '', data: '' },
+      { id: 1, nome: null, placa: 'ZZZ9Z99', motivo: '', bloqueadoPor: '', data: '', bloqueadoEm: '' },
     ]).linhas[0]?.erro;
   expect(motivo({ veiculo: { ...veiculo, placa: 'RTB5C20' } })?.motivo).toBe('A placa RTB5C20 já é da A — 102');
   expect(motivo({ veiculo: { ...veiculo, placa: 'ZZZ9Z99' } })?.motivo).toBe('A placa ZZZ9Z99 está bloqueada');
