@@ -15,6 +15,7 @@ it('mostra ao porteiro só o que ele pode abrir', () => {
   ]);
 });
 
-it('mostra tudo ao síndico', () => {
-  expect(rotulos('SINDICO')).toHaveLength(12);
+it('mostra tudo ao síndico, menos a importação, que espera a Etapa 3', () => {
+  expect(rotulos('SINDICO')).toHaveLength(11);
+  expect(rotulos('SINDICO')).not.toContain('Importar planilha');
 });

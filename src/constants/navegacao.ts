@@ -4,7 +4,6 @@ import {
   Building2,
   ChartColumn,
   DoorOpen,
-  FileSpreadsheet,
   History,
   LayoutDashboard,
   LogIn,
@@ -51,7 +50,6 @@ const SECOES: SecaoNavegacao[] = [
     titulo: 'Condomínio',
     itens: [
       { rotulo: 'Unidades e moradores', icone: Building2, destino: caminhos.unidades },
-      { rotulo: 'Importar planilha', icone: FileSpreadsheet, destino: caminhos.importar, soSindico: true },
     ],
   },
   {

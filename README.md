@@ -49,7 +49,7 @@
 | Unidades e moradores | Porteiro e síndico | Construída |
 | Página da unidade | Porteiro e síndico | Construída |
 | Dashboard | Só síndico | Construída |
-| Importar planilha | Só síndico | Construída |
+| Importar planilha | Só síndico | Construída, fora do menu até a Etapa 3 |
 | Relatórios | Só síndico | Construída |
 | Registro de ações | Só síndico | Construída |
 | Usuários do sistema | Só síndico | Construída |
