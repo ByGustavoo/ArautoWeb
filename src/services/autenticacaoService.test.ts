@@ -14,8 +14,14 @@ describe('autenticar', () => {
   });
 
   it('devolve o perfil cadastrado do usuário', async () => {
-    expect(await entrarCom('marcos.ribeiro', 'guarita123')).toMatchObject({ nome: 'Marcos Ribeiro', perfil: 'PORTEIRO' });
-    expect(await entrarCom('helena.prado', 'guarita123')).toMatchObject({ nome: 'Helena Prado', perfil: 'SINDICO' });
+    expect(await entrarCom('marcos.ribeiro', 'guarita123')).toMatchObject({
+      usuario: { nome: 'Marcos Ribeiro', perfil: 'PORTEIRO' },
+      senhaProvisoria: false,
+    });
+    expect(await entrarCom('helena.prado', 'guarita123')).toMatchObject({
+      usuario: { nome: 'Helena Prado', perfil: 'SINDICO' },
+      senhaProvisoria: false,
+    });
   });
 
   it('dá o mesmo erro para senha errada, usuário inexistente e usuário desativado', async () => {

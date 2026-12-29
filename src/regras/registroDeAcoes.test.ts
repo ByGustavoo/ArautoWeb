@@ -56,6 +56,7 @@ it('mostra a última de duas ações no mesmo minuto em cima', () => {
   const recado = (id: number) => ({ id, autor: 'Joana Melo', dataHora: AGORA, resolucao: null });
   const vazias = {
     autorizacoes: [], edicoes: [], cancelamentos: [], bloqueios: [], desbloqueios: [], acoesEmUnidades: [],
+    acoesEmUsuarios: [],
     importacoes: [], encomendas: [], retiradas: [], entradas: [], reaberturas: [], turnosPassados: [],
   };
   expect(montarAcoes({ ...vazias, recados: [recado(2), recado(1)] }).map(({ id }) => id)).toEqual(['recado-2', 'recado-1']);

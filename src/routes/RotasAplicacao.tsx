@@ -9,12 +9,12 @@ import { PaginaImportar } from '@/pages/importar/PaginaImportar';
 import { PaginaLogin } from '@/pages/login/PaginaLogin';
 import { PaginaPassagemDeTurno } from '@/pages/passagem/PaginaPassagemDeTurno';
 import { PaginaPortaria } from '@/pages/portaria/PaginaPortaria';
-import { PaginaProvisoria } from '@/pages/provisoria/PaginaProvisoria';
 import { PaginaRegistrarEntrada } from '@/pages/registro/PaginaRegistrarEntrada';
 import { PaginaRegistroDeAcoes } from '@/pages/registroDeAcoes/PaginaRegistroDeAcoes';
 import { PaginaRelatorios } from '@/pages/relatorios/PaginaRelatorios';
 import { PaginaDaUnidade } from '@/pages/unidades/PaginaDaUnidade';
 import { PaginaUnidades } from '@/pages/unidades/PaginaUnidades';
+import { PaginaUsuarios } from '@/pages/usuarios/PaginaUsuarios';
 import { useSessao } from '@/providers/ProvedorSessao';
 import { caminhos, telaInicial } from './caminhos';
 import { RotaProtegida } from './RotaProtegida';
@@ -24,7 +24,7 @@ const TELAS_DO_SINDICO = [
   { caminho: caminhos.relatorios, tela: <PaginaRelatorios /> },
   { caminho: caminhos.importar, tela: <PaginaImportar /> },
   { caminho: caminhos.registroDeAcoes, tela: <PaginaRegistroDeAcoes /> },
-  { caminho: caminhos.usuarios, tela: <PaginaProvisoria titulo="Usuários do sistema" /> },
+  { caminho: caminhos.usuarios, tela: <PaginaUsuarios /> },
 ];
 
 export function RotasAplicacao() {

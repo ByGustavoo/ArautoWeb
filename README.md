@@ -50,9 +50,7 @@
 | Importar planilha | Só síndico | Construída |
 | Relatórios | Só síndico | Construída |
 | Registro de ações | Só síndico | Construída |
-| Usuários do sistema | Só síndico | A construir |
-
-As telas a construir já têm endereço e abrem uma página provisória.
+| Usuários do sistema | Só síndico | Construída |
 
 <br>
 
@@ -63,6 +61,8 @@ As telas a construir já têm endereço e abrem uma página provisória.
 * **Maquete animada:** um condomínio em perspectiva, com luzes, carros e visitantes chegando, feito em SVG.
 
 * **Perfil pelo usuário:** o porteiro abre na Portaria e o síndico no Dashboard, sem escolher o perfil na tela.
+
+* **Senha provisória:** quem recebe uma do síndico cria a própria antes de entrar.
 
 * **Sessão só em memória:** recarregar a página sai do sistema. O navegador guarda só o tema e o menu recolhido.
 
@@ -204,6 +204,18 @@ As telas a construir já têm endereço e abrem uma página provisória.
 
 * **Importação numa linha só:** a planilha importada aparece como uma ação, e as mudanças abrem num painel ao lado.
 
+🔹 **Usuários do sistema**
+
+* **Lista e ficha:** quem tem acesso, o último acesso e, ao lado, nome, usuário, perfil e turno para editar.
+
+* **Novo usuário:** o usuário é sugerido a partir do nome, e a senha provisória aparece uma vez só, com botão de copiar.
+
+* **Nova senha:** a atual deixa de valer na hora, e a pessoa cria a própria no próximo acesso.
+
+* **Desativar e reativar:** ninguém é excluído. A tela avisa quando a pessoa está no turno ou assume o próximo, e o que ela fez continua no Registro de ações.
+
+* **Proteção:** ninguém desativa a si mesmo nem muda o próprio perfil, então sempre há um síndico.
+
 🔹 **Menu e cabeçalho**
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
@@ -298,6 +310,8 @@ $ npm run test
 
 * **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
 
+* **Usuários da sessão:** quem for criado ou mudar de senha em Usuários do sistema já entra pelo Login, até a página ser recarregada.
+
 * **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas e no Registro de ações, quando for o caso, e some ao recarregar a página.
 
 * **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
@@ -334,6 +348,7 @@ src
 │   ├── registro      # Três perguntas do registro de entrada
 │   ├── registroDeAcoes # Tabela de ações, período, usuário e mudanças da importação
 │   ├── unidades      # Cartões, cadastro da unidade, moradores, veículos e movimento
+│   ├── usuarios      # Lista, ficha, perfil, turno e senha provisória
 │   └── ui            # Botão, campos, abas, alternador, caixa de marcar, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
 ├── hooks           # Busca e envio de dados, registro de entradas, título da aba e preferências
@@ -341,7 +356,7 @@ src
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
+├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, usuários e senhas, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login
@@ -353,7 +368,7 @@ src
 
 ## 🗺️ Próximas Etapas
 
-* 🖥️ **Etapa 1 — Telas:** construir as telas que faltam, com dados fictícios.
+* 🖥️ **Etapa 1 — Telas:** tela Dados do condomínio, com dados fictícios.
 
 * ☕ **Etapa 2 — Funcionamento:** API em Java com Spring Boot e PostgreSQL, login de verdade e permissões conferidas no servidor.
 

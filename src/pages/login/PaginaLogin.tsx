@@ -16,8 +16,9 @@ import { primeiroNome } from '@/regras/passagemDeTurno';
 import { normalizarLogin, validarLogin } from '@/regras/validacaoLogin';
 import type { ErrosLogin } from '@/regras/validacaoLogin';
 import { ErroCredenciais } from '@/services/autenticacaoService';
-import type { LoginRequestDTO } from '@/types/dto/usuario';
+import type { LoginRequestDTO, UsuarioResponseDTO } from '@/types/dto/usuario';
 import { formatarHora } from '@/utils/datas';
+import { FormularioDeSenha } from './FormularioDeSenha';
 import styles from './PaginaLogin.module.css';
 
 const FALHA_INESPERADA = 'Não foi possível entrar agora. Tente de novo.';
@@ -30,6 +31,7 @@ export function PaginaLogin() {
   const [erros, setErros] = useState<ErrosLogin>({});
   const [recusa, setRecusa] = useState<{ mensagem: string; credenciais: boolean } | null>(null);
   const [entrando, setEntrando] = useState(false);
+  const [novato, setNovato] = useState<UsuarioResponseDTO | null>(null);
   const campoUsuario = useRef<HTMLInputElement>(null);
   const campoSenha = useRef<HTMLInputElement>(null);
 
@@ -54,7 +56,8 @@ export function PaginaLogin() {
 
     setEntrando(true);
     try {
-      await entrar(normalizarLogin(dados));
+      const { usuario, senhaProvisoria } = await entrar(normalizarLogin(dados));
+      if (senhaProvisoria) setNovato(usuario);
     } catch (erro) {
       const credenciais = erro instanceof ErroCredenciais;
       flushSync(() => {
@@ -69,64 +72,68 @@ export function PaginaLogin() {
   return (
     <div className={styles.tela}>
       <main className={styles.painel}>
-        <form className={styles.formulario} onSubmit={enviar} noValidate>
-          <MarcaAplicacao />
-          <header className={styles.abertura}>
-            <h1 className={styles.titulo}>Entrar na portaria</h1>
-            <p className={styles.condominio}>{NOME_CONDOMINIO}</p>
-          </header>
-          {turnoPassado ? (
-            <Aviso
-              tom="positivo"
-              compacto
-              icone={CircleCheck}
-              titulo={`Turno passado às ${formatarHora(turnoPassado.em)}`}
-              role="status"
-            >
-              {proximoPorteiro
-                ? `${primeiroNome(proximoPorteiro.nome)}, entre com a sua senha para assumir.`
-                : 'Quem vai assumir já pode entrar.'}
-            </Aviso>
-          ) : null}
-          <CampoTexto
-            ref={campoUsuario}
-            rotulo="Usuário"
-            name="usuario"
-            tamanho="lg"
-            autoFocus={!proximoPorteiro}
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            required
-            readOnly={entrando}
-            value={dados.usuario}
-            erro={erros.usuario}
-            invalido={recusa?.credenciais}
-            onChange={(evento) => alterar('usuario', evento.target.value)}
-          />
-          <CampoSenha
-            ref={campoSenha}
-            rotulo="Senha"
-            name="senha"
-            tamanho="lg"
-            autoFocus={proximoPorteiro !== null}
-            autoComplete="current-password"
-            required
-            readOnly={entrando}
-            value={dados.senha}
-            erro={erros.senha ?? recusa?.mensagem}
-            invalido={recusa?.credenciais}
-            onChange={(evento) => alterar('senha', evento.target.value)}
-          />
-          <Botao type="submit" tamanho="lg" icone={ArrowRight} iconeNoFim larguraTotal className={styles.entrar} carregando={entrando}>
-            {entrando ? 'Entrando…' : 'Entrar'}
-          </Botao>
-          <p className={styles.ajuda}>Esqueceu a senha? Peça uma nova ao síndico.</p>
-          <p className="visually-hidden" role="status">
-            {recusa?.mensagem}
-          </p>
-        </form>
+        {novato ? (
+          <FormularioDeSenha usuario={novato} senhaProvisoria={dados.senha} />
+        ) : (
+          <form className={styles.formulario} onSubmit={enviar} noValidate>
+            <MarcaAplicacao />
+            <header className={styles.abertura}>
+              <h1 className={styles.titulo}>Entrar na portaria</h1>
+              <p className={styles.condominio}>{NOME_CONDOMINIO}</p>
+            </header>
+            {turnoPassado ? (
+              <Aviso
+                tom="positivo"
+                compacto
+                icone={CircleCheck}
+                titulo={`Turno passado às ${formatarHora(turnoPassado.em)}`}
+                role="status"
+              >
+                {proximoPorteiro
+                  ? `${primeiroNome(proximoPorteiro.nome)}, entre com a sua senha para assumir.`
+                  : 'Quem vai assumir já pode entrar.'}
+              </Aviso>
+            ) : null}
+            <CampoTexto
+              ref={campoUsuario}
+              rotulo="Usuário"
+              name="usuario"
+              tamanho="lg"
+              autoFocus={!proximoPorteiro}
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+              readOnly={entrando}
+              value={dados.usuario}
+              erro={erros.usuario}
+              invalido={recusa?.credenciais}
+              onChange={(evento) => alterar('usuario', evento.target.value)}
+            />
+            <CampoSenha
+              ref={campoSenha}
+              rotulo="Senha"
+              name="senha"
+              tamanho="lg"
+              autoFocus={proximoPorteiro !== null}
+              autoComplete="current-password"
+              required
+              readOnly={entrando}
+              value={dados.senha}
+              erro={erros.senha ?? recusa?.mensagem}
+              invalido={recusa?.credenciais}
+              onChange={(evento) => alterar('senha', evento.target.value)}
+            />
+            <Botao type="submit" tamanho="lg" icone={ArrowRight} iconeNoFim larguraTotal className={styles.entrar} carregando={entrando}>
+              {entrando ? 'Entrando…' : 'Entrar'}
+            </Botao>
+            <p className={styles.ajuda}>Esqueceu a senha? Peça uma nova ao síndico.</p>
+            <p className="visually-hidden" role="status">
+              {recusa?.mensagem}
+            </p>
+          </form>
+        )}
       </main>
 
       <MaqueteCondominio className={styles.cena} />

@@ -48,6 +48,11 @@ export interface AcaoEmUnidade extends Autoria {
   alvo: string | null;
 }
 
+export interface AcaoEmUsuario extends Autoria {
+  acao: string;
+  alvo: string | null;
+}
+
 export interface Importacao extends Autoria {
   arquivo: string;
   mudancas: MudancaImportadaResponseDTO[];
@@ -66,6 +71,7 @@ export interface FontesDoRegistro {
   bloqueios: readonly BloqueioResponseDTO[];
   desbloqueios: readonly (Autoria & { bloqueio: BloqueioResponseDTO })[];
   acoesEmUnidades: readonly AcaoEmUnidade[];
+  acoesEmUsuarios: readonly AcaoEmUsuario[];
   importacoes: readonly Importacao[];
   encomendas: readonly EncomendaResponseDTO[];
   retiradas: readonly RetiradaResponseDTO[];
@@ -149,7 +155,7 @@ function acoesDosBloqueios({ bloqueios, desbloqueios }: FontesDoRegistro): AcaoR
   ];
 }
 
-function acoesDoCadastro({ acoesEmUnidades, importacoes }: FontesDoRegistro): AcaoResponseDTO[] {
+function acoesDoCadastro({ acoesEmUnidades, acoesEmUsuarios, importacoes }: FontesDoRegistro): AcaoResponseDTO[] {
   return [
     ...acoesEmUnidades.map(({ unidade, acao, alvo, por, em }, indice) => {
       const placas = placasDoTexto(alvo);
@@ -165,6 +171,9 @@ function acoesDoCadastro({ acoesEmUnidades, importacoes }: FontesDoRegistro): Ac
         pessoas: placas.length > 0 ? [] : semVazios([alvo]),
       });
     }),
+    ...acoesEmUsuarios.map(({ acao, alvo, por, em }, indice) =>
+      criar({ id: `usuario-${indice}`, por, em, tipo: 'CADASTRO', descricao: acao, alvo, pessoas: semVazios([alvo]) }),
+    ),
     ...importacoes.map(({ arquivo, mudancas, por, em }, indice) =>
       criar({
         id: `importacao-${indice}`,

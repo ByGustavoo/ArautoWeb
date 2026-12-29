@@ -10,3 +10,9 @@
   font-weight: 600;
   color: var(--text-muted);
 }
+
+.grande {
+  width: 56px;
+  height: 56px;
+  font-size: var(--fs-lg);
+}

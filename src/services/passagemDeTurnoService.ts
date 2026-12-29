@@ -2,7 +2,6 @@ import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import type { RecadoFicticio } from '@/mocks/recados';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { HORAS_DO_TURNO } from '@/mocks/turno';
-import { USUARIOS_FICTICIOS } from '@/mocks/usuarios';
 import { estaParada } from '@/regras/encomendas';
 import { apareceNosResolvidos, ordenarRecados } from '@/regras/passagemDeTurno';
 import { valeEm } from '@/regras/statusDaConsulta';
@@ -128,10 +127,13 @@ export async function reabrirRecado(idRecado: number, { nome }: UsuarioResponseD
 
 export async function passarTurno({ id, nome }: UsuarioResponseDTO): Promise<TurnoPassadoResponseDTO> {
   await esperar();
-  const { turno, turnosPassados } = REGISTROS_DA_SESSAO;
-  if (turno.idPorteiro !== id) throw new Error('Só quem está no turno pode passar.');
+  if (REGISTROS_DA_SESSAO.turno.idPorteiro !== id) throw new Error('Só quem está no turno pode passar.');
+  return avancarTurno(nome);
+}
 
-  const proximo = USUARIOS_FICTICIOS.find((usuario) => usuario.nome === turno.proximoPorteiro && usuario.ativo);
+function avancarTurno(nome: string): TurnoPassadoResponseDTO {
+  const { turno, turnosPassados, usuarios } = REGISTROS_DA_SESSAO;
+  const proximo = usuarios.find((usuario) => usuario.nome === turno.proximoPorteiro && usuario.ativo);
   turnosPassados.push({ turno, por: nome, em: AGORA_FICTICIO });
   if (!proximo) return { em: AGORA_FICTICIO, proximoPorteiro: null };
 
@@ -143,4 +145,27 @@ export async function passarTurno({ id, nome }: UsuarioResponseDTO): Promise<Tur
     proximoPorteiro: turno.porteiro,
   };
   return { em: AGORA_FICTICIO, proximoPorteiro: { nome: proximo.nome, usuario: proximo.usuario } };
+}
+
+export function tirarDoTurno({ id, nome }: Pick<UsuarioResponseDTO, 'id' | 'nome'>, por: string): void {
+  const sessao = REGISTROS_DA_SESSAO;
+  if (sessao.turno.idPorteiro === id && sessao.turno.proximoPorteiro) avancarTurno(por);
+  if (sessao.turno.proximoPorteiro === nome) sessao.turno = { ...sessao.turno, proximoPorteiro: null };
+}
+
+export function trocarNomeNoTurno(antigo: string, novo: string): void {
+  const sessao = REGISTROS_DA_SESSAO;
+  const { porteiro, proximoPorteiro } = sessao.turno;
+  sessao.turno = {
+    ...sessao.turno,
+    porteiro: porteiro === antigo ? novo : porteiro,
+    proximoPorteiro: proximoPorteiro === antigo ? novo : proximoPorteiro,
+  };
+}
+
+export function assumirTurnoVago({ id, nome, perfil }: UsuarioResponseDTO): void {
+  const sessao = REGISTROS_DA_SESSAO;
+  const noTurno = sessao.usuarios.find((usuario) => usuario.id === sessao.turno.idPorteiro);
+  if (perfil !== 'PORTEIRO' || (noTurno?.ativo && noTurno.perfil === 'PORTEIRO')) return;
+  sessao.turno = { ...sessao.turno, idPorteiro: id, porteiro: nome };
 }

@@ -1,4 +1,4 @@
-import type { AcaoEmUnidade, EdicaoDeAutorizacao, Importacao } from '@/regras/registroDeAcoes';
+import type { AcaoEmUnidade, AcaoEmUsuario, EdicaoDeAutorizacao, Importacao } from '@/regras/registroDeAcoes';
 import { formatarPlaca } from '@/utils/placas';
 import { AUTORIZACOES } from './autorizacoes';
 import { UNIDADES } from './unidades';
@@ -11,6 +11,10 @@ export const ACOES_ANTERIORES: readonly AcaoEmUnidade[] = [
   { unidade: { bloco: 'C', apartamento: '304' }, acao: 'Editou o cadastro de', alvo: 'Lia Falcone', por: SINDICA, em: '2026-12-17T11:07' },
   { unidade: { casa: '08' }, acao: 'Adicionou o cadastro de', alvo: 'Teresa Sampaio', por: SINDICA, em: '2026-12-21T09:44' },
   { unidade: { bloco: 'C', apartamento: '105' }, acao: 'Mudou o telefone de', alvo: 'Milena Castro', por: SINDICA, em: '2026-12-26T09:30' },
+];
+
+export const ACOES_EM_USUARIOS_ANTERIORES: readonly AcaoEmUsuario[] = [
+  { acao: 'Desativou o acesso de', alvo: 'Otto Lins', por: SINDICA, em: '2026-09-30T18:20' },
 ];
 
 const UNIDADES_COM_VEICULO = UNIDADES.filter(({ moradores, veiculos }) => moradores.length > 0 && veiculos.length > 0);

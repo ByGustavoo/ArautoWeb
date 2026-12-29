@@ -1,0 +1,183 @@
+import { useCallback, useRef, useState } from 'react';
+import { UserPlus } from 'lucide-react';
+import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { Botao } from '@/components/ui/Botao';
+import { FichaDoUsuario } from '@/components/usuarios/FichaDoUsuario';
+import { ListaDeUsuarios } from '@/components/usuarios/ListaDeUsuarios';
+import { NovoUsuario } from '@/components/usuarios/NovoUsuario';
+import { UsuarioDesativado } from '@/components/usuarios/UsuarioDesativado';
+import { useConsultaMidia } from '@/hooks/useConsultaMidia';
+import { useDados } from '@/hooks/useDados';
+import { useTituloDaAba } from '@/hooks/useTituloDaAba';
+import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
+import { useSessao, useUsuario } from '@/providers/ProvedorSessao';
+import { contarUsuarios } from '@/regras/usuarios';
+import {
+  buscarUsuarios,
+  criarUsuario,
+  desativarUsuario,
+  editarUsuario,
+  gerarNovaSenha,
+  reativarUsuario,
+} from '@/services/usuariosService';
+import type {
+  GuardarUsuarioRequestDTO,
+  SenhaProvisoriaResponseDTO,
+  UsuarioDoSistemaResponseDTO,
+  UsuariosDoSistemaResponseDTO,
+} from '@/types/dto/usuario';
+import { juntarClasses } from '@/utils/juntarClasses';
+import styles from './PaginaUsuarios.module.css';
+
+export function PaginaUsuarios() {
+  useTituloDaAba('Usuários do sistema');
+  const autor = useUsuario();
+  const buscar = useCallback(() => buscarUsuarios(autor), [autor.id]);
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar);
+  const [criando, setCriando] = useState(false);
+
+  return (
+    <div className={styles.tela}>
+      <header className={styles.topo}>
+        <div>
+          <h1>Usuários do sistema</h1>
+          <p aria-live="polite">{dados ? contarUsuarios(dados.usuarios) : falhou ? '' : 'Carregando…'}</p>
+        </div>
+        <Botao icone={UserPlus} disabled={!dados} onClick={() => setCriando(true)}>
+          Novo usuário
+        </Botao>
+      </header>
+      {dados ? (
+        <Usuarios {...dados} criando={criando} aoMudarCriando={setCriando} aoAtualizar={atualizar} />
+      ) : (
+        <section className={juntarClasses(styles.cartao, styles.semDados)}>
+          {falhou ? (
+            <AvisoDaLista
+              titulo="Não foi possível carregar os usuários"
+              texto="Confira a conexão e tente de novo."
+              acao={
+                <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+                  Tentar de novo
+                </Botao>
+              }
+            />
+          ) : (
+            <ListaCarregando linhas={6} />
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+interface UsuariosProps extends UsuariosDoSistemaResponseDTO {
+  criando: boolean;
+  aoMudarCriando: (criando: boolean) => void;
+  aoAtualizar: () => Promise<void>;
+}
+
+function Usuarios({ usuarios, turnoAtual, criando, aoMudarCriando, aoAtualizar }: UsuariosProps) {
+  const autor = useUsuario();
+  const { trocarUsuario } = useSessao();
+  const { atualizar: atualizarResumo } = useEstadoDoResumo();
+  const empilhada = useConsultaMidia('(max-width: 1239px)');
+  const ficha = useRef<HTMLElement>(null);
+  const [idEscolhido, setIdEscolhido] = useState(usuarios[0]?.id ?? null);
+  const [senhaCriada, setSenhaCriada] = useState<SenhaProvisoriaResponseDTO | null>(null);
+  const [idDesativadoAgora, setIdDesativadoAgora] = useState<number | null>(null);
+
+  const escolhido = usuarios.find(({ id }) => id === idEscolhido) ?? usuarios[0] ?? null;
+
+  const escolher = (id: number) => {
+    aoMudarCriando(false);
+    setSenhaCriada(null);
+    setIdDesativadoAgora(null);
+    setIdEscolhido(id);
+    if (empilhada) requestAnimationFrame(() => ficha.current?.scrollIntoView({ block: 'start' }));
+  };
+
+  const atualizarTudo = () => Promise.all([aoAtualizar(), atualizarResumo()]);
+
+  const mostrarSenha = async (criada: SenhaProvisoriaResponseDTO) => {
+    await atualizarTudo();
+    setSenhaCriada(criada);
+    setIdDesativadoAgora(null);
+    setIdEscolhido(criada.idUsuario);
+    aoMudarCriando(false);
+  };
+
+  const salvar = async (usuario: UsuarioDoSistemaResponseDTO, dados: GuardarUsuarioRequestDTO) => {
+    const salvo = await editarUsuario(usuario.id, dados, autor);
+    if (salvo.id === autor.id) {
+      const { id, nome, usuario: login, perfil, cargo, turno } = salvo;
+      trocarUsuario({ id, nome, usuario: login, perfil, cargo, turno });
+    }
+    await atualizarTudo();
+    return salvo;
+  };
+
+  const desativar = async ({ id }: UsuarioDoSistemaResponseDTO) => {
+    await desativarUsuario(id, autor);
+    setSenhaCriada(null);
+    setIdDesativadoAgora(id);
+    await atualizarTudo();
+  };
+
+  const mostrarFicha = () => {
+    if (criando) {
+      return (
+        <NovoUsuario
+          usuarios={usuarios}
+          aoCriar={async (dados) => mostrarSenha(await criarUsuario(dados, autor))}
+          aoCancelar={() => {
+            setSenhaCriada(null);
+            aoMudarCriando(false);
+          }}
+        />
+      );
+    }
+    if (!escolhido) return null;
+    if (!escolhido.ativo) {
+      return (
+        <UsuarioDesativado
+          key={escolhido.id}
+          usuario={escolhido}
+          focarAoAbrir={idDesativadoAgora === escolhido.id}
+          aoReativar={async () => mostrarSenha(await reativarUsuario(escolhido.id, autor))}
+        />
+      );
+    }
+    return (
+      <FichaDoUsuario
+        key={escolhido.id}
+        usuario={escolhido}
+        usuarios={usuarios}
+        turnoAtual={turnoAtual}
+        ehVoce={escolhido.id === autor.id}
+        senhaCriada={senhaCriada?.idUsuario === escolhido.id ? senhaCriada.senha : null}
+        aoSalvar={(dados) => salvar(escolhido, dados)}
+        aoGerarSenha={async () => mostrarSenha(await gerarNovaSenha(escolhido.id, autor))}
+        aoDesativar={() => desativar(escolhido)}
+      />
+    );
+  };
+
+  return (
+    <div className={styles.colunas}>
+      <section className={styles.cartao} aria-label="Lista de usuários">
+        <ListaDeUsuarios
+          usuarios={usuarios}
+          idEscolhido={criando ? null : (escolhido?.id ?? null)}
+          aoEscolher={escolher}
+        />
+      </section>
+      <section
+        ref={ficha}
+        className={juntarClasses(styles.cartao, styles.ficha)}
+        aria-label={criando ? 'Novo usuário' : 'Ficha do usuário'}
+      >
+        {mostrarFicha()}
+      </section>
+    </div>
+  );
+}
