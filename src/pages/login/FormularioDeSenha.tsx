@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight, CircleX } from 'lucide-react';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
-import { TituloEmPalavras } from '@/components/login/TituloEmPalavras';
+import { TextoEmPalavras } from '@/components/comum/TextoEmPalavras';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
@@ -50,7 +50,7 @@ export function FormularioDeSenha({ usuario, senhaProvisoria, aoAbrir }: Formula
       <MarcaAplicacao />
       <header className={styles.abertura} role="status">
         <h1 className={styles.titulo}>
-          <TituloEmPalavras texto="Crie a sua senha" />
+          <TextoEmPalavras texto="Crie a sua senha" />
         </h1>
         <p className={styles.condominio}>
           {primeiroNome(usuario.nome)}, a senha provisória só vale para este acesso

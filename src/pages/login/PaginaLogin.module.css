@@ -142,13 +142,12 @@
   right: 20px;
 }
 
-[data-momento='chegando'] .condominio,
 [data-momento='chegando'] .formulario > :nth-child(n + 3) {
   animation: bloco-entrar 760ms var(--ease-out) backwards;
 }
 
 [data-momento='chegando'] .condominio {
-  animation-delay: 600ms;
+  --inicio-das-palavras: 560ms;
 }
 
 [data-momento='chegando'] .formulario > :nth-child(3) {
@@ -203,7 +202,15 @@
   from {
     opacity: 0;
     transform: translateY(16px);
-    filter: blur(4px);
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(-8px);
   }
 }
 

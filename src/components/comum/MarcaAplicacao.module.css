@@ -89,11 +89,11 @@
 
 [data-momento='chegando'] .letra {
   animation: letra-emergir 480ms var(--ease-out)
-    calc(var(--inicio-marca) + 1300ms + var(--ordem-entrada) * 120ms) backwards;
+    calc(var(--inicio-marca) + 1300ms + var(--i) * 120ms) backwards;
 }
 
 [data-momento='chegando'] .slogan {
-  animation: slogan-entrar 480ms var(--ease-out) calc(var(--inicio-marca) + 1900ms) backwards;
+  --inicio-das-palavras: calc(var(--inicio-marca) + 1560ms);
 }
 
 [data-momento='saindo'] .letra {
@@ -168,13 +168,6 @@
   to {
     opacity: 0;
     transform: translate(var(--dx), var(--dy));
-  }
-}
-
-@keyframes slogan-entrar {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
   }
 }
 

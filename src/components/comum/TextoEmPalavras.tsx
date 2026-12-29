@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
 import type { CSSProperties } from 'react';
-import styles from './TituloEmPalavras.module.css';
+import styles from './TextoEmPalavras.module.css';
 
-export function TituloEmPalavras({ texto }: { texto: string }) {
+export function TextoEmPalavras({ texto }: { texto: string }) {
   return texto.split(' ').map((palavra, indice) => (
-    <Fragment key={palavra}>
+    <Fragment key={`${palavra}-${indice}`}>
       {indice > 0 ? ' ' : null}
       <span className={styles.palavra}>
         <span className={styles.interna} style={{ '--i': indice } as CSSProperties}>

@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { ArrowLeft, CircleX, Send } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
-import { TituloEmPalavras } from '@/components/login/TituloEmPalavras';
+import { TextoEmPalavras } from '@/components/comum/TextoEmPalavras';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoTexto } from '@/components/ui/CampoTexto';
@@ -60,9 +60,11 @@ export function PedirNovaSenha({ usuarioDigitado, aoEnviar }: PedirNovaSenhaProp
       <MarcaAplicacao />
       <header className={styles.abertura}>
         <h1 className={styles.titulo}>
-          <TituloEmPalavras texto="Pedir nova senha" />
+          <TextoEmPalavras texto="Pedir nova senha" />
         </h1>
-        <p className={styles.condominio}>O síndico gera uma provisória e passa para você</p>
+        <p className={styles.condominio}>
+          <TextoEmPalavras texto="O síndico gera uma provisória e passa para você" />
+        </p>
       </header>
       {falhou ? (
         <Aviso tom="negativo" compacto icone={CircleX} titulo="Não foi possível enviar" role="alert">

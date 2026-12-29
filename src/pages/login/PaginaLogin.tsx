@@ -6,8 +6,8 @@ import { Link, useMatch } from 'react-router-dom';
 import { ErroApi } from '@/api/ErroApi';
 import { BotaoTema } from '@/components/comum/BotaoTema';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
+import { TextoEmPalavras } from '@/components/comum/TextoEmPalavras';
 import { MaqueteCondominio } from '@/components/login/MaqueteCondominio';
-import { TituloEmPalavras } from '@/components/login/TituloEmPalavras';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
@@ -97,9 +97,11 @@ export function PaginaLogin() {
             <MarcaAplicacao />
             <header className={styles.abertura}>
               <h1 className={styles.titulo}>
-                <TituloEmPalavras texto="Entrar na portaria" />
+                <TextoEmPalavras texto="Entrar na portaria" />
               </h1>
-              <p className={styles.condominio}>{nomeDoCondominio}</p>
+              <p className={styles.condominio}>
+                <TextoEmPalavras texto={nomeDoCondominio} />
+              </p>
             </header>
             {turnoPassado ? (
               <Aviso

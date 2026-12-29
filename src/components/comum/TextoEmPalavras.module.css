@@ -1,5 +1,6 @@
 .palavra {
   display: inline-block;
+  max-width: 100%;
   overflow: clip;
   margin-block: -0.12em;
   padding-block: 0.12em;
@@ -11,7 +12,7 @@
 }
 
 [data-momento='chegando'] .interna {
-  animation: palavra-subir 820ms var(--ease-out) calc(340ms + var(--i) * 70ms) backwards;
+  animation: palavra-subir 820ms var(--ease-out) calc(var(--inicio-das-palavras, 340ms) + var(--i) * 90ms) backwards;
 }
 
 [data-momento='saindo'] .interna {

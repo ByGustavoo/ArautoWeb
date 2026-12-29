@@ -2,13 +2,10 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { NOME_APLICACAO, SLOGAN_APLICACAO } from '@/constants/aplicacao';
 import { SimboloMarca } from './SimboloMarca';
+import { TextoEmPalavras } from './TextoEmPalavras';
 import styles from './MarcaAplicacao.module.css';
 
 const LETRAS_DO_NOME = [...NOME_APLICACAO];
-
-function ordemDaLetra(indice: number): CSSProperties {
-  return { '--i': indice, '--ordem-entrada': LETRAS_DO_NOME.length - 1 - indice } as CSSProperties;
-}
 
 export function MarcaAplicacao() {
   const simbolo = useRef<HTMLSpanElement>(null);
@@ -43,12 +40,14 @@ export function MarcaAplicacao() {
         <span ref={nome} className={styles.nome}>
           <span className="visually-hidden">{NOME_APLICACAO}</span>
           {LETRAS_DO_NOME.map((letra, indice) => (
-            <span key={`${letra}-${indice}`} className={styles.letra} style={ordemDaLetra(indice)} aria-hidden="true">
+            <span key={`${letra}-${indice}`} className={styles.letra} style={{ '--i': indice } as CSSProperties} aria-hidden="true">
               {letra}
             </span>
           ))}
         </span>
-        <span className={styles.slogan}>{SLOGAN_APLICACAO}</span>
+        <span className={styles.slogan}>
+          <TextoEmPalavras texto={SLOGAN_APLICACAO} />
+        </span>
       </div>
     </div>
   );
