@@ -1,0 +1,41 @@
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin: 0;
+  padding: 4px 20px 18px;
+  list-style: none;
+}
+
+.lista li {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.9375rem;
+}
+
+.unidade,
+.lista strong {
+  font-family: var(--font-figure);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lista strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.trilho i {
+  display: block;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--chart-visitantes);
+}
+
+@media (max-width: 479px) {
+  .lista {
+    padding-inline: var(--space-4);
+  }
+}

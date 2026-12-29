@@ -19,8 +19,9 @@ it('traz os números combinados de hoje e dos últimos 30 dias', async () => {
   expect(noPeriodo.filter(({ situacao }) => situacao === 'NEGADA')).toHaveLength(7);
   expect(new Set(MOVIMENTO.map(({ id }) => id)).size).toBe(MOVIMENTO.length);
   expect(MOVIMENTO.every(({ dataHora }) => /^2026-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d$/.test(dataHora))).toBe(true);
+  const todas = MOVIMENTO.filter(({ situacao }) => situacao === 'REGISTRADA');
   for (const { dia, visitantes, entregadores } of TOTAIS_POR_DIA) {
-    expect(feitas.filter(({ dataHora }) => dataHora.startsWith(dia))).toHaveLength(visitantes + entregadores);
+    expect(todas.filter(({ dataHora }) => dataHora.startsWith(dia))).toHaveLength(visitantes + entregadores);
   }
 });
 

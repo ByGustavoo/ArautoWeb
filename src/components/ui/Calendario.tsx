@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import type { KeyboardEvent, RefObject } from 'react';
+import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { limitarDia, mesDe, moverPeloTeclado, mudarMes, semanasDoMes } from '@/regras/calendario';
 import { formatarDiaPorExtenso, formatarMes } from '@/utils/datas';
@@ -9,6 +9,17 @@ import styles from './Calendario.module.css';
 
 const DIAS_DA_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
+interface PeriodoMarcado {
+  inicio: string;
+  fim: string | null;
+}
+
+function posicaoNoPeriodo(data: string, { inicio, fim }: PeriodoMarcado): string | undefined {
+  if (data === inicio) return !fim || fim === inicio ? 'unico' : 'inicio';
+  if (data === fim) return 'fim';
+  return fim && data > inicio && data < fim ? 'dentro' : undefined;
+}
+
 interface CalendarioProps {
   painel: RefObject<HTMLDivElement>;
   dia: string | null;
@@ -16,6 +27,8 @@ interface CalendarioProps {
   ultimoDia: string;
   hoje: string;
   nota?: string;
+  periodo?: PeriodoMarcado;
+  rodape?: ReactNode;
   rotulo?: string;
   aEsquerda?: boolean;
   aoEscolher: (dia: string) => void;
@@ -28,6 +41,8 @@ export function Calendario({
   ultimoDia,
   hoje,
   nota,
+  periodo,
+  rodape,
   rotulo = 'Escolher o dia',
   aEsquerda = false,
   aoEscolher,
@@ -90,9 +105,12 @@ export function Calendario({
         <tbody>
           {semanasDoMes(mes).map((semana, indice) => (
             <tr key={indice}>
-              {semana.map((data, posicao) => (
-                <td key={posicao} role="gridcell" aria-selected={data ? data === dia : undefined}>
-                  {data ? (
+              {semana.map((data, posicao) => {
+                if (!data) return <td key={posicao} role="gridcell" />;
+                const noPeriodo = periodo ? posicaoNoPeriodo(data, periodo) : undefined;
+                const marcada = periodo ? noPeriodo !== undefined : data === dia;
+                return (
+                  <td key={posicao} role="gridcell" aria-selected={marcada} data-periodo={noPeriodo}>
                     <button
                       type="button"
                       className={styles.dia}
@@ -100,18 +118,22 @@ export function Calendario({
                       disabled={data !== limitarDia(data, primeiroDia, ultimoDia)}
                       aria-label={formatarDiaPorExtenso(data)}
                       aria-current={data === hoje ? 'date' : undefined}
-                      onClick={() => aoEscolher(data)}
+                      onClick={() => {
+                        setEmFoco(data);
+                        aoEscolher(data);
+                      }}
                     >
                       {Number(data.slice(8))}
                     </button>
-                  ) : null}
-                </td>
-              ))}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
       </table>
       {nota ? <p className={styles.nota}>{nota}</p> : null}
+      {rodape ? <div className={styles.rodape}>{rodape}</div> : null}
     </div>
   );
 }

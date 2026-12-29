@@ -1,0 +1,55 @@
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.numeros > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.numeros dt {
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+}
+
+.valor {
+  font-family: var(--font-figure);
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-figure);
+}
+
+.detalhe {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+@media (max-width: 1099px) {
+  .numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .numeros {
+    gap: var(--space-3);
+  }
+
+  .numeros > div {
+    gap: 6px;
+    padding: 14px var(--space-4);
+  }
+
+  .valor {
+    font-size: 1.75rem;
+  }
+}

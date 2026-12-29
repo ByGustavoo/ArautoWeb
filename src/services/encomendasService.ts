@@ -1,4 +1,6 @@
 import { ENCOMENDAS_PENDENTES, ENCOMENDAS_RETIRADAS } from '@/mocks/encomendas';
+import { RETIRADAS_ANTERIORES } from '@/mocks/retiradasAnteriores';
+import { PRIMEIRO_DIA_COM_MOVIMENTO } from '@/mocks/movimento';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { acharUnidade } from '@/mocks/unidades';
@@ -33,7 +35,7 @@ export function listarEncomendasPendentes(): EncomendaPendenteResponseDTO[] {
 }
 
 export function listarRetiradas(): RetiradaResponseDTO[] {
-  const anteriores = ENCOMENDAS_RETIRADAS.map((retirada) => ({
+  const anteriores = [...ENCOMENDAS_RETIRADAS, ...RETIRADAS_ANTERIORES].map((retirada) => ({
     ...retirada,
     ramal: ramalDa(retirada.unidade),
     diasParada: diasEntre(retirada.chegada, retirada.retiradaEm),
@@ -43,7 +45,11 @@ export function listarRetiradas(): RetiradaResponseDTO[] {
 
 export async function buscarEncomendas(): Promise<EncomendasResponseDTO> {
   await esperar();
-  return { pendentes: listarEncomendasPendentes(), retiradas: listarRetiradas(), unidades: [...REGISTROS_DA_SESSAO.unidades] };
+  return {
+    pendentes: listarEncomendasPendentes(),
+    retiradas: listarRetiradas().filter(({ retiradaEm }) => retiradaEm >= PRIMEIRO_DIA_COM_MOVIMENTO),
+    unidades: [...REGISTROS_DA_SESSAO.unidades],
+  };
 }
 
 export async function registrarChegada(

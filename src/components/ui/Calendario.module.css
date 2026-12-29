@@ -78,6 +78,26 @@ td[aria-selected='true'] > .dia {
   color: var(--accent-contrast);
 }
 
+td[data-periodo] > .dia {
+  height: 40px;
+  margin-block: 1px;
+}
+
+td[data-periodo='inicio'] > .dia {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+td[data-periodo='fim'] > .dia {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+td[data-periodo='dentro'] > .dia {
+  border-radius: 0;
+  background-color: var(--accent-soft);
+  font-weight: 400;
+  color: var(--text);
+}
+
 .dia:disabled {
   color: var(--text-muted);
   opacity: 0.4;
@@ -95,6 +115,16 @@ td[aria-selected='true'] > .dia {
   border-top: 1px solid var(--border);
   font-size: var(--fs-sm);
   color: var(--text-muted);
+}
+
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 @keyframes abrir {

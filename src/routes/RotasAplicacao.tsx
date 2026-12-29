@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { LayoutAplicacao } from '@/layouts/LayoutAplicacao';
 import { PaginaAutorizacoes } from '@/pages/autorizacoes/PaginaAutorizacoes';
 import { PaginaConsulta } from '@/pages/consulta/PaginaConsulta';
+import { PaginaDashboard } from '@/pages/dashboard/PaginaDashboard';
 import { PaginaEncomendas } from '@/pages/encomendas/PaginaEncomendas';
 import { PaginaEntradas } from '@/pages/entradas/PaginaEntradas';
 import { PaginaLogin } from '@/pages/login/PaginaLogin';
@@ -16,7 +17,6 @@ import { caminhos, telaInicial } from './caminhos';
 import { RotaProtegida } from './RotaProtegida';
 
 const PROVISORIAS_DO_SINDICO = [
-  { caminho: caminhos.dashboard, titulo: 'Dashboard' },
   { caminho: caminhos.importar, titulo: 'Importar planilha' },
   { caminho: caminhos.relatorios, titulo: 'Relatórios' },
   { caminho: caminhos.registroDeAcoes, titulo: 'Registro de ações' },
@@ -40,6 +40,14 @@ export function RotasAplicacao() {
         <Route path={caminhos.passagemDeTurno} element={<PaginaPassagemDeTurno />} />
         <Route path={caminhos.unidades} element={<PaginaUnidades />} />
         <Route path={caminhos.unidade} element={<PaginaDaUnidade />} />
+        <Route
+          path={caminhos.dashboard}
+          element={
+            <RotaProtegida perfis={['SINDICO']}>
+              <PaginaDashboard />
+            </RotaProtegida>
+          }
+        />
         {PROVISORIAS_DO_SINDICO.map(({ caminho, titulo }) => (
           <Route
             key={caminho}

@@ -46,7 +46,7 @@
 | Passagem de turno | Porteiro e síndico | Construída |
 | Unidades e moradores | Porteiro e síndico | Construída |
 | Página da unidade | Porteiro e síndico | Construída |
-| Dashboard | Só síndico | A construir |
+| Dashboard | Só síndico | Construída |
 | Importar planilha | Só síndico | A construir |
 | Relatórios | Só síndico | A construir |
 | Registro de ações | Só síndico | A construir |
@@ -164,6 +164,18 @@ As telas a construir já têm endereço e abrem uma página provisória.
 
 * **Exclusão:** só de unidade sem moradores, veículos, movimento nem autorizações.
 
+🔹 **Dashboard**
+
+* **Números:** entradas no período e de hoje, encomendas pendentes e entradas negadas.
+
+* **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, com o primeiro e o último dia em dois cliques. Fica guardado no endereço da tela.
+
+* **Entradas por dia:** gráfico com visitantes e entregadores, com os números do dia num balão ao passar o mouse, tocar ou usar as setas do teclado, e os mesmos números em tabela para leitores de tela.
+
+* **Rankings:** as cinco unidades com mais visitas e com mais encomendas, somadas dos mesmos registros que aparecem na página de cada unidade.
+
+* **Encomendas mais antigas:** as três que esperam há mais tempo, com atalho para a tela Encomendas.
+
 🔹 **Menu e cabeçalho**
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
@@ -256,6 +268,8 @@ $ npm run test
 
 * **Data parada:** o sistema considera sempre 26/12/2026, às 14:32, para os números baterem entre as telas.
 
+* **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
+
 * **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas, quando for o caso, e some ao recarregar a página.
 
 * **Serviços:** as telas buscam os dados por `src/services`, que devolve os DTOs em português com uma pequena espera, como uma API faria.
@@ -284,6 +298,7 @@ src
 │   ├── consulta      # Lista de pessoas, crachá com o status, ações e histórico
 │   ├── encomendas    # Listas de pendentes e retiradas, ciclo da encomenda e painéis
 │   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
+│   ├── indicadores   # Números, período, entradas por dia, rankings e encomendas mais antigas
 │   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário
 │   ├── login         # Maquete animada do condomínio
 │   ├── passagem      # Números do turno, recados e o que o próximo turno recebe
@@ -297,7 +312,7 @@ src
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema e resumo da portaria
-├── regras          # Regras de login, turno e passagem, entradas, unidades, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
+├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
 ├── services        # Acesso aos dados, hoje fictícios
 ├── styles          # Tokens, estilos globais e cena do login
