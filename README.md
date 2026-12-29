@@ -1,11 +1,11 @@
 <div align="center"> <br>
-  <img align="center" alt="vesta-react" height="150" width="150" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" />
+  <img align="center" alt="arauto-react" height="150" width="150" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" />
 </div>
 
 <br>
 
 <div align="center">
-  <strong>Vesta</strong> é um sistema web de portaria para condomínios. Reúne entradas de visitantes e entregadores, visitas autorizadas, encomendas e recados entre turnos em um só lugar, com acessos diferentes para o porteiro e para o síndico. O projeto está na etapa das telas, que funcionam com dados fictícios, ainda sem API e sem banco.
+  <strong>Arauto</strong> é um sistema web de portaria para condomínios. Reúne entradas de visitantes e entregadores, visitas autorizadas, encomendas e recados entre turnos em um só lugar, com acessos diferentes para o porteiro e para o síndico. O projeto está na etapa das telas, que funcionam com dados fictícios, ainda sem API e sem banco.
 </div>
 
 <br> <br>
@@ -32,7 +32,7 @@
 
 ## 📌 Status do Projeto
 
-**Etapa 1 — Telas: todas construídas, com dados fictícios.** O nome Vesta é provisório.
+**Etapa 1 — Telas: todas construídas, com dados fictícios.**
 
 | Tela | Quem acessa | Situação |
 |---|---|---|
