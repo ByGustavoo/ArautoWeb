@@ -1,18 +1,20 @@
-import { useEffect, useRef } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useCallback, useEffect, useRef } from 'react';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { CHAVE_GRUPOS_DO_MENU } from '@/constants/aplicacao';
 import { navegacaoDoPerfil } from '@/constants/navegacao';
-import type { ItemNavegacao } from '@/constants/navegacao';
+import { useArmazenamentoLocal } from '@/hooks/useArmazenamentoLocal';
 import { useNomeDoCondominio } from '@/providers/ProvedorCondominio';
-import { useResumo } from '@/providers/ProvedorResumo';
-import type { PerfilUsuario } from '@/types/dto/usuario';
+import type { GruposAbertos } from '@/regras/gruposDoMenu';
+import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import { manterTabDentro } from '@/utils/foco';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { GrupoDoMenu } from './GrupoDoMenu';
+import { ItemDoMenu } from './ItemDoMenu';
 import { MarcaDoMenu } from './MarcaDoMenu';
 import styles from './MenuLateral.module.css';
 
 interface MenuLateralProps {
-  perfil: PerfilUsuario;
+  usuario: UsuarioResponseDTO;
   recolhido: boolean;
   abertoNoMobile: boolean;
   aoAlternarRecolhido: () => void;
@@ -20,7 +22,7 @@ interface MenuLateralProps {
 }
 
 export function MenuLateral({
-  perfil,
+  usuario,
   recolhido,
   abertoNoMobile,
   aoAlternarRecolhido,
@@ -29,7 +31,13 @@ export function MenuLateral({
   const nomeDoCondominio = useNomeDoCondominio();
   const menu = useRef<HTMLElement>(null);
   const botaoFechar = useRef<HTMLButtonElement>(null);
+  const [grupos, setGrupos] = useArmazenamentoLocal<GruposAbertos>(`${CHAVE_GRUPOS_DO_MENU}:${usuario.id}`, {});
   const IconeDeRecolher = recolhido ? PanelLeftOpen : PanelLeftClose;
+
+  const guardarGrupo = useCallback(
+    (rotulo: string, aberto: boolean) => setGrupos({ ...grupos, [rotulo]: aberto }),
+    [grupos, setGrupos],
+  );
 
   useEffect(() => {
     if (!abertoNoMobile) return;
@@ -75,12 +83,19 @@ export function MenuLateral({
         </div>
 
         <nav className={styles.nav}>
-          {navegacaoDoPerfil(perfil).map(({ titulo, itens }) => (
-            <div className={styles.section} key={titulo ?? 'inicio'}>
-              {titulo && !recolhido ? <p className={styles.sectionTitle}>{titulo}</p> : null}
-              {itens.map((item) => (
-                <ItemDoMenu key={item.destino} item={item} />
-              ))}
+          {navegacaoDoPerfil(usuario.perfil).map(({ grupo, itens }) => (
+            <div className={styles.section} key={grupo?.rotulo ?? itens[0]?.destino}>
+              {grupo ? (
+                <GrupoDoMenu
+                  grupo={grupo}
+                  itens={itens}
+                  recolhido={recolhido}
+                  guardados={grupos}
+                  aoGuardar={guardarGrupo}
+                />
+              ) : (
+                itens.map((item) => <ItemDoMenu key={item.destino} item={item} />)
+              )}
             </div>
           ))}
         </nav>
@@ -97,26 +112,5 @@ export function MenuLateral({
         </div>
       </aside>
     </>
-  );
-}
-
-function ItemDoMenu({ item: { rotulo, icone: Icone, destino, contagem } }: { item: ItemNavegacao }) {
-  const resumo = useResumo();
-  const valor = contagem ? resumo?.[contagem] : undefined;
-  const total = Array.isArray(valor) ? valor.length : valor;
-
-  return (
-    <NavLink
-      to={destino}
-      aria-label={total ? `${rotulo}, ${total}` : rotulo}
-      className={({ isActive }) => juntarClasses(styles.item, isActive && styles.itemActive)}
-    >
-      <Icone className={styles.itemIcon} size={18} strokeWidth={2} aria-hidden="true" />
-      <span className={styles.itemLabel}>{rotulo}</span>
-      {total ? <span className={styles.contagem}>{total}</span> : null}
-      <span className={styles.dica} aria-hidden="true">
-        {rotulo}
-      </span>
-    </NavLink>
   );
 }

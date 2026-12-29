@@ -50,7 +50,7 @@ export function LayoutAplicacao() {
           Pular para o conteúdo
         </a>
         <MenuLateral
-          perfil={usuario.perfil}
+          usuario={usuario}
           recolhido={recolhido}
           abertoNoMobile={menuAberto}
           aoAlternarRecolhido={() => setRecolhido(!recolhido)}

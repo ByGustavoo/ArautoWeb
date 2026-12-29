@@ -64,12 +64,6 @@
   gap: 2px;
 }
 
-.sectionTitle {
-  padding: 0 var(--space-3) var(--space-2);
-  font-size: var(--fs-xs);
-  color: var(--text-subtle);
-}
-
 .item {
   position: relative;
   isolation: isolate;
@@ -103,7 +97,8 @@
     background-color var(--duration-fast) var(--ease-out);
 }
 
-.item:focus-visible {
+.item:focus-visible,
+.child:focus-visible {
   outline-offset: -2px;
 }
 
@@ -179,6 +174,98 @@
   padding-inline: 0;
 }
 
+.chevron {
+  flex-shrink: 0;
+  color: var(--text-subtle);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.item[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.children {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-1) 0 var(--space-2) calc(var(--space-3) + 9px);
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--border);
+  animation: descer var(--duration-base) var(--ease-out);
+}
+
+.child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-size);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.childLabel {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.childActive {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.groupArea {
+  position: relative;
+}
+
+.flyout {
+  position: absolute;
+  top: -6px;
+  left: calc(100% + var(--space-3));
+  z-index: var(--z-popover);
+  width: 232px;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  outline: none;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  animation: sair-do-icone 160ms var(--ease-out);
+}
+
+.flyout:focus-visible {
+  outline: none;
+}
+
+.flyoutTitle {
+  padding: 6px var(--space-3) var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--text-subtle);
+}
+
+.collapsed .child .contagem {
+  position: static;
+  padding: 1px var(--space-2);
+  font-size: var(--fs-xs);
+}
+
+@keyframes descer {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes sair-do-icone {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
 .footer {
   display: flex;
   align-items: center;
@@ -225,7 +312,8 @@
   }
 
   .item:hover .itemIcon,
-  .item:hover .itemLabel {
+  .item:hover .itemLabel,
+  .child:hover .childLabel {
     transform: translateX(2px);
   }
 
@@ -234,6 +322,13 @@
     transform: scale(1.1);
   }
 
+  .child:hover {
+    color: var(--text);
+  }
+
+  .childActive:hover {
+    color: var(--accent);
+  }
 }
 
 @media (hover: none) {
@@ -253,7 +348,8 @@
   }
 
   .item:active .itemIcon,
-  .item:active .itemLabel {
+  .item:active .itemLabel,
+  .child:active .childLabel {
     transform: translateX(2px);
   }
 
@@ -262,6 +358,13 @@
     transform: scale(1.1);
   }
 
+  .child:active {
+    color: var(--text);
+  }
+
+  .childActive:active {
+    color: var(--accent);
+  }
 }
 
 .item:active::before,
@@ -367,6 +470,7 @@
   .item:hover::before,
   .item:hover .itemIcon,
   .item:hover .itemLabel,
+  .child:hover .childLabel,
   .collapsed .item:hover .itemIcon,
   .collapseButton::before,
   .collapseButton:active::before,

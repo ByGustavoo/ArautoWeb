@@ -253,6 +253,8 @@
 
 * **Menu por perfil:** as telas de gestão só aparecem e só abrem para o síndico.
 
+* **Grupos do menu:** Movimento e Gestão abrem e fecham, e o sistema lembra a escolha de cada pessoa. Fechado, o grupo mostra a soma dos avisos das telas de dentro; com o menu recolhido, o ícone abre a lista ao lado.
+
 <br>
 
 ## ⚙️ Pré-requisitos

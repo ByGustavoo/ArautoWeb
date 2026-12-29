@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  ArrowLeftRight,
   Building,
   Building2,
   ChartColumn,
@@ -9,6 +10,7 @@ import {
   LogIn,
   NotebookPen,
   Package,
+  Settings2,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -27,34 +29,33 @@ export interface ItemNavegacao {
 }
 
 export interface SecaoNavegacao {
-  titulo?: string;
+  grupo?: { rotulo: string; icone: LucideIcon; comecaAberto: boolean };
   itens: ItemNavegacao[];
 }
 
 const SECOES: SecaoNavegacao[] = [
   {
     itens: [
-      { rotulo: 'Dashboard', icone: LayoutDashboard, destino: caminhos.dashboard, soSindico: true },
       { rotulo: 'Portaria', icone: DoorOpen, destino: caminhos.portaria },
+      { rotulo: 'Dashboard', icone: LayoutDashboard, destino: caminhos.dashboard, soSindico: true },
     ],
   },
   {
-    titulo: 'Movimento',
+    grupo: { rotulo: 'Movimento', icone: ArrowLeftRight, comecaAberto: true },
     itens: [
       { rotulo: 'Entradas', icone: LogIn, destino: caminhos.entradas },
       { rotulo: 'Encomendas', icone: Package, destino: caminhos.encomendas, contagem: 'encomendasPendentes' },
-      { rotulo: 'Autorizações e bloqueios', icone: ShieldCheck, destino: caminhos.autorizacoes },
       { rotulo: 'Passagem de turno', icone: NotebookPen, destino: caminhos.passagemDeTurno, contagem: 'recadosNaoLidos' },
+      { rotulo: 'Autorizações e bloqueios', icone: ShieldCheck, destino: caminhos.autorizacoes },
     ],
   },
   {
-    titulo: 'Condomínio',
     itens: [
       { rotulo: 'Unidades e moradores', icone: Building2, destino: caminhos.unidades },
     ],
   },
   {
-    titulo: 'Gestão',
+    grupo: { rotulo: 'Gestão', icone: Settings2, comecaAberto: false },
     itens: [
       { rotulo: 'Relatórios', icone: ChartColumn, destino: caminhos.relatorios, soSindico: true },
       { rotulo: 'Registro de ações', icone: History, destino: caminhos.registroDeAcoes, soSindico: true },

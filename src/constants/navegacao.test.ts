@@ -10,10 +10,15 @@ it('mostra ao porteiro só o que ele pode abrir', () => {
     'Portaria',
     'Entradas',
     'Encomendas',
-    'Autorizações e bloqueios',
     'Passagem de turno',
+    'Autorizações e bloqueios',
     'Unidades e moradores',
   ]);
+});
+
+it('põe o nome mais curto antes do mais longo em cada parte do menu', () => {
+  const partes = navegacaoDoPerfil('SINDICO').map(({ itens }) => itens.map(({ rotulo }) => rotulo.length));
+  expect(partes).toEqual(partes.map((tamanhos) => [...tamanhos].sort((a, b) => a - b)));
 });
 
 it('mostra tudo ao síndico, menos a importação, que espera a Etapa 3', () => {
