@@ -31,15 +31,12 @@ const TELAS_DO_SINDICO = [
 ];
 
 export function RotasAplicacao() {
-  const { usuario, sessaoExpirada } = useSessao();
+  const { usuario } = useSessao();
   const inicio = usuario ? telaInicial(usuario.perfil) : caminhos.login;
-  const retorno = usuario && usuario.id === sessaoExpirada?.usuario.id ? sessaoExpirada.caminho : inicio;
 
   return (
     <Routes>
-      <Route path={caminhos.login} element={usuario ? <Navigate to={retorno} replace /> : <PaginaLogin />}>
-        <Route path={caminhos.pedirSenha} element={null} />
-      </Route>
+      <Route path={caminhos.login} element={usuario ? <Navigate to={inicio} replace /> : <PaginaLogin />} />
       <Route element={<LayoutAplicacao />}>
         <Route path={caminhos.portaria} element={<PaginaPortaria />} />
         <Route path={caminhos.consulta} element={<PaginaConsulta />} />

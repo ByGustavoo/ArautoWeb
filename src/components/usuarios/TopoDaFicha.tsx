@@ -16,7 +16,7 @@ export const TopoDaFicha = forwardRef<HTMLHeadingElement, { usuario: UsuarioDoSi
           <h2 ref={ref} tabIndex={-1}>
             {usuario ? usuario.nome : 'Novo usuário'}
           </h2>
-          <p>{usuario ? descreverOrigem(usuario, AGORA_FICTICIO) : 'A senha provisória aparece depois de criar'}</p>
+          <p>{usuario ? descreverOrigem(usuario, AGORA_FICTICIO) : 'Depois de criar, o nome aparece na tela de entrada'}</p>
         </div>
         {usuario ? (
           <span className={juntarClasses(styles.selo, usuario.ativo && styles.ativo)}>

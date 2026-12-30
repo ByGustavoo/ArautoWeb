@@ -28,7 +28,7 @@ export function PaginaNaoEncontrada() {
   const inicio = usuario ? telaInicial(usuario.perfil) : caminhos.login;
   const sugestao = usuario ? sugerirTela(pathname, telasDoPerfil(usuario.perfil)) : null;
   const irParaInicio = {
-    [caminhos.login]: { rotulo: 'Ir para o Login', icone: LogIn },
+    [caminhos.login]: { rotulo: 'Escolher quem está entrando', icone: LogIn },
     [caminhos.portaria]: { rotulo: 'Ir para a Portaria', icone: DoorOpen },
     [caminhos.dashboard]: { rotulo: 'Ir para o Dashboard', icone: LayoutDashboard },
   }[inicio];

@@ -11,9 +11,9 @@ import {
 } from './passagemDeTurnoService';
 import { buscarResumoDaPortaria } from './portariaService';
 
-const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
-const joana = { id: IDS_FICTICIOS.joana, nome: 'Joana Melo', usuario: 'joana.melo', perfil: 'PORTEIRO', cargo: 'Porteira', turno: null } as const;
-const helena = { id: IDS_FICTICIOS.helena, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
+const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
+const joana = { id: IDS_FICTICIOS.joana, nome: 'Joana Melo', perfil: 'PORTEIRO', cargo: 'Porteira', turno: null } as const;
+const helena = { id: IDS_FICTICIOS.helena, nome: 'Helena Prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
 
 it('traz os números do turno e só os resolvidos dos últimos 7 dias', async () => {
   const passagem = await buscarPassagemDeTurno(marcos);
@@ -50,24 +50,27 @@ it('escreve, resolve e reabre um recado, guardando quem fez', async () => {
   expect(REGISTROS_DA_SESSAO.reaberturas).toMatchObject([{ idRecado: 7, por: 'Marcos Ribeiro' }]);
 });
 
-it('só quem está no turno passa, e o próximo recebe os recados em aberto', async () => {
-  await expect(passarTurno(helena)).rejects.toThrow('Só quem está no turno pode passar.');
-  await expect(passarTurno(joana)).rejects.toThrow();
+it('só quem está na portaria passa, e só para outro porteiro que possa entrar', async () => {
+  const { quemPodeAssumir } = await buscarPassagemDeTurno(marcos);
+  expect(quemPodeAssumir.map(({ nome }) => nome)).toEqual(['Joana Melo', 'Antônio Farias']);
 
-  expect(await passarTurno(marcos)).toEqual({
-    em: '2026-12-26T14:32',
-    proximoPorteiro: { nome: 'Joana Melo', usuario: 'joana.melo' },
-  });
-  await expect(passarTurno(marcos)).rejects.toThrow();
+  await expect(passarTurno(helena, joana.id)).rejects.toThrow('Só quem está na portaria');
+  await expect(passarTurno(joana, marcos.id)).rejects.toThrow('Só quem está na portaria');
+  for (const id of [marcos.id, helena.id, IDS_FICTICIOS.otto, 'ninguem']) {
+    await expect(passarTurno(marcos, id)).rejects.toThrow('Escolha um porteiro');
+  }
+  expect(REGISTROS_DA_SESSAO.trocasDeTurno).toEqual([]);
+});
+
+it('quem assume recebe os recados em aberto e começa os números do zero', async () => {
+  await passarTurno(marcos, joana.id);
+  await expect(passarTurno(marcos, joana.id)).rejects.toThrow();
+  expect(REGISTROS_DA_SESSAO.trocasDeTurno).toEqual([
+    { de: 'Marcos Ribeiro', para: 'Joana Melo', por: 'Marcos Ribeiro', em: '2026-12-26T14:32' },
+  ]);
 
   const recebida = await buscarPassagemDeTurno(joana);
-  expect(recebida.turno).toEqual({
-    idPorteiro: IDS_FICTICIOS.joana,
-    porteiro: 'Joana Melo',
-    inicio: '2026-12-26T14:32',
-    fim: '2026-12-27T06:00',
-    proximoPorteiro: 'Marcos Ribeiro',
-  });
+  expect(recebida.turno).toEqual({ idPorteiro: joana.id, porteiro: 'Joana Melo', inicio: '2026-12-26T14:32' });
   expect(recebida.emAberto).toHaveLength(4);
   expect(recebida.emAberto.filter(({ lido }) => !lido)).toHaveLength(3);
   expect(recebida.numeros.entradas).toBe(0);

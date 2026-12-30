@@ -15,136 +15,6 @@
   padding: var(--space-8);
 }
 
-.formulario {
-  display: flex;
-  flex-direction: column;
-  gap: 19px;
-  width: 100%;
-  max-width: 400px;
-  padding-bottom: 3px;
-}
-
-.abertura {
-  margin-block: var(--space-4) var(--space-2);
-  text-align: center;
-}
-
-.titulo {
-  font-size: 1.5rem;
-  line-height: 1.15;
-}
-
-.titulo:focus {
-  outline: none;
-}
-
-.condominio {
-  min-height: 1lh;
-  margin-top: var(--space-2);
-  font-size: var(--fs-md);
-  text-wrap: balance;
-  color: var(--text-muted);
-}
-
-.condominio strong {
-  font-weight: 600;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.ajuda {
-  font-size: 0.9375rem;
-  text-align: center;
-  text-wrap: balance;
-  color: var(--text-muted);
-}
-
-.ajuda:has(.pedir) {
-  margin-bottom: 2px;
-}
-
-.ajuda:has(.voltar) {
-  margin-bottom: -2px;
-}
-
-.pedir,
-.voltar {
-  padding-block: 12px;
-  border-radius: var(--radius-xs);
-  font-weight: 500;
-  color: var(--accent);
-}
-
-.pedir {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.voltar {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-block: -12px;
-}
-
-.passos {
-  margin: 0;
-  padding: 4px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  list-style: none;
-}
-
-.passos li {
-  display: flex;
-  gap: 14px;
-  padding-block: 14px;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-
-.passos li + li {
-  border-top: 1px solid var(--border);
-}
-
-.passos strong {
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.numero {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background-color: var(--accent-soft);
-  font-family: var(--font-figure);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.entrar {
-  margin-top: 19px;
-}
-
-.entrar svg {
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.entrar:active:not([aria-disabled='true']) {
-  scale: 0.985;
-}
-
-.recusado {
-  animation: recusar 380ms ease-in-out;
-}
-
 .cena {
   position: sticky;
   top: 0;
@@ -157,55 +27,13 @@
   right: 20px;
 }
 
-[data-momento='chegando'] .formulario > :nth-child(n + 3) {
-  animation: bloco-entrar 680ms var(--ease-out) backwards;
-}
-
-[data-momento='chegando'] .condominio {
-  --inicio-das-palavras: 1020ms;
-}
-
-[data-momento='chegando'] .formulario > :nth-child(3) {
-  animation-delay: 1080ms;
-}
-
-[data-momento='chegando'] .formulario > :nth-child(4) {
-  animation-delay: 1160ms;
-}
-
-[data-momento='chegando'] .formulario > :nth-child(5) {
-  animation-delay: 1240ms;
-}
-
-[data-momento='chegando'] .formulario > :nth-child(n + 6) {
-  animation-delay: 1320ms;
-}
-
 .tela[data-momento='saindo'] {
   overflow: clip;
   pointer-events: none;
 }
 
-[data-momento='saindo'] .condominio,
-[data-momento='saindo'] .formulario > :nth-child(n + 3),
 [data-momento='saindo'] .tema {
-  animation: bloco-sair 340ms var(--ease-in) var(--espera-da-saida) forwards;
-}
-
-[data-momento='saindo'] .formulario > :nth-child(5) {
-  animation-delay: calc(var(--espera-da-saida) + 30ms);
-}
-
-[data-momento='saindo'] .formulario > :nth-child(4) {
-  animation-delay: calc(var(--espera-da-saida) + 60ms);
-}
-
-[data-momento='saindo'] .formulario > :nth-child(3) {
-  animation-delay: calc(var(--espera-da-saida) + 90ms);
-}
-
-[data-momento='saindo'] .condominio {
-  animation-delay: calc(var(--espera-da-saida) + 120ms);
+  animation: tema-sair 340ms var(--ease-in) var(--espera-da-saida) forwards;
 }
 
 [data-momento='saindo'] .cena {
@@ -218,54 +46,10 @@
   }
 }
 
-@keyframes bloco-entrar {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-    clip-path: inset(-8px 100% -8px -8px);
-  }
-
-  35% {
-    opacity: 1;
-  }
-
-  to {
-    clip-path: inset(-8px);
-  }
-}
-
-@keyframes recusar {
-  20%,
-  60% {
-    translate: -5px;
-  }
-
-  40%,
-  80% {
-    translate: 5px;
-  }
-}
-
-@keyframes bloco-sair {
+@keyframes tema-sair {
   to {
     opacity: 0;
     transform: translateY(-12px) scale(0.98);
-    filter: blur(3px);
-  }
-}
-
-@media (hover: hover) {
-  .entrar:hover:not([aria-disabled='true']) svg {
-    transform: translateX(4px);
-  }
-
-  .pedir:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  .voltar:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 }
 
@@ -282,19 +66,5 @@
 @media (max-width: 600px) {
   .painel {
     padding: 32px 24px;
-  }
-}
-
-@media (max-height: 680px) {
-  .entrar {
-    margin-top: 11px;
-  }
-
-  .formulario {
-    gap: 14px;
-  }
-
-  .abertura {
-    margin-block: 0;
   }
 }

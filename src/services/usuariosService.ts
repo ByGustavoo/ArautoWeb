@@ -1,28 +1,24 @@
-import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
+import { REGISTROS_DA_SESSAO, guardarCadastro } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import type { UsuarioGuardado } from '@/mocks/usuarios';
-import { cargoDo, ehSindico, gerarSenha, lerUsuario, ordenarUsuarios, validarUsuario } from '@/regras/usuarios';
+import { cargoDo, ehSindico, lerUsuario, ordenarUsuarios, validarUsuario } from '@/regras/usuarios';
 import type {
   GuardarUsuarioRequestDTO,
-  SenhaProvisoriaResponseDTO,
   UsuarioDoSistemaResponseDTO,
   UsuarioResponseDTO,
   UsuariosDoSistemaResponseDTO,
 } from '@/types/dto/usuario';
-import { tirarDoTurno, trocarNomeNoTurno } from './passagemDeTurnoService';
-import { esquecerPedidoDeSenha, listarPedidosDeSenha } from './pedidosDeSenhaService';
+import { tirarDaPortaria, trocarNomeNoTurno } from './passagemDeTurnoService';
 
 const DEMORA_FICTICIA_MS = 150;
 
 const esperar = () => new Promise((concluir) => setTimeout(concluir, DEMORA_FICTICIA_MS));
 
-const sortear = (limite: number) => (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % limite;
-
 function exigirSindico(usuario: UsuarioResponseDTO): void {
   if (!ehSindico(usuario)) throw new Error('Só o síndico pode ver e mudar os usuários.');
 }
 
-function semSenha({ senha: _senha, senhaProvisoria: _provisoria, nomesAnteriores: _nomes, ...dados }: UsuarioGuardado): UsuarioDoSistemaResponseDTO {
+function paraResposta({ nomesAnteriores: _nomes, ...dados }: UsuarioGuardado): UsuarioDoSistemaResponseDTO {
   return dados;
 }
 
@@ -42,6 +38,7 @@ function trocar(idUsuario: string, mudanca: Partial<UsuarioGuardado>): UsuarioGu
   const trocado = { ...achar(idUsuario), ...mudanca };
   const sessao = REGISTROS_DA_SESSAO;
   sessao.usuarios = sessao.usuarios.map((usuario) => (usuario.id === idUsuario ? trocado : usuario));
+  guardarCadastro();
   return trocado;
 }
 
@@ -59,13 +56,13 @@ export async function buscarUsuarios(autor: UsuarioResponseDTO): Promise<Usuario
   await esperar();
   exigirSindico(autor);
   const { usuarios, turno } = REGISTROS_DA_SESSAO;
-  return { usuarios: ordenarUsuarios(usuarios).map(semSenha), turnoAtual: turno, pedidosDeSenha: listarPedidosDeSenha() };
+  return { usuarios: ordenarUsuarios(usuarios).map(paraResposta), turnoAtual: turno };
 }
 
 export async function criarUsuario(
   dados: GuardarUsuarioRequestDTO,
   autor: UsuarioResponseDTO,
-): Promise<SenhaProvisoriaResponseDTO> {
+): Promise<UsuarioDoSistemaResponseDTO> {
   await esperar();
   exigirSindico(autor);
   conferir(dados, null);
@@ -78,13 +75,12 @@ export async function criarUsuario(
     cadastro: { por: autor.nome, em: AGORA_FICTICIO },
     desativacao: null,
     ultimoAcesso: null,
-    senha: gerarSenha(sortear),
-    senhaProvisoria: true,
     nomesAnteriores: [],
   };
   REGISTROS_DA_SESSAO.usuarios = [...usuarios, criado];
+  guardarCadastro();
   anotar('Criou o usuário de', criado.nome, autor);
-  return { idUsuario: criado.id, senha: criado.senha };
+  return paraResposta(criado);
 }
 
 export async function editarUsuario(
@@ -106,31 +102,11 @@ export async function editarUsuario(
       ? [...atual.nomesAnteriores.filter((nome) => nome !== dados.nome), atual.nome]
       : atual.nomesAnteriores,
   });
-  if (mudouONome) trocarNomeNoTurno(atual.nome, editado.nome);
-  if (atual.perfil === 'PORTEIRO' && editado.perfil !== 'PORTEIRO') tirarDoTurno(editado, autor.nome);
+  if (mudouONome) trocarNomeNoTurno(editado);
+  if (ehSindico(editado)) tirarDaPortaria(editado);
+  guardarCadastro();
   anotar('Editou o usuário de', editado.nome, autor);
-  return semSenha(editado);
-}
-
-export async function gerarNovaSenha(
-  idUsuario: string,
-  autor: UsuarioResponseDTO,
-): Promise<SenhaProvisoriaResponseDTO> {
-  await esperar();
-  exigirSindico(autor);
-  const { nome } = acharAtivo(idUsuario);
-  const { senha } = trocar(idUsuario, { senha: gerarSenha(sortear), senhaProvisoria: true });
-  esquecerPedidoDeSenha(idUsuario);
-  anotar('Gerou uma nova senha para', nome, autor);
-  return { idUsuario, senha };
-}
-
-export async function dispensarPedidoDeSenha(idUsuario: string, autor: UsuarioResponseDTO): Promise<void> {
-  await esperar();
-  exigirSindico(autor);
-  const { nome } = acharAtivo(idUsuario);
-  esquecerPedidoDeSenha(idUsuario);
-  anotar('Dispensou o pedido de senha de', nome, autor);
+  return paraResposta(editado);
 }
 
 export async function desativarUsuario(idUsuario: string, autor: UsuarioResponseDTO): Promise<void> {
@@ -138,26 +114,16 @@ export async function desativarUsuario(idUsuario: string, autor: UsuarioResponse
   exigirSindico(autor);
   if (idUsuario === autor.id) throw new Error('Você não pode desativar o próprio acesso.');
   const usuario = acharAtivo(idUsuario);
+  tirarDaPortaria(usuario);
   trocar(idUsuario, { ativo: false, desativacao: { por: autor.nome, em: AGORA_FICTICIO } });
-  esquecerPedidoDeSenha(idUsuario);
-  tirarDoTurno(usuario, autor.nome);
   anotar('Desativou o acesso de', usuario.nome, autor);
 }
 
-export async function reativarUsuario(
-  idUsuario: string,
-  autor: UsuarioResponseDTO,
-): Promise<SenhaProvisoriaResponseDTO> {
+export async function reativarUsuario(idUsuario: string, autor: UsuarioResponseDTO): Promise<void> {
   await esperar();
   exigirSindico(autor);
   const { nome, ativo } = achar(idUsuario);
   if (ativo) throw new Error('O usuário já está ativo.');
-  const { senha } = trocar(idUsuario, {
-    ativo: true,
-    desativacao: null,
-    senha: gerarSenha(sortear),
-    senhaProvisoria: true,
-  });
+  trocar(idUsuario, { ativo: true, desativacao: null });
   anotar('Reativou o acesso de', nome, autor);
-  return { idUsuario, senha };
 }

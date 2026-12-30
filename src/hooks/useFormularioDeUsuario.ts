@@ -18,7 +18,7 @@ export function useFormularioDeUsuario(
   const tentar = (campo: CampoDoUsuario) => setTentou((atual) => ({ ...atual, [campo]: true }));
 
   const conferir = (): boolean => {
-    setTentou({ nome: true, usuario: true, inicio: true, fim: true });
+    setTentou({ nome: true, inicio: true, fim: true });
     const primeiro = CAMPOS_DO_USUARIO.find((campo) => erros[campo]);
     if (primeiro) document.getElementById(idDe(primeiro))?.focus();
     return !primeiro;

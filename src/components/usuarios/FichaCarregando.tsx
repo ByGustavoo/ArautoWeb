@@ -1,8 +1,6 @@
 import { Osso } from '@/components/ui/Esqueleto';
 import styles from './Usuarios.module.css';
 
-const CAMPOS = ['Nome completo', 'Usuário'];
-
 export function FichaCarregando() {
   return (
     <div className={styles.ficha}>
@@ -18,13 +16,9 @@ export function FichaCarregando() {
         </div>
         <Osso largura={52} altura={22} />
       </header>
-      <div className={styles.dupla}>
-        {CAMPOS.map((campo) => (
-          <div key={campo} className={styles.grupo}>
-            <span className={styles.rotulo}>{campo}</span>
-            <Osso largura="100%" altura={46} />
-          </div>
-        ))}
+      <div className={styles.grupo}>
+        <span className={styles.rotulo}>Nome completo</span>
+        <Osso largura="100%" altura={46} />
       </div>
       <div className={styles.grupo}>
         <span className={styles.rotulo}>Perfil</span>

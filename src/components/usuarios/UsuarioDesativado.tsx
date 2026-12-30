@@ -27,21 +27,15 @@ export function UsuarioDesativado({ usuario, focarAoAbrir, aoReativar }: Usuario
   return (
     <div className={styles.ficha}>
       <TopoDaFicha ref={titulo} usuario={usuario} />
-      <dl className={styles.dupla}>
-        <div className={styles.fixo}>
-          <dt>Nome completo</dt>
-          <dd>{usuario.nome}</dd>
-        </div>
-        <div className={styles.fixo}>
-          <dt>Usuário</dt>
-          <dd>{usuario.usuario}</dd>
-        </div>
+      <dl className={styles.fixo}>
+        <dt>Nome completo</dt>
+        <dd>{usuario.nome}</dd>
       </dl>
       <div className={styles.caixa}>
         <div>
           <strong>{nome} não entra no sistema</strong>
           <p>
-            Para voltar, reative e entregue uma senha nova. O perfil continua {cargoDo(usuario.perfil)}, e o que {nome} fez continua
+            Para voltar, é só reativar. O perfil continua {cargoDo(usuario.perfil)}, e o que {nome} fez continua
             em Quem fez o quê.
           </p>
         </div>

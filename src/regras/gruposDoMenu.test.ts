@@ -14,16 +14,15 @@ const item = (contagem?: ItemNavegacao['contagem']): ItemNavegacao => ({
 const resumo = {
   encomendasPendentes: 14,
   recadosNaoLidos: 1,
-  pedidosDeSenha: [{}, {}],
 } as unknown as ResumoPortariaResponseDTO;
 
 it('soma no grupo os avisos das telas de dentro', () => {
   expect(contarAvisos(resumo, [item(), item('encomendasPendentes'), item('recadosNaoLidos')])).toBe(15);
-  expect(contarAvisos(resumo, [item('pedidosDeSenha')])).toBe(2);
+  expect(contarAvisos(resumo, [item('recadosNaoLidos')])).toBe(1);
 });
 
 it('não mostra aviso enquanto o resumo não chegou', () => {
-  expect(contarAvisos(null, [item('encomendasPendentes'), item('pedidosDeSenha')])).toBe(0);
+  expect(contarAvisos(null, [item('encomendasPendentes'), item('recadosNaoLidos')])).toBe(0);
 });
 
 it('abre de início o grupo do dia a dia e o que tem a tela atual', () => {

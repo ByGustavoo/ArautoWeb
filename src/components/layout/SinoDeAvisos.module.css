@@ -77,21 +77,6 @@
   border-top: 1px solid var(--border);
 }
 
-.pedido {
-  gap: 14px;
-  background-color: var(--warning-soft);
-}
-
-.pedido > svg {
-  flex-shrink: 0;
-  color: var(--warning);
-}
-
-.pessoa {
-  font-size: var(--fs-base);
-  font-weight: 600;
-}
-
 .texto {
   flex: 1;
   min-width: 0;

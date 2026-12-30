@@ -24,7 +24,7 @@ export interface ItemNavegacao {
   icone: LucideIcon;
   destino: string;
   soSindico?: boolean;
-  contagem?: keyof Pick<ResumoPortariaResponseDTO, 'encomendasPendentes' | 'recadosNaoLidos' | 'pedidosDeSenha'>;
+  contagem?: keyof Pick<ResumoPortariaResponseDTO, 'encomendasPendentes' | 'recadosNaoLidos'>;
 }
 
 export interface SecaoNavegacao {
@@ -56,8 +56,8 @@ const SECOES: SecaoNavegacao[] = [
   {
     grupo: { rotulo: 'Só do síndico', icone: Settings2, comecaAberto: false },
     itens: [
+      { rotulo: 'Usuários', icone: Users, destino: caminhos.usuarios, soSindico: true },
       { rotulo: 'Quem fez o quê', icone: History, destino: caminhos.registroDeAcoes, soSindico: true },
-      { rotulo: 'Usuários e senhas', icone: Users, destino: caminhos.usuarios, soSindico: true, contagem: 'pedidosDeSenha' },
       { rotulo: 'Nome do condomínio', icone: Building, destino: caminhos.condominio, soSindico: true },
     ],
   },

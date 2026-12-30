@@ -1,7 +1,6 @@
 import type { EscreverRecadoRequestDTO, PassagemDeTurnoResponseDTO } from '@/types/dto/passagemDeTurno';
 import type { CategoriaRecado, RecadoResponseDTO, TurnoResponseDTO } from '@/types/dto/portaria';
-import { diasEntre, formatarHoraCurta } from '@/utils/datas';
-import { calcularAndamento, descreverTempoRestante } from './turno';
+import { diasEntre, formatarHora, formatarMomento } from '@/utils/datas';
 
 export const DIAS_DOS_RESOLVIDOS = 7;
 export const TAMANHO_MAXIMO_DO_RECADO = 200;
@@ -43,16 +42,18 @@ export function primeiroNome(nome: string): string {
   return nome.trim().split(/\s+/)[0] ?? nome;
 }
 
-export function descreverTurno({ porteiro, inicio, fim, proximoPorteiro }: TurnoResponseDTO): string {
-  const atual = `${porteiro}, ${formatarHoraCurta(inicio)} às ${formatarHoraCurta(fim)}.`;
-  return proximoPorteiro ? `${atual} ${proximoPorteiro} assume às ${formatarHoraCurta(fim)}.` : atual;
+export function descreverTurno(turno: TurnoResponseDTO | null, agora: string): string {
+  if (!turno) return 'Ninguém está na portaria agora.';
+  const { porteiro, inicio } = turno;
+  const hora = formatarHora(inicio);
+  const desde = diasEntre(inicio, agora) === 0 ? `${hora.startsWith('01') ? 'a' : 'as'} ${hora}` : formatarMomento(inicio, agora);
+  return `${porteiro} está na portaria desde ${desde}`;
 }
 
-export function descreverFimDoTurno({ inicio, fim }: TurnoResponseDTO, agora: string): string {
-  const { minutosRestantes } = calcularAndamento(inicio, fim, agora);
-  const hora = formatarHoraCurta(fim);
-  if (minutosRestantes <= 0) return `Seu turno acabou às ${hora}.`;
-  return `Seu turno vai até as ${hora}, ${descreverTempoRestante(minutosRestantes).toLowerCase()}.`;
+export function explicarQuemPassa(turno: TurnoResponseDTO | null): string {
+  return turno
+    ? `Só quem está na portaria pode passar o turno. Agora é ${turno.porteiro}.`
+    : 'Ninguém está na portaria agora. O turno começa quando um porteiro entrar.';
 }
 
 type Pendencias = Pick<

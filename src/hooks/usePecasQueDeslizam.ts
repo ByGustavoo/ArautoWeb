@@ -6,7 +6,7 @@ const CURVA = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 function nomeDaPeca(peca: HTMLElement, indice: number): string {
   if (indice === 0) return 'marca';
-  return peca.querySelector('input')?.name || peca.tagName;
+  return peca.dataset.peca ?? peca.tagName;
 }
 
 function deslocamentoAtual(peca: HTMLElement): number {
@@ -65,7 +65,7 @@ export function usePecasQueDeslizam<Elemento extends HTMLElement>(parado: boolea
           return;
         }
         const distancia = anterior + deslocamentoAtual(peca) - peca.offsetTop;
-        const mudaDeTexto = trocouDeTela && nome !== 'marca' && nome !== 'usuario';
+        const mudaDeTexto = trocouDeTela && nome !== 'marca';
         if (Math.abs(distancia) < 1 && !mudaDeTexto) return;
         peca.animate(
           [{ transform: `translateY(${distancia}px)`, ...(mudaDeTexto ? { opacity: 0 } : {}) }, { transform: 'none' }],

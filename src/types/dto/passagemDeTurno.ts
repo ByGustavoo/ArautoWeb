@@ -1,4 +1,5 @@
 import type { CategoriaRecado, RecadoResponseDTO, TurnoResponseDTO } from './portaria';
+import type { QuemPodeEntrarResponseDTO } from './sessao';
 
 export interface RecadoResolvidoResponseDTO extends RecadoResponseDTO {
   resolucao: { por: string; em: string };
@@ -12,7 +13,8 @@ export interface NumerosDoTurnoResponseDTO {
 }
 
 export interface PassagemDeTurnoResponseDTO {
-  turno: TurnoResponseDTO;
+  turno: TurnoResponseDTO | null;
+  quemPodeAssumir: QuemPodeEntrarResponseDTO[];
   numeros: NumerosDoTurnoResponseDTO;
   emAberto: RecadoResponseDTO[];
   resolvidos: RecadoResolvidoResponseDTO[];
@@ -24,9 +26,4 @@ export interface PassagemDeTurnoResponseDTO {
 export interface EscreverRecadoRequestDTO {
   texto: string;
   categoria: CategoriaRecado;
-}
-
-export interface TurnoPassadoResponseDTO {
-  em: string;
-  proximoPorteiro: { nome: string; usuario: string } | null;
 }

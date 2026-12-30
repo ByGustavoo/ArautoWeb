@@ -8,33 +8,27 @@ import type {
 import { capitalizarNome } from '@/utils/capitalizarNome';
 import { diasEntre, escreverDia, formatarData, formatarHora, formatarHoraCurta } from '@/utils/datas';
 import { mesmoNome } from '@/utils/mesmaPessoa';
-import { normalizarTexto } from '@/utils/normalizarTexto';
 import { primeiroNome } from './passagemDeTurno';
 
 export const TURNOS_PRONTOS = ['06h às 18h', '18h às 06h'] as const;
-export const TAMANHO_MAXIMO_DO_USUARIO = 40;
-export const TAMANHO_MINIMO_DA_SENHA = 8;
-export const TAMANHO_MAXIMO_DA_SENHA = 72;
 
 export type OpcaoDeTurno = 'SEM_HORARIO' | 'OUTRO' | (typeof TURNOS_PRONTOS)[number];
 
 export interface FormularioDeUsuario {
   nome: string;
-  usuario: string;
   perfil: PerfilUsuario;
   turno: OpcaoDeTurno;
   inicio: string;
   fim: string;
 }
 
-export type CampoDoUsuario = 'nome' | 'usuario' | 'inicio' | 'fim';
+export type CampoDoUsuario = 'nome' | 'inicio' | 'fim';
 export type ErrosDoUsuario = Partial<Record<CampoDoUsuario, string>>;
 
-export const CAMPOS_DO_USUARIO: CampoDoUsuario[] = ['nome', 'usuario', 'inicio', 'fim'];
+export const CAMPOS_DO_USUARIO: CampoDoUsuario[] = ['nome', 'inicio', 'fim'];
 
 export const USUARIO_VAZIO: FormularioDeUsuario = {
   nome: '',
-  usuario: '',
   perfil: 'PORTEIRO',
   turno: 'SEM_HORARIO',
   inicio: '',
@@ -76,15 +70,6 @@ export function descreverOrigem(
   return `${desativacao ? 'Acesso desativado' : 'Cadastro feito'}${por ? ` por ${por}` : ''} ${escreverDia(em, agora)}`;
 }
 
-export function sugerirUsuario(nome: string): string {
-  const partes = normalizarTexto(nome)
-    .split(/\s+/)
-    .map((parte) => parte.replace(/[^a-z0-9]/g, ''))
-    .filter(Boolean);
-  const ultima = partes.length > 1 ? partes[partes.length - 1] : null;
-  return [partes[0], ultima].filter(Boolean).join('.').slice(0, TAMANHO_MAXIMO_DO_USUARIO);
-}
-
 export function mascararHora(texto: string): string {
   const digitos = texto.replace(/\D/g, '').slice(0, 4);
   return digitos.length > 2 ? `${digitos.slice(0, 2)}:${digitos.slice(2)}` : digitos;
@@ -108,16 +93,22 @@ export function lerTurno(turno: string | null): Pick<FormularioDeUsuario, 'turno
   return { turno: 'OUTRO', inicio, fim };
 }
 
-export function lerUsuario({ nome, usuario, perfil, turno }: UsuarioResponseDTO): FormularioDeUsuario {
-  return { nome, usuario, perfil, ...lerTurno(turno) };
+export function lerUsuario({ nome, perfil, turno }: UsuarioResponseDTO): FormularioDeUsuario {
+  return { nome, perfil, ...lerTurno(turno) };
 }
 
-export interface UsuarioConhecido extends Pick<UsuarioDoSistemaResponseDTO, 'id' | 'nome' | 'usuario'> {
+export interface UsuarioConhecido extends Pick<UsuarioDoSistemaResponseDTO, 'id' | 'nome'> {
   nomesAnteriores?: string[];
 }
 
+export function validarNomeDaPessoa(nome: string): string | null {
+  if (!nome.trim()) return 'Informe o nome completo.';
+  if (nome.trim().split(/\s+/).length < 2) return 'Informe também o sobrenome.';
+  return null;
+}
+
 export function validarUsuario(
-  { nome, usuario, perfil, turno, inicio, fim }: FormularioDeUsuario,
+  { nome, perfil, turno, inicio, fim }: FormularioDeUsuario,
   usuarios: readonly UsuarioConhecido[],
   idAtual: string | null,
 ): ErrosDoUsuario {
@@ -126,17 +117,9 @@ export function validarUsuario(
   const comEsteNome = outros.some((outro) =>
     [outro.nome, ...(outro.nomesAnteriores ?? [])].some((usado) => mesmoNome(usado.trim(), nome.trim())),
   );
-  if (!nome.trim()) erros.nome = 'Informe o nome completo.';
-  else if (nome.trim().split(/\s+/).length < 2) erros.nome = 'Informe também o sobrenome.';
+  const erroNoNome = validarNomeDaPessoa(nome);
+  if (erroNoNome) erros.nome = erroNoNome;
   else if (comEsteNome) erros.nome = 'Já existe alguém com este nome.';
-
-  const digitado = usuario.trim().toLowerCase();
-  const dono = outros.find((outro) => outro.usuario === digitado);
-  if (!digitado) erros.usuario = 'Informe o usuário.';
-  else if (!/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(digitado)) erros.usuario = 'Use letras sem acento, números e ponto.';
-  else if (digitado.length < 3) erros.usuario = 'Use pelo menos 3 letras.';
-  else if (digitado.length > TAMANHO_MAXIMO_DO_USUARIO) erros.usuario = `Use até ${TAMANHO_MAXIMO_DO_USUARIO} letras.`;
-  else if (dono) erros.usuario = `Já é de ${dono.nome}`;
 
   if (perfil === 'PORTEIRO' && turno === 'OUTRO') {
     const [comeco, termino] = [completarHora(inicio), completarHora(fim)];
@@ -149,7 +132,6 @@ export function validarUsuario(
 
 export function prepararUsuario({
   nome,
-  usuario,
   perfil,
   turno,
   inicio,
@@ -158,15 +140,14 @@ export function prepararUsuario({
   const horario = turno === 'OUTRO' ? `${encurtar(inicio)} às ${encurtar(fim)}` : turno;
   return {
     nome: capitalizarNome(nome),
-    usuario: usuario.trim().toLowerCase(),
     perfil,
     turno: perfil === 'SINDICO' || turno === 'SEM_HORARIO' ? null : horario,
   };
 }
 
 export function mudouUsuario(formulario: FormularioDeUsuario, atual: UsuarioResponseDTO): boolean {
-  const { nome, usuario, perfil, turno } = prepararUsuario(formulario);
-  return nome !== atual.nome || usuario !== atual.usuario || perfil !== atual.perfil || turno !== atual.turno;
+  const { nome, perfil, turno } = prepararUsuario(formulario);
+  return nome !== atual.nome || perfil !== atual.perfil || turno !== atual.turno;
 }
 
 export function cargoDo(perfil: PerfilUsuario, cargoAtual?: string): string {
@@ -174,43 +155,9 @@ export function cargoDo(perfil: PerfilUsuario, cargoAtual?: string): string {
   return (cargoAtual?.endsWith('a') ? feminino : masculino) as string;
 }
 
-export function descreverSaidaDoTurno(
+export function descreverSaidaDaPortaria(
   { id, nome }: Pick<UsuarioResponseDTO, 'id' | 'nome'>,
-  { idPorteiro, fim, proximoPorteiro }: TurnoResponseDTO,
-  verbo: 'desativar' | 'salvar',
+  turno: TurnoResponseDTO | null,
 ): string | null {
-  const hora = formatarHoraCurta(fim);
-  if (idPorteiro === id) {
-    const depois = proximoPorteiro ? `Ao ${verbo}, ${proximoPorteiro} assume agora.` : 'Combine quem fica no lugar.';
-    return `${primeiroNome(nome)} está no turno até as ${hora}. ${depois}`;
-  }
-  return proximoPorteiro === nome
-    ? `${primeiroNome(nome)} assume o turno hoje, às ${hora}. Combine quem fica no lugar.`
-    : null;
-}
-
-const PALAVRAS_DA_SENHA = [
-  'portao', 'jardim', 'janela', 'varanda', 'escada', 'quintal', 'piscina', 'garagem',
-  'telhado', 'chave', 'praca', 'muro', 'parque', 'ponte', 'lago', 'vento',
-];
-
-export function gerarSenha(sortear: (limite: number) => number): string {
-  const palavra = PALAVRAS_DA_SENHA[sortear(PALAVRAS_DA_SENHA.length)] ?? 'portao';
-  return `${palavra}-${String(sortear(10_000)).padStart(4, '0')}`;
-}
-
-export interface FormularioDeSenha {
-  novaSenha: string;
-  repetida: string;
-}
-
-export type ErrosDaSenha = Partial<Record<keyof FormularioDeSenha, string>>;
-
-export function validarNovaSenha({ novaSenha, repetida }: FormularioDeSenha, senhaProvisoria: string): ErrosDaSenha {
-  if (novaSenha.trim().length < TAMANHO_MINIMO_DA_SENHA) {
-    return { novaSenha: `Use pelo menos ${TAMANHO_MINIMO_DA_SENHA} caracteres.` };
-  }
-  if (new TextEncoder().encode(novaSenha).length > TAMANHO_MAXIMO_DA_SENHA) return { novaSenha: `Use até ${TAMANHO_MAXIMO_DA_SENHA} caracteres.` };
-  if (novaSenha === senhaProvisoria) return { novaSenha: 'Use uma diferente da provisória.' };
-  return repetida === novaSenha ? {} : { repetida: 'As senhas não são iguais.' };
+  return turno?.idPorteiro === id ? `${primeiroNome(nome)} está na portaria agora. Combine quem fica no lugar.` : null;
 }

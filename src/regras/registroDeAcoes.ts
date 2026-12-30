@@ -1,7 +1,7 @@
 import type { BloqueioResponseDTO } from '@/types/dto/consulta';
 import type { RetiradaResponseDTO } from '@/types/dto/encomendas';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
-import type { AutorizacaoResponseDTO, EncomendaResponseDTO, RecadoResponseDTO, TurnoResponseDTO } from '@/types/dto/portaria';
+import type { AutorizacaoResponseDTO, EncomendaResponseDTO, RecadoResponseDTO } from '@/types/dto/portaria';
 import type {
   AcaoResponseDTO,
   MudancaImportadaResponseDTO,
@@ -84,7 +84,7 @@ export interface FontesDoRegistro {
   entradas: readonly RegistroDeEntradaResponseDTO[];
   recados: readonly RecadoGuardado[];
   reaberturas: readonly (Autoria & { idRecado: number; resolucao: Autoria })[];
-  turnosPassados: readonly (Autoria & { turno: TurnoResponseDTO })[];
+  trocasDeTurno: readonly (Autoria & { de: string | null; para: string })[];
 }
 
 type NovaAcao = Autoria & Pick<AcaoResponseDTO, 'id' | 'tipo' | 'descricao' | 'alvo'> & Partial<AcaoResponseDTO>;
@@ -256,7 +256,7 @@ function acoesDasEntradas({ entradas }: FontesDoRegistro): AcaoResponseDTO[] {
   });
 }
 
-function acoesDoTurno({ recados, reaberturas, turnosPassados }: FontesDoRegistro): AcaoResponseDTO[] {
+function acoesDoTurno({ recados, reaberturas, trocasDeTurno }: FontesDoRegistro): AcaoResponseDTO[] {
   const autorDo = (idRecado: number) => recados.find(({ id }) => id === idRecado)?.autor ?? null;
   const noRecado = (autor: string | null, verbo: string) => ({
     tipo: 'TURNO' as const,
@@ -282,17 +282,20 @@ function acoesDoTurno({ recados, reaberturas, turnosPassados }: FontesDoRegistro
     ...porId(recados).flatMap(({ id, autor, resolucao }) =>
       resolucao ? [criar({ ...noRecado(autor, 'Resolveu'), ...resolucao, id: `resolucao-${id}` })] : [],
     ),
-    ...turnosPassados.map(({ turno: { proximoPorteiro }, por, em }, indice) =>
-      criar({
+    ...trocasDeTurno.map(({ de, para, por, em }, indice) => {
+      const passou = por !== para;
+      const alvo = passou ? para : de;
+      const assumiu = de ? 'Assumiu a portaria no lugar de' : 'Assumiu a portaria';
+      return criar({
         id: `turno-${indice}`,
         por,
         em,
         tipo: 'TURNO',
-        descricao: proximoPorteiro ? 'Passou o turno para' : 'Passou o turno',
-        alvo: proximoPorteiro,
-        pessoas: semVazios([proximoPorteiro]),
-      }),
-    ),
+        descricao: passou ? 'Passou o turno para' : assumiu,
+        alvo,
+        pessoas: semVazios([alvo]),
+      });
+    }),
   ];
 }
 

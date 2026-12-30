@@ -5,7 +5,6 @@ import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 
 export const caminhos = {
   login: '/login',
-  pedirSenha: '/login/nova-senha',
   portaria: '/portaria',
   consulta: '/portaria/consulta',
   registrarEntrada: '/portaria/registrar',
@@ -52,10 +51,6 @@ export function caminhoDasEncomendas(painel: 'entrega' | 'chegada', idEncomenda?
 
 export interface EstadoDasUnidades {
   excluida: string;
-}
-
-export interface EstadoDosUsuarios {
-  idUsuario: string;
 }
 
 export function caminhoDaUnidade(unidade: Unidade): string {

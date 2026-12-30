@@ -247,6 +247,61 @@
   padding-top: var(--space-5);
 }
 
+.escolha h2 {
+  padding-bottom: 0;
+  border-bottom: none;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.escolha h2:focus {
+  outline: none;
+}
+
+.explicacao {
+  max-width: none;
+  margin-block: var(--space-2) 18px;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.pessoas {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.emColunas {
+  --altura-da-pessoa: 62px;
+  --circulo-da-pessoa: 42px;
+  --espaco-da-pessoa: 12px;
+  --margem-da-pessoa: 14px;
+  --letra-da-pessoa: 1.125rem;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.baixos {
+  --altura-da-pessoa: 52px;
+  --circulo-da-pessoa: 38px;
+}
+
+.escolha h3 {
+  margin: 20px 0 10px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.escolha .pendencias li {
+  min-height: 46px;
+  border-top: 1px solid var(--border);
+}
+
 @keyframes aparecer {
   from {
     opacity: 0;

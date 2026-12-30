@@ -2,9 +2,9 @@ import { expect, it } from 'vitest';
 import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import {
   apareceNosResolvidos,
-  descreverFimDoTurno,
   descreverPendencias,
   descreverTurno,
+  explicarQuemPassa,
   prepararRecado,
   validarRecado,
 } from './passagemDeTurno';
@@ -13,8 +13,6 @@ const turno = {
   idPorteiro: IDS_FICTICIOS.marcos,
   porteiro: 'Marcos Ribeiro',
   inicio: '2026-12-26T06:00',
-  fim: '2026-12-26T18:00',
-  proximoPorteiro: 'Joana Melo',
 };
 
 it('exige o texto e o assunto do recado, com até 200 caracteres', () => {
@@ -36,11 +34,17 @@ it('mostra os resolvidos por 7 dias', () => {
   expect(apareceNosResolvidos('2026-12-18T23:59', '2026-12-26T14:32')).toBe(false);
 });
 
-it('descreve o turno e quanto falta para ele acabar', () => {
-  expect(descreverTurno(turno)).toBe('Marcos Ribeiro, 06h às 18h. Joana Melo assume às 18h.');
-  expect(descreverTurno({ ...turno, proximoPorteiro: null })).toBe('Marcos Ribeiro, 06h às 18h.');
-  expect(descreverFimDoTurno(turno, '2026-12-26T14:32')).toBe('Seu turno vai até as 18h, faltam 3h28.');
-  expect(descreverFimDoTurno(turno, '2026-12-26T18:05')).toBe('Seu turno acabou às 18h.');
+it('diz quem está na portaria e desde quando', () => {
+  const agora = '2026-12-26T14:32';
+  expect(descreverTurno(turno, agora)).toBe('Marcos Ribeiro está na portaria desde as 06:00');
+  expect(descreverTurno({ ...turno, inicio: '2026-12-26T01:10' }, agora)).toBe('Marcos Ribeiro está na portaria desde a 01:10');
+  expect(descreverTurno({ ...turno, inicio: '2026-12-25T18:00' }, agora)).toBe('Marcos Ribeiro está na portaria desde ontem às 18:00');
+  expect(descreverTurno(null, agora)).toBe('Ninguém está na portaria agora.');
+});
+
+it('explica quem pode passar o turno', () => {
+  expect(explicarQuemPassa(turno)).toBe('Só quem está na portaria pode passar o turno. Agora é Marcos Ribeiro.');
+  expect(explicarQuemPassa(null)).toContain('Ninguém está na portaria agora.');
 });
 
 it('descreve o que o próximo turno recebe', () => {

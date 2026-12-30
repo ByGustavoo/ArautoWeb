@@ -8,14 +8,11 @@ import {
   contarUsuarios,
   descreverAcesso,
   descreverOrigem,
-  descreverSaidaDoTurno,
-  gerarSenha,
+  descreverSaidaDaPortaria,
   lerUsuario,
   mascararHora,
   mudouUsuario,
   prepararUsuario,
-  sugerirUsuario,
-  validarNovaSenha,
   validarUsuario,
 } from './usuarios';
 
@@ -23,13 +20,12 @@ const AGORA = '2026-12-26T14:32';
 const JOANA: UsuarioResponseDTO = {
   id: IDS_FICTICIOS.joana,
   nome: 'Joana Melo',
-  usuario: 'joana.melo',
   perfil: 'PORTEIRO',
   cargo: 'Porteira',
   turno: '18h às 06h',
 };
-const TIAGO = { ...USUARIO_VAZIO, nome: 'Tiago Moreira', usuario: 'tiago.moreira' };
-const TURNO = { idPorteiro: IDS_FICTICIOS.marcos, porteiro: 'Marcos Ribeiro', inicio: '2026-12-26T06:00', fim: '2026-12-26T18:00', proximoPorteiro: 'Joana Melo' };
+const TIAGO = { ...USUARIO_VAZIO, nome: 'Tiago Moreira' };
+const TURNO = { idPorteiro: IDS_FICTICIOS.marcos, porteiro: 'Marcos Ribeiro', inicio: '2026-12-26T06:00' };
 
 describe('validarUsuario', () => {
   const erros = (mudanca: Partial<typeof TIAGO>, id: string | null = null) =>
@@ -37,26 +33,14 @@ describe('validarUsuario', () => {
 
   it('aceita um cadastro completo e aponta o que falta', () => {
     expect(erros({})).toEqual({});
-    expect(erros({ nome: '  ', usuario: ' ' })).toEqual({
-      nome: 'Informe o nome completo.',
-      usuario: 'Informe o usuário.',
-    });
+    expect(erros({ nome: '  ' })).toEqual({ nome: 'Informe o nome completo.' });
     expect(erros({ nome: 'Tiago' }).nome).toBe('Informe também o sobrenome.');
   });
 
-  it('não repete usuário nem nome, atual ou antigo, mas aceita os da própria pessoa', () => {
-    expect(erros({ usuario: ' Joana.Melo ' }).usuario).toBe('Já é de Joana Melo');
+  it('não repete nome, atual ou antigo, mas aceita o da própria pessoa', () => {
     expect(erros({ nome: 'joana melo' }).nome).toBe('Já existe alguém com este nome.');
     expect(erros({ nome: 'Joana Prates' }).nome).toBe('Já existe alguém com este nome.');
-    expect(erros({ nome: 'Joana Melo', usuario: 'joana.melo' }, IDS_FICTICIOS.joana)).toEqual({});
-  });
-
-  it('confere o formato e o tamanho do usuário', () => {
-    for (const usuario of ['joão', 'tiago moreira', '.tiago', 'tiago.', 'tiago..m']) {
-      expect(erros({ usuario }).usuario).toBe('Use letras sem acento, números e ponto.');
-    }
-    expect(erros({ usuario: 'ab' }).usuario).toBe('Use pelo menos 3 letras.');
-    expect(erros({ usuario: 'a'.repeat(41) }).usuario).toBe('Use até 40 letras.');
+    expect(erros({ nome: 'Joana Melo' }, IDS_FICTICIOS.joana)).toEqual({});
   });
 
   it('só exige as horas em outro horário, e só do porteiro', () => {
@@ -69,13 +53,6 @@ describe('validarUsuario', () => {
 });
 
 describe('formulário', () => {
-  it('sugere o usuário pelo primeiro e pelo último nome', () => {
-    expect(sugerirUsuario('Tiago Moreira')).toBe('tiago.moreira');
-    expect(sugerirUsuario(" João da Conceição D'Ávila ")).toBe('joao.davila');
-    expect(sugerirUsuario('Tiago')).toBe('tiago');
-    expect(sugerirUsuario('  ')).toBe('');
-  });
-
   it('ajusta a hora enquanto a pessoa digita', () => {
     expect(['0', '07', '073', '07:30', '07305'].map(mascararHora)).toEqual(['0', '07', '07:3', '07:30', '07:30']);
     expect(['7', '15', '07:30'].map(completarHora)).toEqual(['07:00', '15:00', '07:30']);
@@ -133,35 +110,10 @@ describe('descrições', () => {
     ]);
   });
 
-  it('avisa quando a pessoa está no turno ou assume o próximo', () => {
+  it('avisa quando a pessoa está na portaria', () => {
     const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro' };
-    expect(descreverSaidaDoTurno(JOANA, TURNO, 'desativar')).toBe(
-      'Joana assume o turno hoje, às 18h. Combine quem fica no lugar.',
-    );
-    expect(descreverSaidaDoTurno(marcos, TURNO, 'salvar')).toBe(
-      'Marcos está no turno até as 18h. Ao salvar, Joana Melo assume agora.',
-    );
-    expect(descreverSaidaDoTurno(marcos, { ...TURNO, proximoPorteiro: null }, 'desativar')).toBe(
-      'Marcos está no turno até as 18h. Combine quem fica no lugar.',
-    );
-    expect(descreverSaidaDoTurno({ id: IDS_FICTICIOS.antonio, nome: 'Antônio Farias' }, TURNO, 'desativar')).toBeNull();
-  });
-});
-
-describe('senhas', () => {
-  it('gera uma senha provisória que passa do tamanho mínimo', () => {
-    expect(gerarSenha(() => 0)).toBe('portao-0000');
-    expect(gerarSenha((limite) => limite - 1)).toBe('vento-9999');
-    expect(gerarSenha(() => 8).length).toBeGreaterThanOrEqual(8);
-  });
-
-  it('confere a senha nova', () => {
-    const validar = (novaSenha: string, repetida = novaSenha) => validarNovaSenha({ novaSenha, repetida }, 'portao-4827');
-    expect(validar('')).toEqual({ novaSenha: 'Use pelo menos 8 caracteres.' });
-    expect(validar('        ')).toEqual({ novaSenha: 'Use pelo menos 8 caracteres.' });
-    expect(validar('a'.repeat(73))).toEqual({ novaSenha: 'Use até 72 caracteres.' });
-    expect(validar('portao-4827')).toEqual({ novaSenha: 'Use uma diferente da provisória.' });
-    expect(validar('abcdefgh', 'abcdefgi')).toEqual({ repetida: 'As senhas não são iguais.' });
-    expect(validar('abcdefgh')).toEqual({});
+    expect(descreverSaidaDaPortaria(marcos, TURNO)).toBe('Marcos está na portaria agora. Combine quem fica no lugar.');
+    expect(descreverSaidaDaPortaria(JOANA, TURNO)).toBeNull();
+    expect(descreverSaidaDaPortaria(marcos, null)).toBeNull();
   });
 });

@@ -5,7 +5,7 @@
 <br>
 
 <div align="center">
-  <strong>Arauto</strong> é um sistema web de portaria para condomínios. Reúne entradas de visitantes e entregadores, visitas autorizadas, encomendas e recados entre turnos em um só lugar, com acessos diferentes para o porteiro e para o síndico. As telas estão prontas; o Login já usa a ArautoAPI, e o restante ainda funciona com dados fictícios.
+  <strong>Arauto</strong> é um sistema web de portaria para condomínios. Reúne entradas de visitantes e entregadores, visitas autorizadas, encomendas e recados entre turnos em um só lugar, com acessos diferentes para o porteiro e para o síndico. As telas estão prontas e ainda funcionam com dados fictícios.
 </div>
 
 <br> <br>
@@ -34,11 +34,12 @@
 
 **Etapa 1 — Telas:** todas construídas.
 
-**Etapa 2 — Funcionamento:** em andamento. O Login, a sessão e a troca da senha provisória já são da API; as outras telas passam para ela uma parte por vez.
+**Etapa 2 — Funcionamento:** em andamento. Por enquanto o sistema não pede senha: cada pessoa toca no próprio nome para entrar, e nenhuma tela usa a ArautoAPI. O login com senha dela está pronto e guardado para quando for a hora.
 
 | Tela | Quem acessa | Situação |
 |---|---|---|
-| Login | Todos | Construída |
+| Primeira vez | Todos, uma vez só | Construída |
+| Quem está entrando? | Todos | Construída |
 | Portaria | Porteiro e síndico | Construída |
 | Consulta | Porteiro e síndico | Construída |
 | Registrar entrada | Porteiro e síndico | Construída |
@@ -51,8 +52,8 @@
 | Dashboard | Só síndico | Construída |
 | Importar planilha | Só síndico | Construída, fora do menu até a Etapa 3 |
 | Relatórios | Só síndico | Construída, abre pelo Dashboard |
+| Usuários | Só síndico | Construída |
 | Quem fez o quê | Só síndico | Construída |
-| Usuários e senhas | Só síndico | Construída |
 | Nome do condomínio | Só síndico | Construída |
 | Página não encontrada (404) | Todos | Construída |
 | Falha geral | Todos | Construída |
@@ -61,25 +62,23 @@
 
 ## ✨ Funcionalidades
 
-🔹 **Login**
+🔹 **Primeira vez**
 
-* **Maquete animada:** um condomínio em perspectiva, com luzes, carros e visitantes chegando, feito em SVG.
+* **Uma pergunta por vez:** o nome do condomínio, o do síndico (ou dos síndicos) e o dos porteiros, em três passos. Só aparece enquanto o sistema não foi preparado.
 
-* **Perfil pelo usuário:** o porteiro abre na Portaria e o síndico no Dashboard, sem escolher o perfil na tela.
+* **Conferência na hora:** pede nome e sobrenome, não aceita o mesmo nome duas vezes e arruma as maiúsculas. Enter passa para o próximo nome.
 
-* **Senha provisória:** quem recebe uma do síndico cria a própria antes de entrar.
+🔹 **Quem está entrando?**
 
-* **Esqueci a senha:** o link abre uma tela que pede só o usuário e manda o pedido ao síndico. A resposta é a mesma para um usuário que não existe, e a senha atual continua valendo até o síndico gerar outra.
+* **Sem senha:** a pessoa toca no próprio nome e entra. Tudo o que ela fizer fica registrado no nome dela.
 
-* **Sessão no servidor:** fica num cookie que o código da página não lê, então recarregar não derruba. A do porteiro acaba 12 horas depois de entrar, e a do síndico, depois de 30 minutos sem uso.
+* **Portaria e síndicos separados:** o porteiro abre na Portaria e o síndico no Dashboard. A partir de 6 pessoas, os nomes ficam em duas colunas.
 
-* **Sessão expirada:** o Login avisa o motivo, já traz o usuário preenchido e, depois da senha, volta para a tela em que a pessoa estava.
+* **Quem está na portaria:** o porteiro que entra assume a portaria. O síndico entra sem mudar o turno.
 
-* **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os campos sobem, sempre nessa ordem. Ao trocar de tela ou mostrar um erro, as peças deslizam até o lugar novo, e o tema se espalha a partir do botão. Ao entrar, os textos se recolhem na logo, que voa até o menu, enquanto as luzes do condomínio se apagam, ele se desmonta e o painel sai pela direita. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
-* **Maquete viva:** o condomínio se constrói na abertura, com lua e estrelas no tema escuro e sol e pássaros no claro. A cancela responde ao login: treme quando a senha está errada e abre quando está certa. Um motoboy para na vaga dele e entrega encomenda ou comida ao porteiro. Com o mouse no lado direito, a maquete se inclina e a janela apontada mostra o apartamento.
-* **Ajuda na hora de digitar:** aviso de Caps Lock ligado e, depois de 5 senhas erradas, a contagem do tempo que falta, lida do cabeçalho `Retry-After` da API.
+* **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os blocos sobem. Ao trocar de passo, as peças deslizam até o lugar novo, e o tema se espalha a partir do botão. Ao entrar, os textos se recolhem na logo, que voa até o menu, enquanto as luzes do condomínio se apagam, ele se desmonta e o painel sai pela direita. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
 
-* **Senhas erradas:** depois de 5 seguidas, o usuário espera 5 minutos.
+* **Maquete viva:** um condomínio em perspectiva, feito em SVG, que se constrói na abertura, com lua e estrelas no tema escuro e sol e pássaros no claro. A cancela abre quando alguém entra. Um motoboy para na vaga dele e entrega encomenda ou comida ao porteiro. Com o mouse no lado direito, a maquete se inclina e a janela apontada mostra o apartamento.
 
 🔹 **Portaria**
 
@@ -157,7 +156,7 @@
 
 * **Recados novos:** o contador do menu é de cada pessoa e some quando ela abre a tela.
 
-* **Passar o turno:** só quem está no turno, a qualquer hora, com o aviso de quanto falta. O sistema volta para o Login já com o usuário de quem assume.
+* **Passar o turno:** quem está na portaria toca no nome de quem vai ficar, ali mesmo. O sistema troca de pessoa na hora, e o que for feito depois fica no nome dela.
 
 🔹 **Unidades e moradores**
 
@@ -187,7 +186,7 @@
 
 * **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, com o primeiro e o último dia em dois cliques. Fica guardado no endereço da tela.
 
-* **Movimento:** ao abrir, inclusive vindo do Login, a tela aparece primeiro com o formato dela em cinza; quando os dados chegam, os números sobem do zero e as barras crescem; ao trocar o período, os números contam do valor antigo até o novo, as barras do gráfico descem e as novas sobem da esquerda para a direita, cada total junto com a sua barra, e, nos rankings, as barras recolhem e a lista nova entra linha por linha, de cima para baixo. Quem pede menos movimento no sistema vê tudo já pronto.
+* **Movimento:** ao abrir, inclusive logo depois de entrar, a tela aparece primeiro com o formato dela em cinza; quando os dados chegam, os números sobem do zero e as barras crescem; ao trocar o período, os números contam do valor antigo até o novo, as barras do gráfico descem e as novas sobem da esquerda para a direita, cada total junto com a sua barra, e, nos rankings, as barras recolhem e a lista nova entra linha por linha, de cima para baixo. Quem pede menos movimento no sistema vê tudo já pronto.
 * **Entradas por dia:** gráfico com visitantes e entregadores, com os números do dia num balão ao passar o mouse, tocar ou usar as setas do teclado, e os mesmos números em tabela para leitores de tela. No alto, em letra grande e com palavras do dia a dia, ficam quantas entradas há em um dia comum (a média, sem contar o dia de hoje), o dia mais movimentado e o mais tranquilo; passar o mouse num desses dias destaca a barra dele. Acima de 45 dias, o gráfico mostra uma barra por semana, de segunda a domingo, com o total em cima de cada uma.
 
 * **Rankings:** as cinco unidades com mais visitas e com mais encomendas, com o nome do titular, somadas dos mesmos registros que aparecem na página de cada unidade.
@@ -224,23 +223,19 @@
 
 * **Importação numa linha só:** a planilha importada aparece como uma ação, e as mudanças abrem num painel ao lado.
 
-🔹 **Usuários e senhas**
+🔹 **Usuários**
 
-* **Lista e ficha:** quem tem acesso, o último acesso e, ao lado, nome, usuário, perfil e turno para editar.
+* **Lista e ficha:** quem pode entrar, o último acesso e, ao lado, nome, perfil e turno para editar.
 
-* **Novo usuário:** o usuário é sugerido a partir do nome, e a senha provisória aparece uma vez só, com botão de copiar.
+* **Novo usuário:** depois de criado, o nome já aparece na tela de entrada.
 
-* **Nova senha:** a atual deixa de valer na hora, e a pessoa cria a própria no próximo acesso.
-
-* **Pedidos de senha:** quem pediu pelo Login aparece marcado na lista e no contador do menu, e a ficha oferece gerar a senha ou dispensar o pedido. O pedido some sozinho se a pessoa lembrar a senha e entrar.
-
-* **Desativar e reativar:** ninguém é excluído. A tela avisa quando a pessoa está no turno ou assume o próximo, e o que ela fez continua em Quem fez o quê.
+* **Desativar e reativar:** ninguém é excluído. A tela avisa quando a pessoa está na portaria, e o que ela fez continua em Quem fez o quê.
 
 * **Proteção:** ninguém desativa a si mesmo nem muda o próprio perfil, então sempre há um síndico.
 
 🔹 **Nome do condomínio**
 
-* **Nome do condomínio:** aparece no menu e no Login, e só o síndico muda.
+* **Nome do condomínio:** aparece no menu e na tela de entrada, e só o síndico muda.
 
 * **Prévia:** o menu e a tela de entrada mudam enquanto o nome é digitado, com aviso quando ele não cabe inteiro.
 
@@ -262,9 +257,9 @@
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
 
-* **Sino de avisos:** encomendas paradas há 7 dias ou mais, com o ramal para interfonar, e, para o síndico, os pedidos de nova senha.
+* **Sino de avisos:** encomendas paradas há 7 dias ou mais, com o ramal para interfonar.
 
-* **Menu do usuário:** andamento do turno, quem assume depois, pendências, passar o turno e sair.
+* **Menu do usuário:** desde quando a pessoa está na portaria, pendências, passar o turno e sair.
 
 * **Menu por perfil:** as telas de gestão só aparecem e só abrem para o síndico.
 
@@ -275,8 +270,6 @@
 ## ⚙️ Pré-requisitos
 
 * Node.js 20.19 ou superior da versão 20, ou 22.12 em diante
-
-* ArautoAPI no ar em `http://localhost:9019`, com o banco dela
 
 <br>
 
@@ -304,13 +297,7 @@ $ npm run dev
 
 <br>
 
-Para entrar, use um dos usuários de exemplo do banco de desenvolvimento da ArautoAPI, com a senha de `src/mocks/usuarios.ts`:
-
-| Usuário | Perfil |
-|---|---|
-| `marcos.ribeiro` | Porteiro, no turno atual |
-| `joana.melo` | Porteira, do turno seguinte |
-| `helena.prado` | Síndica |
+Na primeira vez, o sistema pede os nomes do condomínio, dos síndicos e dos porteiros. Para ver essa tela de novo, apague o item `portaria:cadastro` do armazenamento local do navegador.
 
 <br>
 
@@ -350,17 +337,17 @@ $ npm run test
 
 ## 🧾 Dados Fictícios
 
-* **Origem:** tudo o que aparece nas telas vem de `src/mocks`, menos quem está usando o sistema, que vem da API. Nomes, placas e unidades são inventados.
+* **Origem:** tudo o que aparece nas telas vem de `src/mocks`, menos o nome do condomínio e as pessoas, que são os da primeira vez. Nomes, placas e unidades são inventados.
 
 * **Data parada:** as listas e os registros consideram sempre 26/12/2026, às 14:32, para os números baterem entre as telas. Só o relógio do cabeçalho mostra a data e a hora de verdade, do computador de quem usa.
 
 * **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
 
-* **Usuários e senhas:** a tela ainda é fictícia. Quem for criado, desativado ou mudar de senha nela não muda no Login, que já é da API. O pedido de nova senha também é fictício: só chega ao síndico que entrar na mesma aba, sem recarregar.
+* **Cadastro:** o nome do condomínio, as pessoas e quem está na portaria ficam guardados no navegador deste computador. Recarregar mantém quem entrou; fechar a aba pergunta de novo.
 
 * **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas e em Quem fez o quê, quando for o caso, e some ao recarregar a página.
 
-* **Serviços:** as telas buscam os dados por `src/services`. O de autenticação chama a API por `src/api`; os outros devolvem os DTOs com uma pequena espera, como uma API faria.
+* **Serviços:** as telas buscam os dados por `src/services`. Eles devolvem os DTOs com uma pequena espera, como uma API faria.
 
 <br>
 
@@ -380,7 +367,7 @@ $ npm run test
 
 ```
 src
-├── api             # Chamadas à ArautoAPI, rotas e erros
+├── api             # Cliente da ArautoAPI, ainda sem uso nas telas
 ├── components
 │   ├── autorizacoes  # Lista de regras, formulários de autorizar e bloquear e fichas
 │   ├── comum         # Marca, placa de veículo, ramal e botão de tema
@@ -391,13 +378,13 @@ src
 │   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
 │   ├── indicadores   # Números, período, entradas por dia, rankings e encomendas mais antigas
 │   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário
-│   ├── login         # Maquete animada do condomínio
-│   ├── passagem      # Números do turno, recados e o que o próximo turno recebe
+│   ├── login         # Primeira vez, quem está entrando e maquete animada
+│   ├── passagem      # Números do turno, recados e escolha de quem assume
 │   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
 │   ├── registro      # Três perguntas do registro de entrada
 │   ├── registroDeAcoes # Tabela de ações, período, usuário e mudanças da importação
 │   ├── unidades      # Cartões, cadastro da unidade, moradores, veículos e movimento
-│   ├── usuarios      # Lista, ficha, perfil, turno e senha provisória
+│   ├── usuarios      # Lista, ficha, perfil e turno
 │   └── ui            # Botão, campos, abas, alternador, caixa de marcar, calendário, seletores, menu de ações, contador, escolhas, avisos, cartão e painel flutuante
 ├── constants       # Nome do sistema, navegação, status da consulta e categorias de recado
 ├── hooks           # Busca e envio de dados, registro de entradas, título da aba e preferências
@@ -405,10 +392,10 @@ src
 ├── mocks           # Dados fictícios
 ├── pages           # Uma pasta por tela
 ├── providers       # Sessão, tema, nome do condomínio e resumo da portaria
-├── regras          # Regras de login, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, usuários e senhas, fim da sessão, sugestão de tela, nome do condomínio, busca, status, cadastro e preenchimento, com testes
+├── regras          # Regras da primeira vez, turno e passagem, entradas, movimento no período, unidades, autorizações e bloqueios, calendário, encomendas, usuários, sugestão de tela, nome do condomínio, busca, status, cadastro e preenchimento, com testes
 ├── routes          # Caminhos, rotas e proteção por perfil
-├── services        # Acesso aos dados: autenticação pela API, o resto fictício
-├── styles          # Tokens, estilos globais e cena do login
+├── services        # Acesso aos dados, ainda fictícios
+├── styles          # Tokens, estilos globais e cena da entrada
 ├── types           # DTOs e tipos do domínio
 └── utils           # Datas, unidades, placas, telefones, nomes, foco e classes
 ```
@@ -417,7 +404,7 @@ src
 
 ## 🗺️ Próximas Etapas
 
-* ☕ **Etapa 2 — Funcionamento:** API em Java com Spring Boot e PostgreSQL, com permissões conferidas no servidor, em 9 partes. A primeira, do Login, está pronta.
+* ☕ **Etapa 2 — Funcionamento:** API em Java com Spring Boot e PostgreSQL, com permissões conferidas no servidor, em 9 partes. A primeira, do login com senha, está pronta e espera a decisão de voltar a usar senha.
 
 * 📊 **Etapa 3 — Dados reais:** importação de planilha e relatórios.
 

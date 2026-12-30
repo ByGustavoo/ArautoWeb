@@ -58,9 +58,25 @@ it('mostra a última de duas ações no mesmo minuto em cima', () => {
     autorizacoes: [], edicoes: [], cancelamentos: [], bloqueios: [], desbloqueios: [], acoesEmUnidades: [],
     acoesEmUsuarios: [],
     nomesDoCondominio: [],
-    importacoes: [], encomendas: [], retiradas: [], entradas: [], reaberturas: [], turnosPassados: [],
+    importacoes: [], encomendas: [], retiradas: [], entradas: [], reaberturas: [], trocasDeTurno: [],
   };
   expect(montarAcoes({ ...vazias, recados: [recado(2), recado(1)] }).map(({ id }) => id)).toEqual(['recado-2', 'recado-1']);
+});
+
+it('conta quem passou o turno e quem assumiu a portaria', () => {
+  const nada = {
+    autorizacoes: [], edicoes: [], cancelamentos: [], bloqueios: [], desbloqueios: [], acoesEmUnidades: [],
+    acoesEmUsuarios: [], nomesDoCondominio: [], importacoes: [], encomendas: [], retiradas: [], entradas: [],
+    recados: [], reaberturas: [],
+  };
+  const trocar = (de: string | null, por: string) => ({ de, para: 'Joana Melo', por, em: AGORA });
+  const trocasDeTurno = [trocar('Marcos Ribeiro', 'Marcos Ribeiro'), trocar('Marcos Ribeiro', 'Joana Melo'), trocar(null, 'Joana Melo')];
+  const acoes = montarAcoes({ ...nada, trocasDeTurno }).reverse();
+  expect(acoes.map(({ por, descricao, alvo }) => [por, descricao, alvo])).toEqual([
+    ['Marcos Ribeiro', 'Passou o turno para', 'Joana Melo'],
+    ['Joana Melo', 'Assumiu a portaria no lugar de', 'Marcos Ribeiro'],
+    ['Joana Melo', 'Assumiu a portaria', null],
+  ]);
 });
 
 it('escreve quando foi, os períodos, as mudanças e o cargo', () => {

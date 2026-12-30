@@ -1,4 +1,4 @@
-import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
+import { REGISTROS_DA_SESSAO, guardarCadastro } from '@/mocks/registros';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { limparNomeDoCondominio, validarNomeDoCondominio } from '@/regras/condominio';
 import { ehSindico } from '@/regras/usuarios';
@@ -30,4 +30,5 @@ export async function mudarNomeDoCondominio(
   const mudanca = { por: autor.nome, em: AGORA_FICTICIO };
   sessao.condominio = { ...sessao.condominio, nome: novo, mudanca };
   sessao.nomesDoCondominio.push({ antigo, novo, ...mudanca });
+  guardarCadastro();
 }

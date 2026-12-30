@@ -6,7 +6,7 @@ import { registrarEntrada } from './consultaService';
 import { anularEntrada, buscarEntradasDoDia } from './entradasService';
 import { buscarPainelDaPortaria } from './portariaService';
 
-const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
+const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
 
 it('traz os números combinados de hoje e dos últimos 30 dias', async () => {
   const { entradas, primeiroDia } = await buscarEntradasDoDia('2026-12-26');

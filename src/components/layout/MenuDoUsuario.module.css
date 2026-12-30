@@ -96,23 +96,6 @@
   color: var(--text-muted);
 }
 
-.barra {
-  height: 6px;
-  margin: 10px 0 8px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background-color: var(--neutral-soft);
-}
-
-.barra span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background-color: var(--accent);
-  transform-origin: 0 50%;
-  animation: preencher 480ms var(--ease-out);
-}
-
 .explicacao {
   font-size: var(--fs-sm);
   color: var(--text-muted);
@@ -155,12 +138,6 @@
 
 .sair:active {
   background-color: var(--surface-muted);
-}
-
-@keyframes preencher {
-  from {
-    transform: scaleX(0);
-  }
 }
 
 @media (hover: hover) {

@@ -64,14 +64,6 @@
   color: var(--positive);
 }
 
-.selo.pedindo {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background-color: var(--warning-soft);
-  color: var(--warning);
-}
-
 .ficha {
   display: flex;
   flex: 1;
@@ -106,15 +98,10 @@
   color: var(--text-muted);
 }
 
-.dupla,
 .horas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-  margin: 0;
-}
-
-.horas {
   margin-top: var(--space-3);
 }
 
@@ -140,6 +127,7 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  margin: 0;
 }
 
 .fixo dd {
@@ -250,10 +238,6 @@
   outline: none;
 }
 
-.perguntando {
-  border-color: var(--border-strong);
-}
-
 .caixa strong {
   font-weight: 600;
 }
@@ -285,14 +269,6 @@
   margin-top: 2px;
 }
 
-.positiva {
-  background-color: var(--positive-soft);
-}
-
-.positiva > svg {
-  color: var(--positive);
-}
-
 .negativa {
   margin-top: auto;
   background-color: var(--negative-soft);
@@ -300,25 +276,6 @@
 
 .negativa > svg {
   color: var(--negative);
-}
-
-.pedido {
-  padding: 18px 20px;
-  background-color: var(--warning-soft);
-}
-
-.pedido > svg {
-  align-self: center;
-  margin-top: 0;
-  color: var(--warning);
-}
-
-.momento {
-  display: inline-block;
-}
-
-.momento::first-letter {
-  text-transform: uppercase;
 }
 
 .textoDaFaixa {
@@ -344,16 +301,6 @@
 
 .textoDaFaixa .destaque {
   font-weight: 500;
-}
-
-.textoDaFaixa .senha {
-  margin-block: 10px 8px;
-  font-family: var(--font-figure);
-  font-size: 1.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  user-select: all;
 }
 
 .cancelar {
@@ -397,7 +344,6 @@
 }
 
 @container ficha (max-width: 599px) {
-  .dupla,
   .perfis {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -436,14 +382,6 @@
 
   .botoes > button {
     flex: 1;
-  }
-
-  .pedido > .botoes {
-    flex-wrap: wrap;
-  }
-
-  .pedido > .botoes > button {
-    flex: 1 0 auto;
   }
 
   .recado {

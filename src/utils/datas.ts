@@ -16,10 +16,6 @@ export function somarDias(dia: string, dias: number): string {
   return new Date(meiaNoiteUtc(dia) + dias * MS_POR_DIA).toISOString().slice(0, 10);
 }
 
-export function somarHoras(dataHora: string, horas: number): string {
-  return new Date(Date.parse(`${dataHora}Z`) + horas * 3_600_000).toISOString().slice(0, 16);
-}
-
 export function escreverDataHoraLocal(momento: Date): string {
   const doisDigitos = (numero: number) => String(numero).padStart(2, '0');
   const dia = [momento.getFullYear(), doisDigitos(momento.getMonth() + 1), doisDigitos(momento.getDate())].join('-');

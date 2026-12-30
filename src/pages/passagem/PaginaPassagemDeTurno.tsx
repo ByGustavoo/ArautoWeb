@@ -12,6 +12,7 @@ import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
 import { useDados } from '@/hooks/useDados';
 import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
+import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
 import { useSessao, useUsuario } from '@/providers/ProvedorSessao';
 import { DIAS_DOS_RESOLVIDOS, RASCUNHO_VAZIO, descreverTurno, ordenarRecados } from '@/regras/passagemDeTurno';
@@ -20,7 +21,6 @@ import {
   buscarPassagemDeTurno,
   escreverRecado,
   marcarRecadosComoLidos,
-  passarTurno,
   reabrirRecado,
   resolverRecado,
 } from '@/services/passagemDeTurnoService';
@@ -32,10 +32,21 @@ const TITULO = 'Recados da portaria';
 export function PaginaPassagemDeTurno() {
   useTituloDaAba(TITULO);
   const usuario = useUsuario();
+  const [quemPassou, setQuemPassou] = useState<string | null>(null);
+  return <RecadosDaPortaria key={usuario.id} quemPassou={quemPassou} aoPassar={setQuemPassou} />;
+}
+
+interface RecadosDaPortariaProps {
+  quemPassou: string | null;
+  aoPassar: (nome: string) => void;
+}
+
+function RecadosDaPortaria({ quemPassou, aoPassar }: RecadosDaPortariaProps) {
+  const usuario = useUsuario();
   const buscar = useCallback(() => buscarPassagemDeTurno(usuario), [usuario]);
   const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar, { comEsqueleto: true });
 
-  if (dados) return <Passagem passagem={dados} aoAtualizar={atualizar} />;
+  if (dados) return <Passagem passagem={dados} quemPassou={quemPassou} aoPassar={aoPassar} aoAtualizar={atualizar} />;
   if (!falhou) return <PassagemCarregando />;
   return (
     <Cartao titulo={TITULO}>
@@ -92,14 +103,14 @@ function PassagemCarregando() {
   );
 }
 
-interface PassagemProps {
+interface PassagemProps extends RecadosDaPortariaProps {
   passagem: PassagemDeTurnoResponseDTO;
   aoAtualizar: () => Promise<void>;
 }
 
-function Passagem({ passagem, aoAtualizar }: PassagemProps) {
+function Passagem({ passagem, quemPassou, aoPassar, aoAtualizar }: PassagemProps) {
   const usuario = useUsuario();
-  const { sairPassandoOTurno } = useSessao();
+  const { passarTurnoPara } = useSessao();
   const { atualizar: atualizarResumo } = useEstadoDoResumo();
   const { turno, numeros, emAberto, resolvidos } = passagem;
 
@@ -113,7 +124,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
   const [resolvidosAgora, setResolvidosAgora] = useState<number[]>([]);
   const [mudando, setMudando] = useState<number[]>([]);
   const [falhouAoMudar, setFalhouAoMudar] = useState(false);
-  const [perguntando, setPerguntando] = useState(false);
+  const [escolhendo, setEscolhendo] = useState(false);
   const [anuncio, setAnuncio] = useState('');
 
   const daLista = ordenarRecados<RecadoDaLista>([
@@ -167,7 +178,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
 
   const temRascunho = () => {
     if (!rascunho.texto.trim()) return false;
-    setPerguntando(false);
+    setEscolhendo(false);
     setErrosDoRecado({ texto: 'Adicione ou apague este recado antes de passar o turno.' });
     campoDoRecado.current?.focus();
     return true;
@@ -177,7 +188,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
     <div ref={tela} className={styles.tela}>
       <header>
         <h1>{TITULO}</h1>
-        <p className={styles.subtitulo}>{descreverTurno(turno)}</p>
+        <p className={styles.subtitulo}>{descreverTurno(turno, AGORA_FICTICIO)}</p>
       </header>
       <NumerosDoTurno {...numeros} />
 
@@ -246,13 +257,15 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
 
         <ProximoTurno
           passagem={passagem}
-          podePassar={turno.idPorteiro === usuario.id}
-          perguntando={perguntando}
-          aoPerguntar={() => (temRascunho() ? undefined : setPerguntando(true))}
-          aoVoltar={() => setPerguntando(false)}
-          aoPassar={async () => {
+          podePassar={turno?.idPorteiro === usuario.id}
+          quemPassou={quemPassou}
+          escolhendo={escolhendo}
+          aoAbrirEscolha={() => (temRascunho() ? undefined : setEscolhendo(true))}
+          aoVoltar={() => setEscolhendo(false)}
+          aoEscolher={async (idUsuario) => {
             if (temRascunho()) return;
-            await sairPassandoOTurno(await passarTurno(usuario));
+            await passarTurnoPara(idUsuario);
+            aoPassar(usuario.nome);
           }}
         />
       </div>

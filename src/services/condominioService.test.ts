@@ -4,13 +4,13 @@ import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import { buscarCondominio, mudarNomeDoCondominio } from './condominioService';
 import { buscarRegistroDeAcoes } from './registroDeAcoesService';
 
-const achar = (login: string) =>
-  REGISTROS_DA_SESSAO.usuarios.find(({ usuario }) => usuario === login) as UsuarioResponseDTO;
-const helena = achar('helena.prado');
+const achar = (nome: string) =>
+  REGISTROS_DA_SESSAO.usuarios.find((usuario) => usuario.nome === nome) as UsuarioResponseDTO;
+const helena = achar('Helena Prado');
 const HOJE = { inicio: '2026-12-26', fim: '2026-12-26' };
 
 it('recusa o porteiro e o nome inválido, sem mudar nada', async () => {
-  await expect(mudarNomeDoCondominio({ nome: 'Outro nome' }, achar('marcos.ribeiro'))).rejects.toThrow('Só o síndico');
+  await expect(mudarNomeDoCondominio({ nome: 'Outro nome' }, achar('Marcos Ribeiro'))).rejects.toThrow('Só o síndico');
   await expect(mudarNomeDoCondominio({ nome: ' ' }, helena)).rejects.toThrow('Informe o nome');
   expect(await buscarCondominio()).toMatchObject({ nome: 'Residencial Jardim das Acácias', mudanca: null });
 });

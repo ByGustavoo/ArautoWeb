@@ -15,7 +15,7 @@ describe('sugerirTela', () => {
 
   it('reconhece o último trecho de um endereço que mudou de lugar', () => {
     expect(sugerir('/consulta')).toBe('Consulta');
-    expect(sugerir('/gestao/usuarios')).toBe('Usuários e senhas');
+    expect(sugerir('/gestao/usuarios')).toBe('Usuários');
   });
 
   it('não sugere ao porteiro uma tela que só o síndico abre', () => {

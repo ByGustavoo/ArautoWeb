@@ -19,8 +19,8 @@ import {
   removerVeiculo,
 } from './unidadesService';
 
-const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'marcos.ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
-const helena = { id: IDS_FICTICIOS.helena, nome: 'Helena Prado', usuario: 'helena.prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
+const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', perfil: 'PORTEIRO', cargo: 'Porteiro', turno: null } as const;
+const helena = { id: IDS_FICTICIOS.helena, nome: 'Helena Prado', perfil: 'SINDICO', cargo: 'Síndica', turno: null } as const;
 const nova: CadastrarUnidadeRequestDTO = {
   unidade: { bloco: 'A', apartamento: '107' },
   ramal: '1107',

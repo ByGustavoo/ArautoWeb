@@ -1,10 +1,8 @@
-import { KeyRound } from 'lucide-react';
 import { Osso } from '@/components/ui/Esqueleto';
 import { Iniciais } from '@/components/ui/Iniciais';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { descreverAcesso } from '@/regras/usuarios';
-import type { PedidoDeSenhaResponseDTO, UsuarioDoSistemaResponseDTO } from '@/types/dto/usuario';
-import { juntarClasses } from '@/utils/juntarClasses';
+import type { UsuarioDoSistemaResponseDTO } from '@/types/dto/usuario';
 import { variar } from '@/utils/variar';
 import styles from './Usuarios.module.css';
 
@@ -12,12 +10,11 @@ const LINHAS_CARREGANDO = 5;
 
 interface ListaDeUsuariosProps {
   usuarios: UsuarioDoSistemaResponseDTO[];
-  pedidosDeSenha: PedidoDeSenhaResponseDTO[];
   idEscolhido: string | null;
   aoEscolher: (id: string) => void;
 }
 
-export function ListaDeUsuarios({ usuarios, pedidosDeSenha, idEscolhido, aoEscolher }: ListaDeUsuariosProps) {
+export function ListaDeUsuarios({ usuarios, idEscolhido, aoEscolher }: ListaDeUsuariosProps) {
   return (
     <ul className={styles.lista}>
       {usuarios.map(({ id, nome, cargo, ativo, ultimoAcesso }) => (
@@ -35,12 +32,6 @@ export function ListaDeUsuarios({ usuarios, pedidosDeSenha, idEscolhido, aoEscol
                 {cargo}, {descreverAcesso(ultimoAcesso, AGORA_FICTICIO)}
               </span>
             </span>
-            {pedidosDeSenha.some(({ idUsuario }) => idUsuario === id) ? (
-              <span className={juntarClasses(styles.selo, styles.pedindo)}>
-                <KeyRound size={13} strokeWidth={2} aria-hidden="true" />
-                Pediu senha
-              </span>
-            ) : null}
             {ativo ? null : <span className={styles.selo}>Desativado</span>}
           </button>
         </li>

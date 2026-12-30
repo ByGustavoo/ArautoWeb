@@ -4,14 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { Botao } from '@/components/ui/Botao';
 import { Iniciais } from '@/components/ui/Iniciais';
 import { usePainelFlutuante } from '@/hooks/usePainelFlutuante';
-import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useResumo } from '@/providers/ProvedorResumo';
 import { useSessao } from '@/providers/ProvedorSessao';
-import { calcularAndamento, descreverTempoRestante } from '@/regras/turno';
 import { caminhos } from '@/routes/caminhos';
 import type { ResumoPortariaResponseDTO, TurnoResponseDTO } from '@/types/dto/portaria';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
-import { formatarHoraCurta } from '@/utils/datas';
+import { formatarHora } from '@/utils/datas';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './MenuDoUsuario.module.css';
 
@@ -64,7 +62,7 @@ export function MenuDoUsuario({ usuario }: { usuario: UsuarioResponseDTO }) {
               <SeuTurno turno={turno} resumo={resumo} aoPassar={passarTurno} />
             ) : (
               <p className={juntarClasses(styles.turno, styles.explicacao)}>
-                {turno.porteiro} está no turno até {formatarHoraCurta(turno.fim)}.
+                {turno.porteiro} está na portaria agora.
               </p>
             )
           ) : null}
@@ -86,24 +84,13 @@ interface SeuTurnoProps {
 
 function SeuTurno({ turno, resumo, aoPassar }: SeuTurnoProps) {
   const idDoTitulo = useId();
-  const { percentual, minutosRestantes } = calcularAndamento(turno.inicio, turno.fim, AGORA_FICTICIO);
-  const proximo = turno.proximoPorteiro ? ` — ${turno.proximoPorteiro} assume depois` : '';
 
   return (
     <section className={styles.turno} aria-labelledby={idDoTitulo}>
       <header className={styles.tituloDoTurno}>
         <h2 id={idDoTitulo}>Seu turno</h2>
-        <span>
-          {formatarHoraCurta(turno.inicio)} às {formatarHoraCurta(turno.fim)}
-        </span>
+        <span>Desde {formatarHora(turno.inicio)}</span>
       </header>
-      <div className={styles.barra} aria-hidden="true">
-        <span style={{ width: `${percentual}%` }} />
-      </div>
-      <p className={styles.explicacao}>
-        {descreverTempoRestante(minutosRestantes)}
-        {proximo}
-      </p>
       <ul className={styles.pendencias}>
         <li>
           <Package size={16} strokeWidth={2} aria-hidden="true" />
