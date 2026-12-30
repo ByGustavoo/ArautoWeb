@@ -117,9 +117,9 @@ function quadra(): string {
 
 function estacionamento(): string {
   return (
-    chao(14.2, 13.05, 4.9, 6.45, 'patio') +
+    chao(13.78, 13.05, 5.32, 6.45, 'patio') +
     [14.05, 15.4, 16.75, 18.1, 19.4]
-      .map((y) => chao(14.35, y, 1.75, 0.06, 'faixa') + chao(17.35, y, 1.75, 0.06, 'faixa'))
+      .map((y) => chao(13.95, y, 1.75, 0.06, 'faixa') + chao(17.35, y, 1.75, 0.06, 'faixa'))
       .join('')
   );
 }
@@ -181,10 +181,10 @@ function pecasDaFrente(): Peca[] {
     arvore(0.45, 16.5, 0.42, 'pinheiro'),
     arvore(7.6, 16.4, 0.44),
     arvore(7.6, 19.3, 0.4),
-    arvore(13.75, 16.3, 0.46),
-    arvore(13.75, 19.1, 0.44, 'pinheiro'),
+    arvore(13.5, 16.3, 0.46),
+    arvore(13.5, 19.1, 0.44, 'pinheiro'),
     arvore(0.45, 19.5, 0.44),
-    arvore(13.75, 14.2, 0.4),
+    arvore(13.5, 14.2, 0.4),
     guardaSol(2.1, 16.45, '#f0787b'),
     guardaSol(4.1, 16.45, 'var(--maquete-telhado-azul)'),
     guardaSol(6.35, 17.4, '#f0787b'),

@@ -1,6 +1,7 @@
 import type { EntregaDaMaquete, VisitaDaMaquete } from '@/mocks/visitasDaMaquete';
 import type { Pose } from './corpo';
 import { desenharCiclista, desenharEntregadorAPe, desenharMoto, desenharPacoteNoBalcao } from './duasRodas';
+import { VEICULOS_FIXOS, X_DA_VAGA, tracadosDaVaga } from './estacionamento';
 import { projetar } from './geometria';
 import {
   DURACAO_DA_VISITA,
@@ -27,8 +28,6 @@ import type { ModeloDeVeiculo } from './veiculos';
 import { desenharCachorro, desenharNadador } from './vida';
 
 const ESPACO_SVG = 'http://www.w3.org/2000/svg';
-const X_DA_VAGA = 15.25;
-const X_DO_CORREDOR = 16.75;
 const X_DO_CICLISTA = 23.76;
 const Y_DA_CALCADA_DA_FRENTE = 13.32;
 const DISTANCIA_DO_CACHORRO = 0.75;
@@ -134,27 +133,18 @@ export function animarMaquete(
     ),
   };
   const chegada = criarPercurso(`M21.4 ${INICIO_DO_TRAJETO_NA_RUA}L21.4 10.1Q21.4 11.5 20.2 11.5`);
-  const convidados = visitas.map(({ veiculo, vaga }) => ({
-    vaga,
-    mover: criarVeiculo(veiculo),
-    entrada: criarPercurso(
-      `M20.2 11.5L17.95 11.5Q${X_DO_CORREDOR} 11.5 ${X_DO_CORREDOR} 12.7L${X_DO_CORREDOR} ${vaga - 1.05}Q${X_DO_CORREDOR} ${vaga} 15.7 ${vaga}L${X_DA_VAGA} ${vaga}`,
-    ),
-    manobra: criarPercurso(
-      `M${X_DA_VAGA} ${vaga}L15.7 ${vaga}Q${X_DO_CORREDOR} ${vaga} ${X_DO_CORREDOR} ${vaga + 1.05}`,
-    ),
-    saida: criarPercurso(
-      `M${X_DO_CORREDOR} ${vaga + 1.05}L${X_DO_CORREDOR} 13.7Q${X_DO_CORREDOR} 12.5 17.95 12.5L20.9 12.5Q22.6 12.5 22.6 10.8L22.6 ${INICIO_DO_TRAJETO_NA_RUA}`,
-    ),
-  }));
+  const convidados = visitas.map(({ veiculo, vaga }) => {
+    const { entrada, manobra, saida } = tracadosDaVaga(vaga);
+    return {
+      vaga,
+      mover: criarVeiculo(veiculo),
+      entrada: criarPercurso(entrada),
+      manobra: criarPercurso(manobra),
+      saida: criarPercurso(saida),
+    };
+  });
 
-  const estacionados: [string, number, number, number][] = [
-    ['#f4f6fc', 18.2, 14.75, 0],
-    ['#7c8fd6', 18.2, 16.1, 0],
-    ['#f4f6fc', 18.2, 18.75, 0],
-    ['#3c9a86', X_DA_VAGA, 18.75, Math.PI],
-  ];
-  estacionados.forEach(([cor, x, y, angulo]) => criarVeiculo({ cor })({ x, y, angulo }, false));
+  VEICULOS_FIXOS.forEach(({ cor, pose }) => criarVeiculo({ cor })(pose, false));
 
   const balcao = novoGrupo(ruaInterna);
   const entregadorAPe = novoGrupo(ruaInterna);

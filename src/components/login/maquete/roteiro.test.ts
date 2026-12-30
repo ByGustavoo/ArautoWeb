@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { X_DA_VAGA } from './estacionamento';
 import {
   DURACAO_DA_VISITA,
   FIM_DO_TRAJETO_NA_RUA,
@@ -140,7 +141,7 @@ describe('camadaDoVeiculo', () => {
   it('separa quem está na rua de fora e quem está nas vagas', () => {
     expect(camadaDoVeiculo(20.2, 11.5)).toBe('rua-externa');
     expect(camadaDoVeiculo(18.2, 14.75)).toBe('estacionamento');
-    expect(camadaDoVeiculo(15.25, 16.1)).toBe('estacionamento');
+    expect(camadaDoVeiculo(X_DA_VAGA, 16.1)).toBe('estacionamento');
   });
 });
 

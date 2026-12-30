@@ -1,5 +1,6 @@
 import { criarCorpo } from './corpo';
 import type { Pose } from './corpo';
+import { LARGURA_DO_VEICULO, meioComprimento } from './estacionamento';
 import { UNIDADE, face, linha, projetar } from './geometria';
 import type { Ponto } from './geometria';
 import { X_DA_CANCELA } from './roteiro';
@@ -36,8 +37,8 @@ export function criarPercurso(tracado: string): Percurso {
 
 export function desenharVeiculo({ cor, furgao = false }: ModeloDeVeiculo, pose: Pose, farol: boolean): string {
   const { ponto, plano, paredes, bloco } = criarCorpo(pose);
-  const metade = furgao ? 1.02 : 0.9;
-  const largura = 0.42;
+  const metade = meioComprimento(furgao);
+  const largura = LARGURA_DO_VEICULO;
 
   const luzes = (frente: number) =>
     [-1, 1]
