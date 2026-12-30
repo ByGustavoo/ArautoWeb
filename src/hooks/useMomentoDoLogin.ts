@@ -3,7 +3,7 @@ import { transicionarParaOSistema } from '@/components/login/transicaoDoLogin';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 
 const DURACAO_DA_ENTRADA_MS = 2200;
-const DURACAO_DA_DESPEDIDA_MS = 1280;
+const DURACAO_DA_DESPEDIDA_MS = 1440;
 
 type Momento = 'chegando' | 'saindo';
 

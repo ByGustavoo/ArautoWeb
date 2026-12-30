@@ -10,11 +10,17 @@ export const MOMENTOS = {
   entra: 8.3,
   avisosSomem: 8.3,
   estacionou: 12.2,
-  motoChega: 10.4,
-  avisoDaEncomenda: 12.3,
-  motoPara: 12.6,
-  motoSai: 16.2,
-  encomendaSome: 16.3,
+  motoChega: 7.2,
+  motoPara: 9.4,
+  avisoDaEntrega: 9.6,
+  entregadorDesce: 9.7,
+  entregadorChega: 11.1,
+  entregadorVolta: 11.7,
+  entregadorSobe: 12.8,
+  motoSai: 13.1,
+  avisoDaEntregaSome: 12.9,
+  motoSome: 15.6,
+  pacoteSome: 17,
 } as const;
 
 const FIM_DA_RUA = 20;
@@ -23,7 +29,12 @@ const TRECHO_DE_SUMICO = 2.6;
 const X_DO_MURO = 19.2;
 
 export const X_DA_CANCELA = 18.85;
-export const Y_DA_MOTO_PARADA = 9.65;
+export const VAGA_DA_ENTREGA = { x: 19.98, y: 8.95 };
+export const CAMINHO_ATE_A_PORTARIA = [
+  [19.62, 9.2],
+  [19.5, 10.5],
+  [17.7, 10.58],
+] as const;
 
 export const INICIO_DO_TRAJETO_NA_RUA = MEIO_CARRO;
 export const FIM_DO_TRAJETO_NA_RUA = FIM_DA_RUA - MEIO_CARRO;
@@ -65,19 +76,57 @@ export function aberturaPelaResposta(resposta: RespostaDoLogin, segundos: number
   return Math.abs(Math.sin(segundos * 16)) * 0.09 * (1 - progresso(0, 0.7, segundos));
 }
 
-export function posicaoDaMoto(instante: number): number {
-  const chegada = 1 - (1 - progresso(MOMENTOS.motoChega, MOMENTOS.motoPara, instante)) ** 2;
-  const partida = progresso(MOMENTOS.motoSai, DURACAO_DA_VISITA, instante) ** 2;
-  return (
-    INICIO_DO_TRAJETO_NA_RUA +
-    (Y_DA_MOTO_PARADA - INICIO_DO_TRAJETO_NA_RUA) * chegada +
-    (FIM_DO_TRAJETO_NA_RUA - Y_DA_MOTO_PARADA) * partida
-  );
+export interface EtapaDaMoto {
+  trecho: 'chegada' | 'partida';
+  parte: number;
+  comPiloto: boolean;
 }
 
-export function posicaoDoCiclista(tempo: number): number {
+export function etapaDaMoto(instante: number): EtapaDaMoto | null {
+  if (instante < MOMENTOS.motoChega || instante >= MOMENTOS.motoSome) return null;
+  const comPiloto = instante < MOMENTOS.entregadorDesce || instante >= MOMENTOS.entregadorSobe;
+  if (instante < MOMENTOS.motoSai) {
+    const parte = 1 - (1 - progresso(MOMENTOS.motoChega, MOMENTOS.motoPara, instante)) ** 1.8;
+    return { trecho: 'chegada', parte, comPiloto };
+  }
+  return { trecho: 'partida', parte: progresso(MOMENTOS.motoSai, MOMENTOS.motoSome, instante) ** 1.7, comPiloto };
+}
+
+export interface PassoDoEntregador {
+  x: number;
+  y: number;
+  indo: boolean;
+  andando: boolean;
+}
+
+function andarPeloCaminho(parte: number): { x: number; y: number } {
+  const [saida, esquina, janela] = CAMINHO_ATE_A_PORTARIA;
+  const primeiro = Math.hypot(esquina[0] - saida[0], esquina[1] - saida[1]);
+  const segundo = Math.hypot(janela[0] - esquina[0], janela[1] - esquina[1]);
+  const andado = parte * (primeiro + segundo);
+  const [de, ate, fracao] =
+    andado < primeiro ? [saida, esquina, andado / primeiro] : [esquina, janela, (andado - primeiro) / segundo];
+  return { x: de[0] + (ate[0] - de[0]) * fracao, y: de[1] + (ate[1] - de[1]) * fracao };
+}
+
+export function passoDoEntregador(instante: number): PassoDoEntregador | null {
+  if (instante < MOMENTOS.entregadorDesce || instante >= MOMENTOS.entregadorSobe) return null;
+  const ida = progresso(MOMENTOS.entregadorDesce, MOMENTOS.entregadorChega, instante);
+  const volta = progresso(MOMENTOS.entregadorVolta, MOMENTOS.entregadorSobe, instante);
+  return {
+    ...andarPeloCaminho(ida - volta),
+    indo: volta === 0,
+    andando: ida < 1 || volta > 0,
+  };
+}
+
+export function pacoteNoBalcao(instante: number): boolean {
+  return instante >= MOMENTOS.entregadorChega + 0.25 && instante < MOMENTOS.pacoteSome;
+}
+
+export function posicaoDoCiclista(instante: number): number {
   const percurso = FIM_DO_TRAJETO_NA_RUA - INICIO_DO_TRAJETO_NA_RUA;
-  return FIM_DO_TRAJETO_NA_RUA - percurso * progresso(1, 13, (tempo + 3) % 20);
+  return FIM_DO_TRAJETO_NA_RUA - percurso * progresso(8.4, 15.6, instante);
 }
 
 export interface SituacaoDaVisita {
@@ -86,10 +135,12 @@ export interface SituacaoDaVisita {
   unidadeVisivel: boolean;
   unidadeLiberada: boolean;
   portaoLiberado: boolean;
-  encomendaVisivel: boolean;
+  entrega: number;
+  entregaVisivel: boolean;
+  entregaFeita: boolean;
 }
 
-export function situacaoDaVisita(tempo: number, totalDeVisitas: number): SituacaoDaVisita {
+export function situacaoDaVisita(tempo: number, totalDeVisitas: number, totalDeEntregas: number): SituacaoDaVisita {
   const instante = tempo % DURACAO_DA_VISITA;
   const antesDeEntrar = instante < MOMENTOS.avisosSomem;
   return {
@@ -98,7 +149,9 @@ export function situacaoDaVisita(tempo: number, totalDeVisitas: number): Situaca
     unidadeVisivel: antesDeEntrar && instante >= MOMENTOS.avisoDaUnidade,
     unidadeLiberada: instante >= MOMENTOS.unidadeLibera,
     portaoLiberado: instante >= MOMENTOS.portaoLibera,
-    encomendaVisivel: instante >= MOMENTOS.avisoDaEncomenda && instante < MOMENTOS.encomendaSome,
+    entrega: Math.floor(tempo / DURACAO_DA_VISITA) % totalDeEntregas,
+    entregaVisivel: instante >= MOMENTOS.avisoDaEntrega && instante < MOMENTOS.avisoDaEntregaSome,
+    entregaFeita: instante >= MOMENTOS.entregadorChega + 0.25,
   };
 }
 

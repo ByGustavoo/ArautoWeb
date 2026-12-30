@@ -182,12 +182,12 @@
 }
 
 .tela[data-momento='saindo'] {
+  overflow: clip;
   pointer-events: none;
 }
 
 [data-momento='saindo'] .condominio,
 [data-momento='saindo'] .formulario > :nth-child(n + 3),
-[data-momento='saindo'] .cena,
 [data-momento='saindo'] .tema {
   animation: bloco-sair 340ms var(--ease-in) var(--espera-da-saida) forwards;
 }
@@ -208,9 +208,14 @@
   animation-delay: calc(var(--espera-da-saida) + 120ms);
 }
 
-[data-momento='saindo'] .cena,
-[data-momento='saindo'] .tema {
-  animation-delay: calc(var(--espera-da-saida) + 240ms);
+[data-momento='saindo'] .cena {
+  animation: painel-sair 480ms cubic-bezier(0.6, 0, 0.8, 0.5) calc(var(--espera-da-saida) + 390ms) forwards;
+}
+
+@keyframes painel-sair {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes bloco-entrar {

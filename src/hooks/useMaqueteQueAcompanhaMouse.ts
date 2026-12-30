@@ -62,16 +62,19 @@ export function useMaqueteQueAcompanhaMouse(quadro: RefObject<HTMLElement>): Jan
       });
     };
 
-    const mover = ({ clientX, clientY, target }: PointerEvent) => {
-      const limites = area.getBoundingClientRect();
-      if (limites.width === 0) return;
-      inclinarPara(((clientX - limites.x) / limites.width) * 2 - 1, ((clientY - limites.y) / limites.height) * 2 - 1);
-      apontar(target instanceof Element ? target.closest('.janela[data-unidade]') : null);
-    };
-
     const descansar = () => {
       inclinarPara(0, 0);
       apontar(null);
+    };
+
+    const mover = ({ clientX, clientY, target }: PointerEvent) => {
+      const limites = area.getBoundingClientRect();
+      if (clientX < limites.left || clientX >= limites.right) {
+        descansar();
+        return;
+      }
+      inclinarPara(((clientX - limites.x) / limites.width) * 2 - 1, ((clientY - limites.y) / limites.height) * 2 - 1);
+      apontar(target instanceof Element ? target.closest('.janela[data-unidade]') : null);
     };
 
     window.addEventListener('pointermove', mover);

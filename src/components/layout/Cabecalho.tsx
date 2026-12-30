@@ -1,9 +1,9 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Menu, Moon, Plus, Search, Sun } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
+import { useAgora } from '@/hooks/useAgora';
 import { useBuscaNoPortao } from '@/hooks/useBuscaNoPortao';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
-import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useTema } from '@/providers/ProvedorTema';
 import { caminhos } from '@/routes/caminhos';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
@@ -22,6 +22,7 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
   const { tema, alternarTema } = useTema();
   const { pathname } = useLocation();
   const navegar = useNavigate();
+  const agora = useAgora();
   const temBusca = pathname !== caminhos.portaria;
   const IconeDoTema = tema === 'dark' ? Sun : Moon;
 
@@ -32,10 +33,10 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
           <Menu size={20} strokeWidth={2} />
         </button>
 
-        <time className={juntarClasses(styles.agora, temBusca && styles.agoraComBusca)} dateTime={AGORA_FICTICIO}>
-          <strong>{formatarHora(AGORA_FICTICIO)}</strong>
-          <span className={styles.dia}>{formatarDiaPorExtenso(AGORA_FICTICIO)}</span>
-          <span className={styles.diaCurto}>{formatarDiaCurto(AGORA_FICTICIO)}</span>
+        <time className={juntarClasses(styles.agora, temBusca && styles.agoraComBusca)} dateTime={agora}>
+          <strong>{formatarHora(agora)}</strong>
+          <span className={styles.dia}>{formatarDiaPorExtenso(agora)}</span>
+          <span className={styles.diaCurto}>{formatarDiaCurto(agora)}</span>
         </time>
 
         {temBusca ? <BuscaDoCabecalho key={pathname} /> : null}

@@ -1,66 +1,7 @@
-import { criarCorpo } from './corpo';
-import type { Pose } from './corpo';
 import { projetar } from './geometria';
 
 const BRACADAS_POR_SEGUNDO = 5;
 const DURACAO_DAS_DUAS_PISCINAS = 16;
-
-interface ModeloDeDuasRodas {
-  quadro: { cor: string; lateral: number; base: number; topo: number };
-  guidao: { cor: string; tras: number; topo: number };
-  roupa: string;
-  capacete: string;
-  pneu: string;
-  bau?: string;
-}
-
-const MOTO: ModeloDeDuasRodas = {
-  quadro: { cor: '#2b3a78', lateral: 0.1, base: 0.22, topo: 0.48 },
-  guidao: { cor: '#e5484d', tras: 0.3, topo: 0.72 },
-  roupa: '#ffb224',
-  capacete: '#e5484d',
-  pneu: '#1b2034',
-  bau: '#e5484d',
-};
-
-const BICICLETA: ModeloDeDuasRodas = {
-  quadro: { cor: '#f7c04a', lateral: 0.03, base: 0.3, topo: 0.36 },
-  guidao: { cor: '#5a6796', tras: 0.34, topo: 0.66 },
-  roupa: '#f0787b',
-  capacete: '#ffffff',
-  pneu: 'none',
-};
-
-function desenharDuasRodas({ quadro, guidao, roupa, capacete, pneu, bau }: ModeloDeDuasRodas, pose: Pose, pedalada: number) {
-  const { ponto, bloco } = criarCorpo(pose);
-  const [baseX, baseY] = projetar(pose.x, pose.y);
-  const [cabecaX, cabecaY] = projetar(...ponto(0.02, 0, 1.24));
-
-  const roda = (frente: number) => {
-    const [cx, cy] = projetar(...ponto(frente, 0, 0.17));
-    return (
-      `<ellipse cx="${cx}" cy="${cy}" rx="4.4" ry="5.4" fill="${pneu}" stroke="#1b2034" stroke-width="1.6"/>` +
-      `<ellipse cx="${cx}" cy="${cy}" rx="1.4" ry="1.8" fill="#aeb8d6"/>`
-    );
-  };
-
-  return (
-    `<ellipse cx="${baseX + 3}" cy="${baseY + 1}" rx="17" ry="7" fill="var(--maquete-sombra-do-carro)"/>` +
-    roda(-0.4) +
-    roda(0.42) +
-    bloco({ tras: -0.42, frente: 0.42, ...quadro }) +
-    bloco({ frente: 0.42, lateral: 0.14, base: quadro.topo, ...guidao }) +
-    `<path d="M${baseX} ${baseY - 17}l${2 + Math.sin(pedalada) * 1.6} 8" stroke="#2a3563" stroke-width="3" stroke-linecap="round"/>` +
-    bloco({ tras: -0.13, frente: 0.13, lateral: 0.16, base: 0.5, topo: 1.02, cor: roupa }) +
-    (bau ? bloco({ tras: -0.52, frente: -0.16, lateral: 0.22, base: 0.52, topo: 1.02, cor: bau }) : '') +
-    `<circle cx="${cabecaX}" cy="${cabecaY}" r="4.3" fill="${capacete}"/>` +
-    `<path d="M${cabecaX - 3.4} ${cabecaY + 1.4}a4 4 0 0 0 6.8 0z" fill="#16215a"/>`
-  );
-}
-
-export const desenharMoto = (pose: Pose) => desenharDuasRodas(MOTO, pose, 0);
-
-export const desenharCiclista = (pose: Pose, tempo: number) => desenharDuasRodas(BICICLETA, pose, tempo * 9);
 
 export function desenharCachorro(x: number, y: number, xDoDono: number, tempo: number): string {
   const [px, py] = projetar(x, y);

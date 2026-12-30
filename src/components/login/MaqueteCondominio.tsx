@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, DoorOpen, Package, Phone, ShieldCheck, ShieldX } from 'lucide-react';
+import { Check, DoorOpen, Package, Phone, ShieldCheck, ShieldX, ShoppingBag } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useMaqueteQueAcompanhaMouse } from '@/hooks/useMaqueteQueAcompanhaMouse';
-import { UNIDADE_DA_ENCOMENDA, VISITAS_DA_MAQUETE } from '@/mocks/visitasDaMaquete';
+import { ENTREGAS_DA_MAQUETE, VISITAS_DA_MAQUETE } from '@/mocks/visitasDaMaquete';
 import { useTema } from '@/providers/ProvedorTema';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
@@ -11,7 +11,7 @@ import { animarMaquete } from './maquete/animacao';
 import type { AnimacaoDaMaquete } from './maquete/animacao';
 import { AREA_VISIVEL, DESENHO_DA_MAQUETE } from './maquete/cenario';
 import { projetar } from './maquete/geometria';
-import { Y_DA_MOTO_PARADA, situacaoDaVisita } from './maquete/roteiro';
+import { VAGA_DA_ENTREGA, situacaoDaVisita } from './maquete/roteiro';
 import type { RespostaDoLogin, SituacaoDaVisita } from './maquete/roteiro';
 import styles from './MaqueteCondominio.module.css';
 
@@ -34,13 +34,17 @@ const POSICAO_DO_AVISO: Record<string, Ancora> = {
   C: { x: 90, y: -60 },
 };
 
+const situacaoEm = (tempo: number) => situacaoDaVisita(tempo, VISITAS_DA_MAQUETE.length, ENTREGAS_DA_MAQUETE.length);
+
 const mesmaSituacao = (a: SituacaoDaVisita, b: SituacaoDaVisita) =>
   a.indice === b.indice &&
   a.portaoVisivel === b.portaoVisivel &&
   a.unidadeVisivel === b.unidadeVisivel &&
   a.unidadeLiberada === b.unidadeLiberada &&
   a.portaoLiberado === b.portaoLiberado &&
-  a.encomendaVisivel === b.encomendaVisivel;
+  a.entrega === b.entrega &&
+  a.entregaVisivel === b.entregaVisivel &&
+  a.entregaFeita === b.entregaFeita;
 
 interface AvisoProps {
   titulo: string;
@@ -117,7 +121,7 @@ export function MaqueteCondominio({ className, resposta }: MaqueteCondominioProp
   const { tema } = useTema();
   const temaDasLuzes = useRef(tema);
   const [montando, setMontando] = useState(true);
-  const [situacao, setSituacao] = useState<SituacaoDaVisita>(() => situacaoDaVisita(0, VISITAS_DA_MAQUETE.length));
+  const [situacao, setSituacao] = useState<SituacaoDaVisita>(() => situacaoEm(0));
   const quadro = useRef<HTMLDivElement>(null);
   const palco = useRef<HTMLDivElement>(null);
   const animada = useRef<AnimacaoDaMaquete | null>(null);
@@ -125,23 +129,25 @@ export function MaqueteCondominio({ className, resposta }: MaqueteCondominioProp
   const avisoDoPortao = useRef<HTMLDivElement>(null);
   const avisoDaUnidade = useRef<HTMLDivElement>(null);
   const avisoDaResposta = useRef<HTMLDivElement>(null);
-  const avisoDaEncomenda = useRef<HTMLDivElement>(null);
+  const avisoDaEntrega = useRef<HTMLDivElement>(null);
   const ligacaoDoPortao = useRef<SVGGElement>(null);
   const ligacaoDaUnidade = useRef<SVGGElement>(null);
+  const ligacaoDaEntrega = useRef<SVGGElement>(null);
   const apontada = useMaqueteQueAcompanhaMouse(quadro);
   const respondendo = resposta !== null;
   const tipoDaResposta = resposta?.tipo ?? null;
   const visita = VISITAS_DA_MAQUETE[situacao.indice];
+  const entrega = ENTREGAS_DA_MAQUETE[situacao.entrega];
   const nomeDaUnidade = visita ? formatarUnidade(visita.unidade) : '';
 
   useEffect(() => {
     const svg = maquete.current;
     if (!svg) return;
-    const animacao = animarMaquete(svg, VISITAS_DA_MAQUETE, temaDasLuzes.current === 'dark');
+    const animacao = animarMaquete(svg, VISITAS_DA_MAQUETE, ENTREGAS_DA_MAQUETE, temaDasLuzes.current === 'dark');
     animada.current = animacao;
     const atualizar = (tempo: number) => {
       animacao.desenhar(tempo);
-      const proxima = situacaoDaVisita(tempo, VISITAS_DA_MAQUETE.length);
+      const proxima = situacaoEm(tempo);
       setSituacao((atual) => (mesmaSituacao(atual, proxima) ? atual : proxima));
     };
 
@@ -184,9 +190,9 @@ export function MaqueteCondominio({ className, resposta }: MaqueteCondominioProp
     const portao = avisoDoPortao.current;
     const unidade = avisoDaUnidade.current;
     const daResposta = avisoDaResposta.current;
-    const daEncomenda = avisoDaEncomenda.current;
+    const daEntrega = avisoDaEntrega.current;
     const janela = svg?.querySelector<SVGPathElement>(`[data-unidade="${nomeDaUnidade}"]`);
-    if (!area || !plano || !portao || !unidade || !daResposta || !daEncomenda || !janela || !visita) return;
+    if (!area || !plano || !portao || !unidade || !daResposta || !daEntrega || !janela || !visita) return;
 
     plano.style.transform = 'none';
     const matriz = svg?.getScreenCTM();
@@ -208,8 +214,17 @@ export function MaqueteCondominio({ className, resposta }: MaqueteCondominioProp
     });
     posicionarLigacao(ligacaoDoPortao.current, noPortao, `M${noPortao.x} ${noPortao.y}V${topoDoPortao}`);
 
-    const naMoto = naTela(...projetar(20.78, Y_DA_MOTO_PARADA, 1.1));
-    daEncomenda.style.transform = `translate(${caber(naMoto.x + 26, daEncomenda.offsetWidth)}px, ${naMoto.y - 96}px)`;
+    const naMoto = naTela(...projetar(VAGA_DA_ENTREGA.x, VAGA_DA_ENTREGA.y - 0.5, 0.95));
+    const xDaEntrega = caber(naMoto.x + 118 * (matriz.a / 0.678), daEntrega.offsetWidth);
+    const yDaEntrega = Math.max(MARGEM, naMoto.y - 168 * (matriz.a / 0.678));
+    const meioDaEntrega = yDaEntrega + daEntrega.offsetHeight / 2;
+    daEntrega.dataset.lado = 'esquerda';
+    daEntrega.style.transform = `translate(${xDaEntrega}px, ${yDaEntrega}px)`;
+    posicionarLigacao(
+      ligacaoDaEntrega.current,
+      naMoto,
+      `M${naMoto.x} ${naMoto.y}V${meioDaEntrega + 10}Q${naMoto.x} ${meioDaEntrega} ${naMoto.x + 10} ${meioDaEntrega}H${xDaEntrega}`,
+    );
 
     const caixa = janela.getBBox();
     const naJanela = naTela(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
@@ -251,7 +266,7 @@ export function MaqueteCondominio({ className, resposta }: MaqueteCondominioProp
     return () => janela?.classList.remove('chamada');
   }, [situacao.unidadeVisivel, nomeDaUnidade]);
 
-  if (!visita) return null;
+  if (!visita || !entrega) return null;
 
   return (
     <div ref={quadro} className={juntarClasses(styles.quadro, className)} aria-hidden="true">
@@ -281,6 +296,14 @@ export function MaqueteCondominio({ className, resposta }: MaqueteCondominioProp
             <circle className={styles.onda} r="5.5" />
             <circle className={styles.ponto} r="5.5" />
           </g>
+          <g
+            ref={ligacaoDaEntrega}
+            className={juntarClasses(styles.ligacao, situacao.entregaVisivel && !respondendo && styles.visivel)}
+          >
+            <path pathLength={1} />
+            <circle className={styles.onda} r="5.5" />
+            <circle className={styles.ponto} r="5.5" />
+          </g>
         </svg>
         <div ref={avisoDoPortao} className={styles.aviso} data-lado="topo">
           <ConteudoDoAviso
@@ -300,16 +323,18 @@ export function MaqueteCondominio({ className, resposta }: MaqueteCondominioProp
             resposta={{ icone: Check, texto: `${visita.morador} liberou` }}
           />
         </div>
-        <div ref={avisoDaEncomenda} className={styles.aviso}>
-          <div className={juntarClasses(styles.cartao, situacao.encomendaVisivel && !respondendo && styles.visivel)}>
-            <span className={juntarClasses(styles.icone, styles.chamando)}>
-              <Package size={20} strokeWidth={2} />
-            </span>
-            <span className={styles.texto}>
-              <strong className={styles.titulo}>Encomenda para {formatarUnidade(UNIDADE_DA_ENCOMENDA)}</strong>
-              <span className={styles.detalhes}>Deixada na portaria</span>
-            </span>
-          </div>
+        <div ref={avisoDaEntrega} className={styles.aviso}>
+          <ConteudoDoAviso
+            titulo={`${entrega.oQueE} para ${formatarUnidade(entrega.unidade)}`}
+            visivel={situacao.entregaVisivel && !respondendo}
+            liberada={situacao.entregaFeita}
+            espera={{
+              icone: entrega.cores.levaNasCostas ? ShoppingBag : Package,
+              texto: entrega.espera,
+              classe: styles.chamando,
+            }}
+            resposta={{ icone: Check, texto: entrega.resposta }}
+          />
         </div>
         <div ref={avisoDaResposta} className={styles.aviso} data-lado="topo">
           <AvisoDaResposta resposta={resposta} />

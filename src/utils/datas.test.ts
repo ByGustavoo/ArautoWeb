@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   diasEntre,
+  escreverDataHoraLocal,
   formatarDiaCurto,
   formatarDiaDaVisita,
   formatarDiaPorExtenso,
@@ -49,4 +50,9 @@ it('data as visitas, com o ano só quando é outro', () => {
   expect(formatarDiaDaVisita('2026-12-26T00:01', agora)).toBe('Hoje');
   expect(formatarDiaDaVisita('2026-12-19T16:40', agora)).toBe('Sáb. 19/12');
   expect(formatarDiaDaVisita('2025-12-26T10:00', agora)).toBe('26/12/2025');
+});
+
+it('escreve o dia e a hora do computador, com dois dígitos e sem passar para o horário de Londres', () => {
+  expect(escreverDataHoraLocal(new Date(2027, 0, 5, 9, 4, 59))).toBe('2027-01-05T09:04');
+  expect(escreverDataHoraLocal(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31T23:59');
 });

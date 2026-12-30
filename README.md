@@ -75,8 +75,8 @@
 
 * **Sessão expirada:** o Login avisa o motivo, já traz o usuário preenchido e, depois da senha, volta para a tela em que a pessoa estava.
 
-* **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os campos sobem, sempre nessa ordem. Ao trocar de tela ou mostrar um erro, as peças deslizam até o lugar novo, e o tema se espalha a partir do botão. Ao entrar, tudo se recolhe e só a logo voa até o menu. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
-* **Maquete viva:** o condomínio se constrói na abertura, com lua e estrelas no tema escuro e sol e pássaros no claro. A cancela responde ao login: treme quando a senha está errada e abre quando está certa. Com o mouse, a maquete se inclina e a janela apontada mostra o apartamento.
+* **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os campos sobem, sempre nessa ordem. Ao trocar de tela ou mostrar um erro, as peças deslizam até o lugar novo, e o tema se espalha a partir do botão. Ao entrar, os textos se recolhem na logo, que voa até o menu, enquanto as luzes do condomínio se apagam, ele se desmonta e o painel sai pela direita. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
+* **Maquete viva:** o condomínio se constrói na abertura, com lua e estrelas no tema escuro e sol e pássaros no claro. A cancela responde ao login: treme quando a senha está errada e abre quando está certa. Um motoboy para na vaga dele e entrega encomenda ou comida ao porteiro. Com o mouse no lado direito, a maquete se inclina e a janela apontada mostra o apartamento.
 * **Ajuda na hora de digitar:** aviso de Caps Lock ligado e, depois de 5 senhas erradas, a contagem do tempo que falta, lida do cabeçalho `Retry-After` da API.
 
 * **Senhas erradas:** depois de 5 seguidas, o usuário espera 5 minutos.
@@ -341,7 +341,7 @@ $ npm run test
 
 * **Origem:** tudo o que aparece nas telas vem de `src/mocks`, menos quem está usando o sistema, que vem da API. Nomes, placas e unidades são inventados.
 
-* **Data parada:** o sistema considera sempre 26/12/2026, às 14:32, para os números baterem entre as telas.
+* **Data parada:** as listas e os registros consideram sempre 26/12/2026, às 14:32, para os números baterem entre as telas. Só o relógio do cabeçalho mostra a data e a hora de verdade, do computador de quem usa.
 
 * **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
 

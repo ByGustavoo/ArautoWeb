@@ -5,15 +5,18 @@ import {
   INICIO_DO_TRAJETO_NA_RUA,
   MOMENTOS,
   X_DA_CANCELA,
-  Y_DA_MOTO_PARADA,
   aberturaDaCancela,
   aberturaPelaResposta,
   camadaDoVeiculo,
+  etapaDaMoto,
   opacidadeNaRua,
-  posicaoDaMoto,
+  pacoteNoBalcao,
+  passoDoEntregador,
   posicaoDoCiclista,
   situacaoDaVisita,
 } from './roteiro';
+
+const situacaoEm = (tempo: number) => situacaoDaVisita(tempo, 3, 2);
 
 describe('opacidadeNaRua', () => {
   it('deixa o carro invisível antes de ele passar da borda da rua', () => {
@@ -30,13 +33,15 @@ describe('opacidadeNaRua', () => {
 
 describe('situacaoDaVisita', () => {
   it('mostra os avisos enquanto o porteiro confere', () => {
-    expect(situacaoDaVisita(3.5, 3)).toEqual({
+    expect(situacaoEm(3.5)).toEqual({
       indice: 0,
       portaoVisivel: true,
       unidadeVisivel: true,
       unidadeLiberada: false,
       portaoLiberado: false,
-      encomendaVisivel: false,
+      entrega: 0,
+      entregaVisivel: false,
+      entregaFeita: false,
     });
   });
 
@@ -44,8 +49,8 @@ describe('situacaoDaVisita', () => {
     const espera = MOMENTOS.portaoLibera - MOMENTOS.unidadeLibera;
     expect(espera).toBeGreaterThanOrEqual(1);
     expect(espera).toBeLessThanOrEqual(2);
-    expect(situacaoDaVisita(MOMENTOS.unidadeLibera + 0.1, 3)).toMatchObject({ unidadeLiberada: true, portaoLiberado: false });
-    expect(situacaoDaVisita(MOMENTOS.portaoLibera + 0.1, 3)).toMatchObject({
+    expect(situacaoEm(MOMENTOS.unidadeLibera + 0.1)).toMatchObject({ unidadeLiberada: true, portaoLiberado: false });
+    expect(situacaoEm(MOMENTOS.portaoLibera + 0.1)).toMatchObject({
       portaoVisivel: true,
       unidadeLiberada: true,
       portaoLiberado: true,
@@ -53,39 +58,57 @@ describe('situacaoDaVisita', () => {
   });
 
   it('esconde os dois avisos assim que o carro entra', () => {
-    const entrando = situacaoDaVisita(MOMENTOS.avisosSomem, 3);
+    const entrando = situacaoEm(MOMENTOS.avisosSomem);
     expect(entrando.portaoVisivel).toBe(false);
     expect(entrando.unidadeVisivel).toBe(false);
     expect(MOMENTOS.avisosSomem - MOMENTOS.entra).toBeLessThanOrEqual(0.25);
   });
 
   it('passa para a visita seguinte a cada ciclo e recomeça', () => {
-    const indices = [0, 1, 2, 3].map((ciclo) => situacaoDaVisita(ciclo * DURACAO_DA_VISITA + 1, 3).indice);
+    const indices = [0, 1, 2, 3].map((ciclo) => situacaoEm(ciclo * DURACAO_DA_VISITA + 1).indice);
     expect(indices).toEqual([0, 1, 2, 0]);
   });
 });
 
-describe('entrega da encomenda', () => {
-  it('a moto entra e sai de cena invisível, e fica parada na portaria enquanto o aviso aparece', () => {
-    expect(opacidadeNaRua(posicaoDaMoto(0))).toBe(0);
-    expect(opacidadeNaRua(posicaoDaMoto(DURACAO_DA_VISITA))).toBe(0);
-    expect(posicaoDaMoto(MOMENTOS.motoPara)).toBeCloseTo(Y_DA_MOTO_PARADA);
-    expect(posicaoDaMoto(MOMENTOS.motoSai)).toBeCloseTo(Y_DA_MOTO_PARADA);
+describe('entrega na portaria', () => {
+  const instantes = Array.from({ length: DURACAO_DA_VISITA * 20 }, (_, indice) => indice / 20);
+
+  it('o entregador só anda a pé com a moto parada, e a moto só sai com ele em cima', () => {
+    for (const instante of instantes) {
+      const aPe = passoDoEntregador(instante) !== null;
+      const etapa = etapaDaMoto(instante);
+      if (etapa) expect(etapa.comPiloto).toBe(!aPe);
+      if (aPe) expect(etapa).toMatchObject({ trecho: 'chegada', parte: 1 });
+    }
   });
 
-  it('o aviso da encomenda nunca aparece junto com os avisos da visita', () => {
-    for (let instante = 0; instante < DURACAO_DA_VISITA; instante += 0.1) {
-      const { encomendaVisivel, portaoVisivel, unidadeVisivel } = situacaoDaVisita(instante, 3);
-      expect(encomendaVisivel && (portaoVisivel || unidadeVisivel)).toBe(false);
+  it('o pacote só fica no balcão depois que o entregador chega até o porteiro', () => {
+    expect(pacoteNoBalcao(MOMENTOS.entregadorChega)).toBe(false);
+    expect(pacoteNoBalcao(MOMENTOS.entregadorVolta)).toBe(true);
+    expect(passoDoEntregador(MOMENTOS.entregadorChega + 0.1)).toMatchObject({ andando: false, indo: true });
+    expect(passoDoEntregador(MOMENTOS.entregadorVolta + 0.1)).toMatchObject({ andando: true, indo: false });
+  });
+
+  it('o aviso da entrega aparece com a moto parada e nunca junto com os avisos da visita', () => {
+    for (const instante of instantes) {
+      const { entregaVisivel, portaoVisivel, unidadeVisivel } = situacaoEm(instante);
+      if (!entregaVisivel) continue;
+      expect(portaoVisivel || unidadeVisivel).toBe(false);
+      expect(etapaDaMoto(instante)).toMatchObject({ trecho: 'chegada', parte: 1 });
     }
-    expect(situacaoDaVisita(14, 3).encomendaVisivel).toBe(true);
+    expect(situacaoEm(10)).toMatchObject({ entregaVisivel: true, entregaFeita: false });
+    expect(situacaoEm(12)).toMatchObject({ entregaVisivel: true, entregaFeita: true });
+  });
+
+  it('alterna a encomenda e a comida a cada ciclo', () => {
+    expect([0, 1, 2, 3].map((ciclo) => situacaoEm(ciclo * DURACAO_DA_VISITA + 10).entrega)).toEqual([0, 1, 0, 1]);
   });
 });
 
-it('o ciclista só recomeça a volta depois de sumir no fim da rua', () => {
-  expect(opacidadeNaRua(posicaoDoCiclista(16.9))).toBeCloseTo(0);
-  expect(opacidadeNaRua(posicaoDoCiclista(17.1))).toBeCloseTo(0);
-  expect(opacidadeNaRua(posicaoDoCiclista(4))).toBe(1);
+it('o ciclista entra e sai de cena invisível', () => {
+  expect(opacidadeNaRua(posicaoDoCiclista(0))).toBeCloseTo(0);
+  expect(opacidadeNaRua(posicaoDoCiclista(DURACAO_DA_VISITA))).toBeCloseTo(0);
+  expect(opacidadeNaRua(posicaoDoCiclista(12))).toBe(1);
 });
 
 describe('aberturaPelaResposta', () => {

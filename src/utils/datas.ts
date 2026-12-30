@@ -20,6 +20,12 @@ export function somarHoras(dataHora: string, horas: number): string {
   return new Date(Date.parse(`${dataHora}Z`) + horas * 3_600_000).toISOString().slice(0, 16);
 }
 
+export function escreverDataHoraLocal(momento: Date): string {
+  const doisDigitos = (numero: number) => String(numero).padStart(2, '0');
+  const dia = [momento.getFullYear(), doisDigitos(momento.getMonth() + 1), doisDigitos(momento.getDate())].join('-');
+  return `${dia}T${doisDigitos(momento.getHours())}:${doisDigitos(momento.getMinutes())}`;
+}
+
 export function formatarHora(dataHora: string): string {
   return dataHora.slice(11, 16);
 }

@@ -1,18 +1,22 @@
-import type { VisitaDaMaquete } from '@/mocks/visitasDaMaquete';
+import type { EntregaDaMaquete, VisitaDaMaquete } from '@/mocks/visitasDaMaquete';
 import type { Pose } from './corpo';
+import { desenharCiclista, desenharEntregadorAPe, desenharMoto, desenharPacoteNoBalcao } from './duasRodas';
 import { projetar } from './geometria';
 import {
   DURACAO_DA_VISITA,
   FIM_DO_TRAJETO_NA_RUA,
   INICIO_DO_TRAJETO_NA_RUA,
   MOMENTOS,
+  VAGA_DA_ENTREGA,
   X_DA_CANCELA,
   aberturaDaCancela,
   aberturaPelaResposta,
   camadaDoVeiculo,
+  etapaDaMoto,
   irEVoltar,
   opacidadeNaRua,
-  posicaoDaMoto,
+  pacoteNoBalcao,
+  passoDoEntregador,
   posicaoDoCiclista,
   progresso,
   suavizar,
@@ -20,13 +24,12 @@ import {
 import type { CamadaDoVeiculo, RespostaDoLogin } from './roteiro';
 import { criarPercurso, desenharCancela, desenharVeiculo } from './veiculos';
 import type { ModeloDeVeiculo } from './veiculos';
-import { desenharCachorro, desenharCiclista, desenharMoto, desenharNadador } from './vida';
+import { desenharCachorro, desenharNadador } from './vida';
 
 const ESPACO_SVG = 'http://www.w3.org/2000/svg';
 const X_DA_VAGA = 15.25;
 const X_DO_CORREDOR = 16.75;
-const X_DA_MOTO = 20.66;
-const X_DO_CICLISTA = 23.28;
+const X_DO_CICLISTA = 23.76;
 const Y_DA_CALCADA_DA_FRENTE = 13.32;
 const DISTANCIA_DO_CACHORRO = 0.75;
 const INTERVALO_DAS_JANELAS = 0.48;
@@ -43,7 +46,12 @@ export interface AnimacaoDaMaquete {
   trocarLuzes: (noite: boolean) => () => void;
 }
 
-export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[], noite: boolean): AnimacaoDaMaquete {
+export function animarMaquete(
+  svg: SVGSVGElement,
+  visitas: VisitaDaMaquete[],
+  entregas: EntregaDaMaquete[],
+  noite: boolean,
+): AnimacaoDaMaquete {
   const camada = (nome: Camada) => {
     const grupo = svg.querySelector<SVGGElement>(`[data-camada="${nome}"]`);
     if (!grupo) throw new Error(`Camada "${nome}" não encontrada na maquete.`);
@@ -116,6 +124,15 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[], no
     };
   };
 
+  const { x: xDaVaga, y: yDaVaga } = VAGA_DA_ENTREGA;
+  const percursoDaMoto = {
+    chegada: criarPercurso(
+      `M21.4 ${INICIO_DO_TRAJETO_NA_RUA}L21.4 5.6Q21.4 6.7 20.7 7.3Q${xDaVaga} 7.9 ${xDaVaga} ${yDaVaga}`,
+    ),
+    partida: criarPercurso(
+      `M${xDaVaga} ${yDaVaga}Q${xDaVaga} 9.9 20.7 10.5Q21.4 11.1 21.4 12.2L21.4 ${FIM_DO_TRAJETO_NA_RUA}`,
+    ),
+  };
   const chegada = criarPercurso(`M21.4 ${INICIO_DO_TRAJETO_NA_RUA}L21.4 10.1Q21.4 11.5 20.2 11.5`);
   const convidados = visitas.map(({ veiculo, vaga }) => ({
     vaga,
@@ -139,6 +156,8 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[], no
   ];
   estacionados.forEach(([cor, x, y, angulo]) => criarVeiculo({ cor })({ x, y, angulo }, false));
 
+  const balcao = novoGrupo(ruaInterna);
+  const entregadorAPe = novoGrupo(ruaInterna);
   const moto = novoGrupo(ruaExterna);
   const ciclista = novoGrupo(ciclovia);
   const subindoARua = criarVeiculo({ cor: '#f4f6fc' });
@@ -217,7 +236,7 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[], no
   const moverTransito = (instante: number) => {
     const percurso = FIM_DO_TRAJETO_NA_RUA - INICIO_DO_TRAJETO_NA_RUA;
     const subida = progresso(3.2, 8, instante);
-    const descida = progresso(9.5, 13.9, instante);
+    const descida = progresso(14.8, DURACAO_DA_VISITA, instante);
     subindoARua({ x: 22.6, y: FIM_DO_TRAJETO_NA_RUA - percurso * subida, angulo: -Math.PI / 2 }, true);
     descendoARua({ x: 21.4, y: INICIO_DO_TRAJETO_NA_RUA + percurso * descida, angulo: Math.PI / 2 }, true);
   };
@@ -229,13 +248,30 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[], no
     grupo.innerHTML = desenho();
   };
 
-  const moverDuasRodas = (instante: number, tempo: number) => {
-    const yDaMoto = posicaoDaMoto(instante);
-    const yDoCiclista = posicaoDoCiclista(tempo);
-    moverNaRua(moto, yDaMoto, () => desenharMoto({ x: X_DA_MOTO, y: yDaMoto, angulo: Math.PI / 2 }));
-    moverNaRua(ciclista, yDoCiclista, () =>
-      desenharCiclista({ x: X_DO_CICLISTA, y: yDoCiclista, angulo: -Math.PI / 2 }, tempo),
-    );
+  const moverEntrega = (instante: number, tempo: number, ciclo: number) => {
+    const entrega = entregas[ciclo % entregas.length];
+    const etapa = etapaDaMoto(instante);
+    const passo = passoDoEntregador(instante);
+    if (!entrega || !etapa) {
+      moto.style.opacity = '0';
+    } else {
+      const pose = percursoDaMoto[etapa.trecho](etapa.parte);
+      moverNaRua(moto, pose.y, () => desenharMoto(entrega.cores, pose, etapa.comPiloto));
+    }
+    entregadorAPe.innerHTML =
+      entrega && passo
+        ? desenharEntregadorAPe(
+            entrega.cores,
+            { ...passo, voltado: passo.indo ? -1 : 1, comPacote: !pacoteNoBalcao(instante) },
+            tempo,
+          )
+        : '';
+    balcao.innerHTML = entrega && pacoteNoBalcao(instante) ? desenharPacoteNoBalcao(entrega.cores.levaNasCostas) : '';
+  };
+
+  const moverCiclista = (instante: number, tempo: number) => {
+    const y = posicaoDoCiclista(instante);
+    moverNaRua(ciclista, y, () => desenharCiclista({ x: X_DO_CICLISTA, y, angulo: -Math.PI / 2 }, tempo));
   };
 
   const moverPessoas = (tempo: number) => {
@@ -269,7 +305,8 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[], no
       moverTransito(instante);
       moverCancela(instante);
       moverPessoas(tempo);
-      moverDuasRodas(instante, tempo);
+      moverEntrega(instante, tempo, Math.floor(tempo / DURACAO_DA_VISITA));
+      moverCiclista(instante, tempo);
       alternarJanelas(tempo);
     },
     responder,

@@ -15,8 +15,8 @@ import {
   torre,
 } from './construcoes';
 import type { Casa, Torre } from './construcoes';
-import { caixa, chao, linha, ordenarPorProfundidade, poligono, traco } from './geometria';
-import type { Peca } from './geometria';
+import { caixa, chao, face, linha, ordenarPorProfundidade, poligono, traco } from './geometria';
+import type { Peca, Ponto } from './geometria';
 
 export const AREA_VISIVEL = '-560 -330 1220 1050';
 
@@ -48,11 +48,23 @@ function repetir(quantidade: number, desenhar: (indice: number) => string): stri
   return Array.from({ length: quantidade }, (_, indice) => desenhar(indice)).join('');
 }
 
+function vagaDaEntrega(): string {
+  const contorno: Ponto[] = [
+    [20.42, 6.7],
+    [19.62, 7.6],
+    [19.62, 10],
+    [20.42, 10.9],
+  ];
+  return face(contorno, 'rua') + traco(linha(contorno), '#f7c04a', 1.8);
+}
+
 function ruas(): string {
   return (
     chao(19.35, 0, 1.05, 20, 'calcada') +
     chao(20.4, 0, 3.1, 20, 'rua') +
-    chao(23.5, 0, 0.5, 20, 'calcada') +
+    chao(23.5, 0, 0.5, 20, 'ciclovia') +
+    repetir(10, (i) => chao(23.735, 0.6 + i * 2, 0.04, 0.9, 'faixa')) +
+    vagaDaEntrega() +
     chao(0, 10.42, 20.4, 0.53, 'calcada') +
     chao(0, 13.05, 20.4, 0.53, 'calcada') +
     chao(0, 10.95, 20.6, 2.1, 'rua') +
