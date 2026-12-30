@@ -4,8 +4,10 @@ import type { PessoaConsultadaResponseDTO } from '@/types/dto/consulta';
 import {
   ENTRADA_VAZIA,
   autorizacaoEmUso,
-  contarHistorico,
+  dicaDaUnidade,
   escolherUnidade,
+  oQueDizerNoInterfone,
+  passoDepoisDeQuemE,
   preencherComPessoa,
   resumirHistorico,
 } from './preenchimentoDaEntrada';
@@ -57,12 +59,44 @@ describe('autorização', () => {
   });
 });
 
+describe('passo depois de Quem é?', () => {
+  it('pergunta para onde vai, mesmo quando a última unidade já vem marcada', async () => {
+    const marina = preencherComPessoa(ENTRADA_VAZIA, await achar('Marina Teles'));
+    expect(passoDepoisDeQuemE(ENTRADA_VAZIA, null)).toBe(1);
+    expect(passoDepoisDeQuemE(marina, null)).toBe(1);
+  });
+
+  it('pula a pergunta de quem tem autorização e de quem já respondeu', async () => {
+    const patricia = preencherComPessoa(ENTRADA_VAZIA, await buscarPessoaAutorizada(1));
+    const marina = preencherComPessoa(ENTRADA_VAZIA, await achar('Marina Teles'));
+    expect(passoDepoisDeQuemE(patricia, null)).toBe(2);
+    expect(passoDepoisDeQuemE(marina, 'b-304')).toBe(2);
+    expect(passoDepoisDeQuemE(marina, 'a-306')).toBe(1);
+  });
+});
+
+it('explica por que uma unidade já vem marcada', async () => {
+  const marina = preencherComPessoa(ENTRADA_VAZIA, await achar('Marina Teles'));
+  const patricia = preencherComPessoa(ENTRADA_VAZIA, await buscarPessoaAutorizada(1));
+  expect(dicaDaUnidade(ENTRADA_VAZIA)).toBeNull();
+  expect(dicaDaUnidade(marina)).toBe('Da última vez foi para a B — 304. Toque nela ou escolha outra');
+  expect(dicaDaUnidade(escolherUnidade(marina, A306))).toBe('Toque na A — 306 para confirmar ou escolha outra');
+  expect(dicaDaUnidade(escolherUnidade(patricia, A306))).toBe(
+    'Tem autorização para a C — 201. Toque nela ou escolha outra',
+  );
+});
+
+it('escreve o que dizer no interfone', () => {
+  expect(oQueDizerNoInterfone('VISITANTE', 'iFood')).toBe('está no portão. Pode entrar?');
+  expect(oQueDizerNoInterfone('ENTREGADOR', 'Correios')).toBe('veio entregar pelos Correios. Pode entrar?');
+  expect(oQueDizerNoInterfone('ENTREGADOR', 'Jadlog')).toBe('veio entregar por Jadlog. Pode entrar?');
+  expect(oQueDizerNoInterfone('ENTREGADOR', ' ')).toBe('veio fazer uma entrega. Pode entrar?');
+});
+
 it('resume o histórico como na tela aprovada', async () => {
   const [marina, fabricio, telles] = await Promise.all(['Marina Teles', 'Fabrício Nunes', 'Marina Telles'].map(achar));
   if (!marina || !fabricio || !telles) throw new Error('faltou alguém');
-  expect(contarHistorico(marina)).toBe('7 visitas no histórico');
   expect(resumirHistorico(marina, AGORA)).toBe('Veio 7 vezes. A última foi em 19/12, para a B\u00a0—\u00a0304.');
-  expect(contarHistorico(fabricio)).toBe('5 entregas no histórico');
   expect(resumirHistorico(fabricio, AGORA)).toBe(
     'Veio 5 vezes pelo Mercado Livre. A última foi em 22/12, para a C\u00a0—\u00a0105.',
   );

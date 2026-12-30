@@ -11,7 +11,7 @@ export interface CampoTextoProps extends InputHTMLAttributes<HTMLInputElement> {
   erro?: string;
   dica?: string;
   invalido?: boolean;
-  tamanho?: 'md' | 'lg';
+  tamanho?: 'md' | 'lg' | 'xl';
   icone?: LucideIcon;
   acao?: ReactNode;
   aviso?: ReactNode;
@@ -54,7 +54,14 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function
           </p>
         ) : null}
       </div>
-      <div className={juntarClasses(styles.controle, tamanho === 'lg' && styles.grande, comErro && styles.comErro)}>
+      <div
+        className={juntarClasses(
+          styles.controle,
+          tamanho === 'lg' && styles.grande,
+          tamanho === 'xl' && styles.enorme,
+          comErro && styles.comErro,
+        )}
+      >
         {Icone ? <Icone className={styles.icone} size={19} strokeWidth={2} aria-hidden="true" /> : null}
         <input
           ref={ref}

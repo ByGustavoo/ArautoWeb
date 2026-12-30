@@ -35,8 +35,8 @@
   display: flex;
   align-items: center;
   gap: 22px;
-  min-height: 136px;
-  padding: 24px 34px;
+  min-height: var(--altura-da-faixa, 136px);
+  padding: var(--respiro-da-faixa, 24px) 34px;
   border-radius: 13px 13px 0 0;
   background-color: var(--tom);
   color: var(--sobre-o-tom);
@@ -71,7 +71,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 28px 36px 32px;
+  padding: var(--respiro-do-cracha, 28px 36px 32px);
 }
 
 .identificacao {

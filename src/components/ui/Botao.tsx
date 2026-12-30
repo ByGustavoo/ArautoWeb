@@ -5,8 +5,10 @@ import { juntarClasses } from '@/utils/juntarClasses';
 import { IndicadorGiratorio } from './Carregamento';
 import styles from './Botao.module.css';
 
-type VarianteBotao = 'primary' | 'secondary' | 'ghost' | 'danger';
-type TamanhoBotao = 'sm' | 'md' | 'lg';
+type VarianteBotao = 'primary' | 'secondary' | 'ghost' | 'danger' | 'positive';
+type TamanhoBotao = 'sm' | 'md' | 'lg' | 'xl';
+
+const TAMANHO_DO_ICONE: Record<TamanhoBotao, number> = { sm: 16, md: 16, lg: 17, xl: 22 };
 
 interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: VarianteBotao;
@@ -34,7 +36,7 @@ export const Botao = forwardRef<HTMLButtonElement, BotaoProps>(function Botao(
   },
   ref,
 ) {
-  const tamanhoIcone = tamanho === 'lg' ? 17 : 16;
+  const tamanhoIcone = TAMANHO_DO_ICONE[tamanho];
   const desenhoDoIcone =
     Icone && !carregando ? <Icone size={tamanhoIcone} strokeWidth={2} aria-hidden="true" /> : null;
 

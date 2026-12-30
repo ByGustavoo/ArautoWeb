@@ -39,6 +39,15 @@
   font-size: var(--fs-md);
 }
 
+.xl {
+  height: 72px;
+  gap: var(--space-3);
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: 1.3125rem;
+  font-weight: 600;
+}
+
 .sm {
   height: var(--control-height-sm);
   padding-inline: var(--space-3);
@@ -130,6 +139,23 @@
 
 @media (hover: none) {
   .danger:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(1.08);
+  }
+}
+
+.positive {
+  background-color: var(--positive);
+  color: var(--positive-contrast);
+}
+
+@media (hover: hover) {
+  .positive:hover:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(1.08);
+  }
+}
+
+@media (hover: none) {
+  .positive:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(1.08);
   }
 }

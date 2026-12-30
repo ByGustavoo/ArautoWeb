@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
+import { juntarClasses } from '@/utils/juntarClasses';
 import { CampoTexto } from './CampoTexto';
 import { ErroDoCampo } from './ErroDoCampo';
 import { Ficha } from './Ficha';
@@ -13,6 +14,7 @@ interface EscolhaPorFichasProps {
   id?: string;
   opcional?: boolean;
   erro?: string;
+  grande?: boolean;
   aoMudar: (valor: string) => void;
 }
 
@@ -24,6 +26,7 @@ export function EscolhaPorFichas({
   id,
   opcional = true,
   erro,
+  grande = false,
   aoMudar,
 }: EscolhaPorFichasProps) {
   const idRotulo = useId();
@@ -43,7 +46,7 @@ export function EscolhaPorFichas({
   return (
     <div
       id={id}
-      className={styles.grupo}
+      className={juntarClasses(styles.grupo, grande && styles.grande)}
       role="group"
       aria-labelledby={idRotulo}
       aria-describedby={erro && !outra ? idErro : undefined}
@@ -63,6 +66,7 @@ export function EscolhaPorFichas({
           rotulo={rotuloDaOutra}
           maxLength={TAMANHO_MAXIMO_DO_NOME}
           autoComplete="off"
+          tamanho={grande ? 'xl' : 'md'}
           autoFocus={digitando}
           erro={erro}
           value={valor}

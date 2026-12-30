@@ -1,126 +1,99 @@
-.passo {
+.registro {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 22px;
-  min-width: 0;
-  padding: 28px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  transition: opacity var(--duration-base) var(--ease-out);
-}
-
-.encerrado {
-  opacity: 0.6;
-}
-
-.topo {
-  display: flex;
-  align-items: center;
   gap: var(--space-4);
 }
 
-.numero {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background-color: var(--accent-soft);
-  font-family: var(--font-figure);
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--accent);
+.cartao {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
 }
 
-.topo h2 {
+.conteudo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  animation: avancar 260ms var(--ease-out);
+}
+
+.voltando {
+  animation-name: voltar;
+}
+
+.cartao h2 {
+  font-size: 1.875rem;
   line-height: 1.2;
 }
 
-.dica {
-  font-size: var(--fs-base);
-  line-height: var(--lh-snug);
+.cartao h2:focus {
+  outline: none;
+}
+
+.cartao h2 + p {
+  margin-top: 2px;
   color: var(--text-muted);
 }
 
-.empresas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding-top: 28px;
+.feito {
+  justify-content: center;
+  align-self: center;
+  width: min(100%, 640px);
 }
 
-.reconhecido {
-  flex-shrink: 0;
-  margin-right: 14px;
+.feito > div {
+  flex: none;
 }
 
-.historico {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: auto;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background-color: var(--accent-soft);
-  font-size: var(--fs-base);
+.ossos {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
 }
 
-.historico svg {
-  flex-shrink: 0;
-}
-
-.ramal {
-  padding: 24px;
-  border-radius: var(--radius-md);
-  background-color: var(--accent-soft);
-}
-
-.ramal span {
-  display: block;
-  font-size: var(--fs-base);
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-
-.ramal strong {
-  display: block;
-  margin-top: 6px;
-  font-family: var(--font-figure);
-  font-size: 4.25rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.05;
-  letter-spacing: var(--tracking-figure);
-}
-
-.moradores p {
-  margin-top: var(--space-1);
-  font-size: var(--fs-md);
-}
-
-.moradores h3 {
-  font-family: var(--font-ui);
-  font-size: var(--fs-base);
-  font-weight: 500;
-  letter-spacing: normal;
-}
-
-.botoes {
+.ossos > div {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-top: auto;
+  gap: 18px;
 }
 
-@media (max-width: 1599px) {
-  .passo {
-    gap: 20px;
-    padding: 24px 20px;
+.cresce {
+  flex: 1;
+}
+
+@media (max-width: 899px) {
+  .cartao {
+    padding: var(--space-5) var(--space-4);
   }
 
-  .ramal strong {
-    font-size: 3.5rem;
+  .ossos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cresce {
+    min-height: 240px;
+  }
+}
+
+@keyframes avancar {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes voltar {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
   }
 }

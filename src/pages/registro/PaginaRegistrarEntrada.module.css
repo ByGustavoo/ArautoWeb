@@ -14,14 +14,10 @@
   min-height: 46px;
 }
 
-.passos {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
 .bloqueio {
+  --altura-da-faixa: 108px;
+  --respiro-da-faixa: 8px;
+  --respiro-do-cracha: 16px 36px 20px;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -42,11 +38,6 @@
 @media (max-width: 1239px) {
   .tela {
     min-height: 0;
-  }
-
-  .passos {
-    flex: none;
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

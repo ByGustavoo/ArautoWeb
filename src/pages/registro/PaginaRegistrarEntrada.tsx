@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Cracha } from '@/components/consulta/Cracha';
 import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { PerguntasCarregando } from '@/components/registro/PerguntasCarregando';
-import { TresPerguntas } from '@/components/registro/TresPerguntas';
+import { RegistroEmPassos } from '@/components/registro/RegistroEmPassos';
 import { Alternador } from '@/components/ui/Alternador';
 import { Botao } from '@/components/ui/Botao';
 import { Cartao } from '@/components/ui/Cartao';
@@ -15,9 +15,9 @@ import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { ENTRADA_VAZIA, preencherComPessoa } from '@/regras/preenchimentoDaEntrada';
 import { caminhoDoRegistro } from '@/routes/caminhos';
-import { buscarPessoaAutorizada, listarUnidades } from '@/services/consultaService';
+import { buscarPessoaAutorizada, listarEsperadosDeHoje, listarUnidades } from '@/services/consultaService';
 import type { PessoaConsultadaResponseDTO, UnidadeResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
-import type { TipoPessoa } from '@/types/dto/portaria';
+import type { AutorizacaoResponseDTO, TipoPessoa } from '@/types/dto/portaria';
 import { normalizarTexto } from '@/utils/normalizarTexto';
 import styles from './PaginaRegistrarEntrada.module.css';
 
@@ -27,6 +27,10 @@ const TIPOS = [
 ];
 
 const TITULO = 'Registrar entrada';
+const QUEM_CHEGOU: Record<TipoPessoa, string> = {
+  VISITANTE: 'Visitante chegou',
+  ENTREGADOR: 'Entregador vai entrar',
+};
 const QUEM_ENTRA = 'Quem está entrando';
 
 export function PaginaRegistrarEntrada() {
@@ -37,24 +41,24 @@ export function PaginaRegistrarEntrada() {
   const tipoPedido: TipoPessoa = parametros.get('tipo') === 'entregador' ? 'ENTREGADOR' : 'VISITANTE';
   const buscar = useCallback(
     () =>
-      Promise.all([listarUnidades(), idAutorizacao ? buscarPessoaAutorizada(idAutorizacao) : null]).then(
-        ([unidades, autorizada]) => ({ unidades, autorizada }),
-      ),
+      Promise.all([
+        listarUnidades(),
+        listarEsperadosDeHoje(),
+        idAutorizacao ? buscarPessoaAutorizada(idAutorizacao) : null,
+      ]).then(([unidades, esperados, autorizada]) => ({ unidades, esperados, autorizada })),
     [idAutorizacao],
   );
-  const { dados, falhou, tentarDeNovo } = useDados(buscar, { comEsqueleto: true });
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar, { comEsqueleto: true });
 
-  if (dados) return <Registro key={key} {...dados} tipoPedido={tipoPedido} />;
+  if (dados) return <Registro key={key} {...dados} tipoPedido={tipoPedido} aoTerminar={atualizar} />;
   if (!falhou) {
     return (
       <Esqueleto className={styles.tela}>
         <header className={styles.topo}>
-          <h1>{TITULO}</h1>
+          <h1>{QUEM_CHEGOU[tipoPedido]}</h1>
           <Alternador rotulo={QUEM_ENTRA} opcoes={TIPOS} valor={tipoPedido} aoMudar={() => undefined} />
         </header>
-        <div className={styles.passos}>
-          <PerguntasCarregando tipo={tipoPedido} />
-        </div>
+        <PerguntasCarregando tipo={tipoPedido} comAutorizacao={Boolean(idAutorizacao)} />
       </Esqueleto>
     );
   }
@@ -80,11 +84,13 @@ export function PaginaRegistrarEntrada() {
 
 interface RegistroProps {
   unidades: UnidadeResponseDTO[];
+  esperados: AutorizacaoResponseDTO[];
   autorizada: PessoaConsultadaResponseDTO | null;
   tipoPedido: TipoPessoa;
+  aoTerminar: () => void;
 }
 
-function Registro({ unidades, autorizada, tipoPedido }: RegistroProps) {
+function Registro({ unidades, esperados, autorizada, tipoPedido, aoTerminar }: RegistroProps) {
   const navegar = useNavigate();
   const tela = useRevelacao<HTMLDivElement>();
   const [tipo, setTipo] = useState<TipoPessoa>(autorizada?.tipo === 'ENTREGADOR' ? 'ENTREGADOR' : tipoPedido);
@@ -108,6 +114,11 @@ function Registro({ unidades, autorizada, tipoPedido }: RegistroProps) {
   };
   useReconhecimento(formulario.nome, reconhecer);
 
+  const terminar = (visita: VisitaResponseDTO) => {
+    setRegistro(visita);
+    aoTerminar();
+  };
+
   const dizerQueNaoEhEssaPessoa = () => {
     setHomonimo(normalizarTexto(formulario.nome));
     setEstado((atual) => preencherComPessoa(atual, null));
@@ -116,7 +127,7 @@ function Registro({ unidades, autorizada, tipoPedido }: RegistroProps) {
   return (
     <div ref={tela} className={styles.tela}>
       <header className={styles.topo}>
-        <h1>{TITULO}</h1>
+        <h1>{QUEM_CHEGOU[tipo]}</h1>
         {bloqueada ? (
           registro ? null : (
             <Botao variante="secondary" onClick={dizerQueNaoEhEssaPessoa}>
@@ -134,23 +145,22 @@ function Registro({ unidades, autorizada, tipoPedido }: RegistroProps) {
             unidades={unidades}
             bloqueadaComMesmoNome={false}
             registro={registro}
-            aoRegistrar={setRegistro}
+            aoRegistrar={terminar}
           />
         </div>
       ) : (
-        <div className={styles.passos}>
-          <TresPerguntas
-            tipo={tipo}
-            unidades={unidades}
-            estado={estado}
-            ehHomonimo={ehHomonimo}
-            registro={registro}
-            aoMudar={setEstado}
-            aoReconhecer={reconhecer}
-            aoRegistrar={setRegistro}
-            aoRegistrarOutra={() => navegar(caminhoDoRegistro(tipo))}
-          />
-        </div>
+        <RegistroEmPassos
+          tipo={tipo}
+          unidades={unidades}
+          esperados={esperados}
+          estado={estado}
+          ehHomonimo={ehHomonimo}
+          registro={registro}
+          aoMudar={setEstado}
+          aoReconhecer={reconhecer}
+          aoRegistrar={terminar}
+          aoRegistrarOutra={() => navegar(caminhoDoRegistro(tipo))}
+        />
       )}
       <p className="visually-hidden" role="status">
         {bloqueada && !registro ? `${bloqueada.nome} está com a entrada bloqueada.` : ''}

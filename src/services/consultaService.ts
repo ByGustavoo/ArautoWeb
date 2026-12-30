@@ -18,6 +18,7 @@ import type {
   UnidadeResponseDTO,
   VisitaResponseDTO,
 } from '@/types/dto/consulta';
+import type { AutorizacaoResponseDTO } from '@/types/dto/portaria';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
@@ -192,6 +193,11 @@ export async function reconhecerPessoa(nome: string): Promise<PessoaConsultadaRe
 export async function buscarPessoaAutorizada(idAutorizacao: number): Promise<PessoaConsultadaResponseDTO | null> {
   const autorizacao = listarAutorizacoes().find(({ id }) => id === idAutorizacao);
   return autorizacao ? reconhecerPessoa(autorizacao.nome) : null;
+}
+
+export async function listarEsperadosDeHoje(): Promise<AutorizacaoResponseDTO[]> {
+  await esperar();
+  return listarAutorizacoes().filter(({ validade, entrouEm }) => valeEm(validade, AGORA_FICTICIO) && !entrouEm);
 }
 
 export async function listarUnidades(): Promise<UnidadeResponseDTO[]> {

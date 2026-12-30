@@ -106,11 +106,15 @@
 
 🔹 **Registrar entrada**
 
-* **Três perguntas:** quem é, para onde vai e quem deixou entrar, lado a lado, para visitante ou entregador.
+* **Uma pergunta por vez:** quem é, para onde vai e se pode entrar, para visitante ou entregador. As respostas ficam no alto, e tocar em uma delas volta para mudar.
 
-* **Quem já veio:** ao digitar o nome completo, a placa, o documento, a empresa e a última unidade vêm preenchidos.
+* **Quem é:** ao digitar o nome completo de quem já veio, a placa, o documento e a empresa vêm preenchidos. Ao lado ficam os esperados de hoje ou, para o entregador, as empresas em botões grandes.
 
-* **Autorizados:** quem tem autorização para hoje já vem com a unidade e com quem pediu marcados.
+* **Para onde vai:** o bloco e depois o apartamento, com o nome do titular ao lado do número. A última unidade já vem marcada, e um prédio alto ganha botões por grupo de andares.
+
+* **Pode entrar:** o ramal bem grande, o que dizer ao morador e a marcação de quem atendeu, obrigatória para deixar entrar.
+
+* **Autorizados:** quem tem autorização para hoje vai direto para a última pergunta, com a unidade e quem pediu já marcados, sem precisar ligar.
 
 * **Bloqueados:** a pessoa bloqueada mostra o crachá da Consulta no lugar do registro, e uma placa bloqueada impede a entrada.
 
@@ -381,7 +385,7 @@ src
 │   ├── login         # Primeira vez, quem está entrando e maquete animada
 │   ├── passagem      # Números do turno, recados e escolha de quem assume
 │   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
-│   ├── registro      # Três perguntas do registro de entrada
+│   ├── registro      # Uma pergunta por vez: quem é, para onde vai e se pode entrar
 │   ├── registroDeAcoes # Tabela de ações, período, usuário e mudanças da importação
 │   ├── unidades      # Cartões, cadastro da unidade, moradores, veículos e movimento
 │   ├── usuarios      # Lista, ficha, perfil e turno

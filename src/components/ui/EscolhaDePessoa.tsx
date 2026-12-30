@@ -2,10 +2,13 @@ import { useId } from 'react';
 import { Check, CircleAlert } from 'lucide-react';
 import type { EscolhaDePessoa as Escolha } from '@/regras/escolhaDePessoa';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
+import { juntarClasses } from '@/utils/juntarClasses';
 import { variar } from '@/utils/variar';
 import { CampoTexto } from './CampoTexto';
 import { Osso } from './Esqueleto';
 import styles from './EscolhaDePessoa.module.css';
+
+const PESSOAS_EM_UMA_COLUNA = 3;
 
 interface EscolhaDePessoaProps {
   rotulo: string;
@@ -14,6 +17,7 @@ interface EscolhaDePessoaProps {
   escolha: Escolha;
   aoMudar: (escolha: Escolha) => void;
   erro: string | null;
+  grande?: boolean;
 }
 
 export function EscolhaDePessoa({
@@ -23,6 +27,7 @@ export function EscolhaDePessoa({
   escolha,
   aoMudar,
   erro,
+  grande = false,
 }: EscolhaDePessoaProps) {
   const grupo = useId();
   const idErro = `${grupo}-erro`;
@@ -30,7 +35,11 @@ export function EscolhaDePessoa({
 
   return (
     <div
-      className={styles.opcoes}
+      className={juntarClasses(
+        styles.opcoes,
+        grande && styles.grandes,
+        grande && pessoas.length > PESSOAS_EM_UMA_COLUNA && styles.emColunas,
+      )}
       role="radiogroup"
       aria-label={rotulo}
       aria-describedby={erroDoGrupo ? idErro : undefined}

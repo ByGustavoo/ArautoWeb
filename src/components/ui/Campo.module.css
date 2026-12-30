@@ -45,6 +45,11 @@
   height: 52px;
 }
 
+.enorme {
+  height: 62px;
+  font-size: 1.1875rem;
+}
+
 @media (hover: hover) {
   .controle:hover {
     border-color: var(--text-subtle);

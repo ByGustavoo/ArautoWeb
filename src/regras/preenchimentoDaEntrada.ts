@@ -1,5 +1,5 @@
 import type { PessoaConsultadaResponseDTO } from '@/types/dto/consulta';
-import type { AutorizacaoResponseDTO } from '@/types/dto/portaria';
+import type { AutorizacaoResponseDTO, TipoPessoa } from '@/types/dto/portaria';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { diasEntre, formatarData, formatarDiaMes, formatarHora } from '@/utils/datas';
@@ -101,11 +101,32 @@ export function escolherUnidade(estado: EstadoDaEntrada, unidade: Unidade): Esta
   return { ...novo, escolha: novo.pessoa && autorizacaoEmUso(novo) ? quemJaLiberou(novo.pessoa) : NINGUEM_ESCOLHIDO };
 }
 
-export function contarHistorico(pessoa: PessoaConsultadaResponseDTO): string {
-  const total = visitasLiberadas(pessoa).length;
-  if (total === 0) return 'Nenhuma entrada no histórico';
-  const [uma, varias] = pessoa.tipo === 'ENTREGADOR' ? ['entrega', 'entregas'] : ['visita', 'visitas'];
-  return `${total} ${total === 1 ? uma : varias} no histórico`;
+export type PassoDaEntrada = 0 | 1 | 2;
+
+export function passoDepoisDeQuemE(estado: EstadoDaEntrada, unidadeConfirmada: string | null): PassoDaEntrada {
+  const { unidade } = estado.formulario;
+  if (!unidade) return 1;
+  return autorizacaoEmUso(estado) || chaveDaUnidade(unidade) === unidadeConfirmada ? 2 : 1;
+}
+
+export function dicaDaUnidade({ pessoa, formulario }: EstadoDaEntrada): string | null {
+  const { unidade } = formulario;
+  if (pessoa?.autorizacao) {
+    return `Tem autorização para a ${formatarUnidade(pessoa.autorizacao.unidade)}. Toque nela ou escolha outra`;
+  }
+  if (!unidade) return null;
+  const foiAUltima = pessoa !== null && mesmaUnidade(visitasLiberadas(pessoa)[0]?.unidade ?? null, unidade);
+  return foiAUltima
+    ? `Da última vez foi para a ${formatarUnidade(unidade)}. Toque nela ou escolha outra`
+    : `Toque na ${formatarUnidade(unidade)} para confirmar ou escolha outra`;
+}
+
+export function oQueDizerNoInterfone(tipo: TipoPessoa, empresa: string): string {
+  if (tipo === 'VISITANTE') return 'está no portão. Pode entrar?';
+  const nome = empresa.trim();
+  return nome
+    ? `veio entregar ${PELA_EMPRESA[nome] ?? `por ${nome}`}. Pode entrar?`
+    : 'veio fazer uma entrega. Pode entrar?';
 }
 
 function escreverQuando(dataHora: string, agora: string): string {

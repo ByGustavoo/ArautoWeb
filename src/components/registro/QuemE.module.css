@@ -1,0 +1,116 @@
+.quemE {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 22px 56px;
+}
+
+.topo {
+  grid-column: 1 / -1;
+}
+
+.campos {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reconhecido {
+  flex-shrink: 0;
+  margin-right: var(--space-4);
+  color: var(--positive);
+}
+
+.historico {
+  display: flex;
+  gap: var(--space-2);
+  line-height: var(--lh-snug);
+  color: var(--text-muted);
+}
+
+.historico svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.empresas {
+  display: flex;
+  flex-direction: column;
+}
+
+.esperados {
+  display: flex;
+  flex-direction: column;
+}
+
+.esperados h3 {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.esperados ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.esperados li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 72px;
+  max-height: 120px;
+}
+
+.esperados li + li {
+  border-top: 1px solid var(--border);
+}
+
+.pessoa {
+  min-width: 0;
+}
+
+.pessoa strong {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.pessoa span {
+  color: var(--text-muted);
+}
+
+.ehEsta {
+  flex-shrink: 0;
+  height: 44px;
+}
+
+.sobram {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+@media (max-width: 899px) {
+  .quemE {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: var(--space-6);
+  }
+
+  .campos {
+    gap: var(--space-5);
+  }
+}

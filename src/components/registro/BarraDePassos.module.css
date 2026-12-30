@@ -1,0 +1,155 @@
+.barra {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.passo {
+  min-width: 0;
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.passo + .passo {
+  border-left: 1px solid var(--border);
+}
+
+.celula {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  min-height: 82px;
+  padding: var(--space-3) var(--space-6);
+  text-align: left;
+}
+
+button.celula:focus-visible {
+  outline: none;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: var(--accent-soft);
+  font-family: var(--font-figure);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.aqui {
+  background-color: var(--accent-soft);
+}
+
+.aqui .numero {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.feito {
+  background-color: var(--positive-soft);
+  color: var(--positive);
+}
+
+.recusado {
+  background-color: var(--negative-soft);
+  color: var(--negative);
+}
+
+.textos {
+  flex: 1;
+  min-width: 0;
+}
+
+.textos > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.principal {
+  font-family: var(--font-figure);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.apoio {
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.depois .principal {
+  color: var(--text-muted);
+}
+
+.mudar {
+  flex-shrink: 0;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  button.celula:hover {
+    background-color: var(--surface-muted);
+  }
+
+  button.celula:hover .mudar {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 899px) {
+  .celula {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+  }
+
+  .numero {
+    width: 34px;
+    height: 34px;
+    font-size: var(--fs-base);
+  }
+
+  .textos {
+    flex: none;
+    width: 100%;
+  }
+
+  .textos > span {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .principal {
+    font-size: var(--fs-sm);
+  }
+
+  .apoio {
+    font-size: var(--fs-xs);
+  }
+
+  .mudar {
+    display: none;
+  }
+}
