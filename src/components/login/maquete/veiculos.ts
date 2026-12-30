@@ -1,5 +1,6 @@
 import { UNIDADE, face, linha, projetar } from './geometria';
 import type { Ponto } from './geometria';
+import { X_DA_CANCELA } from './roteiro';
 
 const ESPACO_SVG = 'http://www.w3.org/2000/svg';
 const ESCALA_DO_CAMINHO = 100;
@@ -144,7 +145,7 @@ export function desenharVeiculo({ cor, furgao = false }: ModeloDeVeiculo, { x, y
 }
 
 export function desenharCancela(abertura: number): string {
-  const x = 18.85;
+  const x = X_DA_CANCELA;
   const y = 10.7;
   const angulo = abertura * 1.32;
   const naHaste = (distancia: number): Ponto => [

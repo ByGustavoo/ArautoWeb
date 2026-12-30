@@ -212,7 +212,7 @@ export const DESENHO_DA_MAQUETE =
   `<g>${terreno()}</g>` +
   `<g class="sombras" clip-path="url(#maquete-dentro-do-muro)">${sombras()}</g>` +
   `<g>${montar(pecasDoFundo())}</g>` +
-  '<g data-camada="rua-interna"></g><g data-camada="cancela"></g>' +
+  '<g data-camada="rua-interna"></g><g data-camada="cancela"></g><g data-camada="passagem"></g>' +
   `<g>${montar(pecasDaFrente())}</g>` +
   '<g data-camada="lazer"></g><g data-camada="estacionamento"></g>' +
   `<g>${montar([muro(13.6, 6.4)])}</g>` +

@@ -4,7 +4,9 @@ import {
   FIM_DO_TRAJETO_NA_RUA,
   INICIO_DO_TRAJETO_NA_RUA,
   MOMENTOS,
+  X_DA_CANCELA,
   aberturaDaCancela,
+  camadaDoVeiculo,
   opacidadeNaRua,
   situacaoDaVisita,
 } from './roteiro';
@@ -55,6 +57,25 @@ describe('situacaoDaVisita', () => {
   it('passa para a visita seguinte a cada ciclo e recomeça', () => {
     const indices = [0, 1, 2, 3].map((ciclo) => situacaoDaVisita(ciclo * DURACAO_DA_VISITA + 1, 3).indice);
     expect(indices).toEqual([0, 1, 2, 0]);
+  });
+});
+
+describe('camadaDoVeiculo', () => {
+  it('põe o carro na frente da cancela enquanto alguma parte dele passa por ela', () => {
+    expect(camadaDoVeiculo(X_DA_CANCELA + 0.3, 11.5)).toBe('passagem');
+    expect(camadaDoVeiculo(X_DA_CANCELA, 11.5)).toBe('passagem');
+    expect(camadaDoVeiculo(X_DA_CANCELA - 1, 12.5)).toBe('passagem');
+  });
+
+  it('deixa atrás da cancela o carro que já terminou de passar', () => {
+    expect(camadaDoVeiculo(X_DA_CANCELA - 1.1, 11.5)).toBe('rua-interna');
+    expect(camadaDoVeiculo(16.75, 12.5)).toBe('rua-interna');
+  });
+
+  it('separa quem está na rua de fora e quem está nas vagas', () => {
+    expect(camadaDoVeiculo(20.2, 11.5)).toBe('rua-externa');
+    expect(camadaDoVeiculo(18.2, 14.75)).toBe('estacionamento');
+    expect(camadaDoVeiculo(15.25, 16.1)).toBe('estacionamento');
   });
 });
 

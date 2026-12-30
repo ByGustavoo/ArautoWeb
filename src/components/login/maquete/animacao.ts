@@ -6,11 +6,13 @@ import {
   INICIO_DO_TRAJETO_NA_RUA,
   MOMENTOS,
   aberturaDaCancela,
+  camadaDoVeiculo,
   irEVoltar,
   opacidadeNaRua,
   progresso,
   suavizar,
 } from './roteiro';
+import type { CamadaDoVeiculo } from './roteiro';
 import { criarPercurso, desenharCancela, desenharVeiculo } from './veiculos';
 import type { ModeloDeVeiculo, Pose } from './veiculos';
 
@@ -19,7 +21,7 @@ const X_DA_VAGA = 15.25;
 const X_DO_CORREDOR = 16.75;
 const INTERVALO_DAS_JANELAS = 0.48;
 
-type Camada = 'rua-interna' | 'cancela' | 'lazer' | 'estacionamento' | 'rua-externa';
+type Camada = CamadaDoVeiculo | 'cancela' | 'lazer';
 
 export interface AnimacaoDaMaquete {
   desenhar: (tempo: number) => void;
@@ -32,22 +34,21 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
     grupo.replaceChildren();
     return grupo;
   };
-  const ruaInterna = camada('rua-interna');
   const cancela = camada('cancela');
   const lazer = camada('lazer');
-  const estacionamento = camada('estacionamento');
-  const ruaExterna = camada('rua-externa');
+  const camadasDosVeiculos: Record<CamadaDoVeiculo, SVGGElement> = {
+    'rua-interna': camada('rua-interna'),
+    passagem: camada('passagem'),
+    estacionamento: camada('estacionamento'),
+    'rua-externa': camada('rua-externa'),
+  };
+  const { 'rua-interna': ruaInterna, estacionamento, 'rua-externa': ruaExterna } = camadasDosVeiculos;
   const profundidades = new WeakMap<Element, number>();
 
   const novoGrupo = (pai: SVGGElement) => {
     const grupo = document.createElementNS(ESPACO_SVG, 'g');
     pai.append(grupo);
     return grupo;
-  };
-
-  const camadaDoVeiculo = ({ x, y }: Pose) => {
-    if (x > 19.2) return ruaExterna;
-    return y > 13.3 && x > 14 ? estacionamento : ruaInterna;
   };
 
   const ordenarEstacionamento = () => {
@@ -64,7 +65,7 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
     grupo.style.opacity = '0';
     let ultimo = '';
     return (pose: Pose, farol: boolean) => {
-      const destino = camadaDoVeiculo(pose);
+      const destino = camadasDosVeiculos[camadaDoVeiculo(pose.x, pose.y)];
       const opacidade = destino === ruaExterna ? opacidadeNaRua(pose.y) : 1;
       const assinatura = [pose.x.toFixed(3), pose.y.toFixed(3), pose.angulo.toFixed(3), farol].join();
       if (assinatura === ultimo) return;

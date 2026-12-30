@@ -15,9 +15,20 @@ export const MOMENTOS = {
 const FIM_DA_RUA = 20;
 const MEIO_CARRO = 1.05;
 const TRECHO_DE_SUMICO = 2.6;
+const X_DO_MURO = 19.2;
+
+export const X_DA_CANCELA = 18.85;
 
 export const INICIO_DO_TRAJETO_NA_RUA = MEIO_CARRO;
 export const FIM_DO_TRAJETO_NA_RUA = FIM_DA_RUA - MEIO_CARRO;
+
+export type CamadaDoVeiculo = 'rua-interna' | 'passagem' | 'estacionamento' | 'rua-externa';
+
+export function camadaDoVeiculo(x: number, y: number): CamadaDoVeiculo {
+  if (x > X_DO_MURO) return 'rua-externa';
+  if (y > 13.3 && x > 14) return 'estacionamento';
+  return x + MEIO_CARRO > X_DA_CANCELA ? 'passagem' : 'rua-interna';
+}
 
 export function progresso(inicio: number, fim: number, instante: number): number {
   return Math.min(1, Math.max(0, (instante - inicio) / (fim - inicio)));
