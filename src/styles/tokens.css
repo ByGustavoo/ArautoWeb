@@ -109,6 +109,7 @@
 
   --positive: #007a45;
   --positive-soft: #dcf5e9;
+  --positive-contrast: #ffffff;
   --negative: #c92a12;
   --negative-soft: #fde4e1;
   --negative-contrast: #ffffff;
@@ -158,6 +159,7 @@
 
   --positive: #2fd99a;
   --positive-soft: #0f2f24;
+  --positive-contrast: #08251a;
   --negative: #fa5252;
   --negative-soft: #351a1a;
   --negative-contrast: #2a0e09;

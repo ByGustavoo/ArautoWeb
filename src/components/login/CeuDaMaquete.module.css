@@ -1,0 +1,155 @@
+.ceu {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translate(calc(var(--mouse-x, 0) * -16px), calc(var(--mouse-y, 0) * -10px)) scale(1.04);
+}
+
+.noite,
+.dia {
+  position: absolute;
+  inset: 0;
+}
+
+:global([data-theme='dark']) .dia,
+:global([data-theme='light']) .noite {
+  display: none;
+}
+
+.estrelas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #dfe6ff;
+  animation: cintilar calc(2.4s + var(--grupo) * 0.5s) ease-in-out calc(var(--grupo) * -0.9s) infinite alternate;
+}
+
+.astro {
+  position: absolute;
+  top: 8%;
+  left: 9%;
+  width: 150px;
+  animation: nascer 1.4s var(--ease-out) 300ms backwards;
+}
+
+.lua {
+  filter: drop-shadow(0 0 26px #f4f1de70);
+}
+
+.sol {
+  filter: drop-shadow(0 0 34px #ffcf57a0);
+}
+
+.cadente {
+  position: absolute;
+  top: 12%;
+  left: 62%;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, transparent);
+  rotate: -24deg;
+  opacity: 0;
+  animation: cair 7s ease-in 2.6s infinite;
+}
+
+.nuvem {
+  position: absolute;
+  fill: #fff;
+  opacity: 0.92;
+  animation: vagar 46s ease-in-out infinite alternate;
+}
+
+:global([data-theme='dark']) .nuvem {
+  fill: #33458f;
+  opacity: 0.34;
+}
+
+.media {
+  top: 17%;
+  left: 19%;
+  width: 190px;
+}
+
+.pequena {
+  top: 7%;
+  left: 47%;
+  width: 130px;
+  animation-duration: 60s;
+  animation-direction: alternate-reverse;
+}
+
+.grande {
+  top: 60%;
+  left: -4%;
+  width: 220px;
+  animation-duration: 74s;
+}
+
+.passaros {
+  position: absolute;
+  top: 13%;
+  left: 74%;
+  width: 86px;
+  fill: none;
+  stroke: #6b7bb0;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  animation: voar 26s linear infinite;
+}
+
+@keyframes cintilar {
+  from {
+    opacity: 0.18;
+  }
+
+  to {
+    opacity: 0.95;
+  }
+}
+
+@keyframes nascer {
+  from {
+    opacity: 0;
+    transform: translateY(90px);
+  }
+}
+
+@keyframes cair {
+  0% {
+    opacity: 0;
+    transform: translateX(120px);
+  }
+
+  2% {
+    opacity: 1;
+  }
+
+  9%,
+  to {
+    opacity: 0;
+    transform: translateX(-280px);
+  }
+}
+
+@keyframes vagar {
+  from {
+    transform: translateX(-30px);
+  }
+
+  to {
+    transform: translateX(150px);
+  }
+}
+
+@keyframes voar {
+  from {
+    transform: translate(60px, 30px);
+  }
+
+  to {
+    transform: translate(-700px, -60px);
+  }
+}

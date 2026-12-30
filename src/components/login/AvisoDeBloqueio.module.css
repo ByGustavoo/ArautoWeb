@@ -1,0 +1,53 @@
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+  border-radius: var(--radius-md);
+  background-color: var(--warning-soft);
+}
+
+.relogio {
+  flex-shrink: 0;
+  width: 48px;
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.trilho,
+.restante {
+  stroke-width: 3;
+}
+
+.trilho {
+  opacity: 0.22;
+}
+
+.restante {
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 300ms linear;
+}
+
+.titulo {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.detalhe {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.contagem {
+  font-family: var(--font-figure);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text);
+}

@@ -1,33 +1,49 @@
 import type { VisitaDaMaquete } from '@/mocks/visitasDaMaquete';
+import type { Pose } from './corpo';
 import { projetar } from './geometria';
 import {
   DURACAO_DA_VISITA,
   FIM_DO_TRAJETO_NA_RUA,
   INICIO_DO_TRAJETO_NA_RUA,
   MOMENTOS,
+  X_DA_CANCELA,
   aberturaDaCancela,
+  aberturaPelaResposta,
   camadaDoVeiculo,
   irEVoltar,
   opacidadeNaRua,
+  posicaoDaMoto,
+  posicaoDoCiclista,
   progresso,
   suavizar,
 } from './roteiro';
-import type { CamadaDoVeiculo } from './roteiro';
+import type { CamadaDoVeiculo, RespostaDoLogin } from './roteiro';
 import { criarPercurso, desenharCancela, desenharVeiculo } from './veiculos';
-import type { ModeloDeVeiculo, Pose } from './veiculos';
+import type { ModeloDeVeiculo } from './veiculos';
+import { desenharCachorro, desenharCiclista, desenharMoto, desenharNadador } from './vida';
 
 const ESPACO_SVG = 'http://www.w3.org/2000/svg';
 const X_DA_VAGA = 15.25;
 const X_DO_CORREDOR = 16.75;
+const X_DA_MOTO = 20.66;
+const X_DO_CICLISTA = 23.28;
+const Y_DA_CALCADA_DA_FRENTE = 13.32;
+const DISTANCIA_DO_CACHORRO = 0.75;
 const INTERVALO_DAS_JANELAS = 0.48;
+const LUZES_DE_DIA = 0.14;
+const LUZES_DE_NOITE = 0.58;
+const ESPERA_DO_TEMA_MS = 480;
+const DURACAO_DAS_LUZES_MS = 1450;
 
-type Camada = CamadaDoVeiculo | 'cancela' | 'lazer';
+type Camada = CamadaDoVeiculo | 'cancela' | 'ciclovia' | 'lazer' | 'sinal';
 
 export interface AnimacaoDaMaquete {
   desenhar: (tempo: number) => void;
+  responder: (tipo: RespostaDoLogin | null) => void;
+  trocarLuzes: (noite: boolean) => () => void;
 }
 
-export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): AnimacaoDaMaquete {
+export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[], noite: boolean): AnimacaoDaMaquete {
   const camada = (nome: Camada) => {
     const grupo = svg.querySelector<SVGGElement>(`[data-camada="${nome}"]`);
     if (!grupo) throw new Error(`Camada "${nome}" não encontrada na maquete.`);
@@ -36,6 +52,8 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
   };
   const cancela = camada('cancela');
   const lazer = camada('lazer');
+  const sinal = camada('sinal');
+  const ciclovia = camada('ciclovia');
   const camadasDosVeiculos: Record<CamadaDoVeiculo, SVGGElement> = {
     'rua-interna': camada('rua-interna'),
     passagem: camada('passagem'),
@@ -121,10 +139,14 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
   ];
   estacionados.forEach(([cor, x, y, angulo]) => criarVeiculo({ cor })({ x, y, angulo }, false));
 
+  const moto = novoGrupo(ruaExterna);
+  const ciclista = novoGrupo(ciclovia);
   const subindoARua = criarVeiculo({ cor: '#f4f6fc' });
   const descendoARua = criarVeiculo({ cor: '#5b6fb5' });
   const naCalcadaDoFundo = criarPessoa('#f0787b', '#3b2a24', ruaInterna);
   const naCalcadaDaFrente = criarPessoa('#2b4ee6', '#2a2320', ruaInterna);
+  const cachorro = novoGrupo(ruaInterna);
+  const nadador = novoGrupo(lazer);
   const tenistas = [criarPessoa('#ffffff', '#3b2a24', lazer), criarPessoa('#2b4ee6', '#6b4028', lazer)];
   criarPessoa('#ef5a5f', '#2a2320', lazer)(6.6, 18.4, 0, false);
   const bola = document.createElementNS(ESPACO_SVG, 'circle');
@@ -133,6 +155,7 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
   lazer.append(bola);
 
   const janelas = [...svg.querySelectorAll('.janela')];
+  let luzesDesejadas = noite ? LUZES_DE_NOITE : LUZES_DE_DIA;
   let ultimaTroca = 0;
   const alternarJanelas = (tempo: number) => {
     if (tempo - ultimaTroca < INTERVALO_DAS_JANELAS) return;
@@ -140,13 +163,35 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
     const acesas = janelas.filter((janela) => janela.classList.contains('acesa')).length / janelas.length;
     for (let vez = 0; vez < 2; vez += 1) {
       const sorteada = janelas[Math.floor(Math.random() * janelas.length)];
-      sorteada?.classList.toggle('acesa', Math.random() > acesas + 0.1);
+      sorteada?.classList.toggle('acesa', Math.random() < 2 * luzesDesejadas - acesas);
     }
+  };
+
+  const trocarLuzes = (escureceu: boolean) => {
+    luzesDesejadas = escureceu ? LUZES_DE_NOITE : LUZES_DE_DIA;
+    if (escureceu) janelas.forEach((janela) => janela.classList.remove('acesa'));
+    const esperas = janelas.map((janela) =>
+      window.setTimeout(
+        () => janela.classList.toggle('acesa', Math.random() < luzesDesejadas),
+        ESPERA_DO_TEMA_MS + Math.random() * DURACAO_DAS_LUZES_MS,
+      ),
+    );
+    return () => esperas.forEach((espera) => window.clearTimeout(espera));
+  };
+
+  let resposta: { tipo: RespostaDoLogin; desde: number } | null = null;
+  const [sinalX, sinalY] = projetar(X_DA_CANCELA, 10.7, 1.02);
+  const responder = (tipo: RespostaDoLogin | null) => {
+    resposta = tipo ? { tipo, desde: performance.now() } : null;
+    sinal.innerHTML = tipo ? `<circle class="alarme ${tipo}" cx="${sinalX}" cy="${sinalY}" r="9"/>` : '';
   };
 
   let ultimaAbertura = -1;
   const moverCancela = (instante: number) => {
-    const abertura = aberturaDaCancela(instante);
+    const abertura = Math.max(
+      aberturaDaCancela(instante),
+      resposta ? aberturaPelaResposta(resposta.tipo, (performance.now() - resposta.desde) / 1000) : 0,
+    );
     if (abertura === ultimaAbertura) return;
     ultimaAbertura = abertura;
     cancela.innerHTML = desenharCancela(abertura);
@@ -177,9 +222,30 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
     descendoARua({ x: 21.4, y: INICIO_DO_TRAJETO_NA_RUA + percurso * descida, angulo: Math.PI / 2 }, true);
   };
 
+  const moverNaRua = (grupo: SVGGElement, y: number, desenho: () => string) => {
+    const opacidade = opacidadeNaRua(y).toFixed(2);
+    if (grupo.style.opacity === '0' && Number(opacidade) === 0) return;
+    grupo.style.opacity = String(Number(opacidade));
+    grupo.innerHTML = desenho();
+  };
+
+  const moverDuasRodas = (instante: number, tempo: number) => {
+    const yDaMoto = posicaoDaMoto(instante);
+    const yDoCiclista = posicaoDoCiclista(tempo);
+    moverNaRua(moto, yDaMoto, () => desenharMoto({ x: X_DA_MOTO, y: yDaMoto, angulo: Math.PI / 2 }));
+    moverNaRua(ciclista, yDoCiclista, () =>
+      desenharCiclista({ x: X_DO_CICLISTA, y: yDoCiclista, angulo: -Math.PI / 2 }, tempo),
+    );
+  };
+
   const moverPessoas = (tempo: number) => {
     naCalcadaDoFundo(irEVoltar(tempo + 6, 0.6, 14.4, 22), 10.62, tempo);
-    naCalcadaDaFrente(irEVoltar(tempo + 25, 1.5, 13.6, 27), 13.32, tempo);
+    const xDoDono = irEVoltar(tempo + 25, 1.5, 13.6, 27);
+    const indoParaOPortao = irEVoltar(tempo + 25.01, 1.5, 13.6, 27) > xDoDono;
+    const xDoCachorro = xDoDono + (indoParaOPortao ? DISTANCIA_DO_CACHORRO : -DISTANCIA_DO_CACHORRO);
+    naCalcadaDaFrente(xDoDono, Y_DA_CALCADA_DA_FRENTE, tempo);
+    cachorro.innerHTML = desenharCachorro(xDoCachorro, Y_DA_CALCADA_DA_FRENTE, xDoDono, tempo);
+    nadador.innerHTML = desenharNadador(tempo);
 
     const jogada = (tempo % 2.4) / 2.4;
     const indo = jogada < 0.5;
@@ -203,7 +269,10 @@ export function animarMaquete(svg: SVGSVGElement, visitas: VisitaDaMaquete[]): A
       moverTransito(instante);
       moverCancela(instante);
       moverPessoas(tempo);
+      moverDuasRodas(instante, tempo);
       alternarJanelas(tempo);
     },
+    responder,
+    trocarLuzes,
   };
 }

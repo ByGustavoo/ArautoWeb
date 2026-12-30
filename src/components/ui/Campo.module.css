@@ -60,6 +60,22 @@
   border-color: var(--negative);
 }
 
+.icone {
+  flex-shrink: 0;
+  margin-left: 15px;
+  color: var(--text-subtle);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.icone + .entrada {
+  padding-left: 11px;
+}
+
+.controle:has(.entrada:focus) .icone {
+  color: var(--accent);
+  animation: saudar 420ms var(--ease-spring);
+}
+
 .entrada {
   flex: 1;
   min-width: 0;
@@ -124,4 +140,19 @@
 .erro svg {
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+.maiusculas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-base);
+  line-height: var(--lh-snug);
+  color: var(--warning);
+}
+
+@keyframes saudar {
+  from {
+    transform: scale(0.7) rotate(-14deg);
+  }
 }

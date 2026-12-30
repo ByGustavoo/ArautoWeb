@@ -50,6 +50,15 @@ describe('autenticar', () => {
     expect(erro).toMatchObject({ status, message: mensagem });
   });
 
+  it('informa quantos segundos faltam quando o usuário está bloqueado', async () => {
+    const corpo = JSON.stringify({ detail: 'Muitas tentativas. Tente de novo em 5 minutos!' });
+    fetchFalso.mockResolvedValueOnce(new Response(corpo, { status: 429, headers: { 'Retry-After': '297' } }));
+    await expect(autenticar({ usuario: 'marcos.ribeiro', senha: 'outra' })).rejects.toMatchObject({ esperaEmSegundos: 297 });
+
+    responder(401, { detail: 'Usuário ou senha incorretos!' });
+    await expect(autenticar({ usuario: 'marcos.ribeiro', senha: 'outra' })).rejects.toMatchObject({ esperaEmSegundos: null });
+  });
+
   it('não abre os dados de exemplo enquanto a senha é provisória', async () => {
     responder(201, { usuario: BRUNO, senhaProvisoria: true });
     await autenticar({ usuario: 'bruno.teles', senha: 'provisória' });

@@ -16,7 +16,7 @@
 }
 
 [data-momento='saindo'] .interna {
-  animation: palavra-sair 380ms var(--ease-in) calc(90ms + var(--i) * 40ms) forwards;
+  animation: palavra-sair 380ms var(--ease-in) calc(var(--espera-da-saida) + 90ms + var(--i) * 40ms) forwards;
 }
 
 @keyframes palavra-subir {

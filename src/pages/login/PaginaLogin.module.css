@@ -1,4 +1,6 @@
 .tela {
+  --espera-da-saida: 520ms;
+
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -8,6 +10,7 @@
 
 .painel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: var(--space-8);
 }
@@ -186,28 +189,28 @@
 [data-momento='saindo'] .formulario > :nth-child(n + 3),
 [data-momento='saindo'] .cena,
 [data-momento='saindo'] .tema {
-  animation: bloco-sair 340ms var(--ease-in) forwards;
+  animation: bloco-sair 340ms var(--ease-in) var(--espera-da-saida) forwards;
 }
 
 [data-momento='saindo'] .formulario > :nth-child(5) {
-  animation-delay: 30ms;
+  animation-delay: calc(var(--espera-da-saida) + 30ms);
 }
 
 [data-momento='saindo'] .formulario > :nth-child(4) {
-  animation-delay: 60ms;
+  animation-delay: calc(var(--espera-da-saida) + 60ms);
 }
 
 [data-momento='saindo'] .formulario > :nth-child(3) {
-  animation-delay: 90ms;
+  animation-delay: calc(var(--espera-da-saida) + 90ms);
 }
 
 [data-momento='saindo'] .condominio {
-  animation-delay: 120ms;
+  animation-delay: calc(var(--espera-da-saida) + 120ms);
 }
 
 [data-momento='saindo'] .cena,
 [data-momento='saindo'] .tema {
-  animation-delay: 240ms;
+  animation-delay: calc(var(--espera-da-saida) + 240ms);
 }
 
 @keyframes bloco-entrar {

@@ -19,6 +19,8 @@ const ALTURA_DO_TERREO = 0.95;
 const LADO_DA_TORRE = 4;
 const LADO_DA_CASA = 2.05;
 const PLATIBANDA = 0.2;
+const EMENDA_DOS_ANDARES = 0.02;
+const SOMBRA_NO_PE_DA_TORRE = 0.2;
 
 export type Cobertura = 'solar' | 'jardim' | 'antena';
 export type Telhado = 'azul' | 'marinho';
@@ -188,29 +190,35 @@ export function torre({ bloco, x, y, andares, cobertura }: Torre): Peca {
   const frente = y + lado;
   const lateral = x + lado;
   const topo = altura + PLATIBANDA;
-  const alturaDoCorpo = topo - ALTURA_DO_TERREO;
   const miolo = lado - 2 * PLATIBANDA;
   const mx = x + PLATIBANDA;
   const my = y + PLATIBANDA;
   const numeracao = bloco === 'B' ? [3, 4, 1, 2] : [1, 2, 3, 4];
 
-  const pavimentos = Array.from({ length: andares }, (_, indice) =>
-    andarDaTorre(
-      x,
-      y,
-      ALTURA_DO_TERREO + indice * ALTURA_DO_ANDAR,
-      (numero) => formatarUnidade({ bloco, apartamento: `${indice + 1}0${numeracao[numero - 1]}` }),
-    ),
-  );
+  const ordemDaTorre = 'ABC'.indexOf(bloco);
+  const nivel = (numero: number, conteudo: string) =>
+    `<g class="andar" style="--torre:${ordemDaTorre};--andar:${numero}">${conteudo}</g>`;
 
-  const desenho =
-    terreoDaTorre(x, y) +
-    paredeEsquerda(x, frente, ALTURA_DO_TERREO, lado, alturaDoCorpo, 'parede-esquerda') +
-    paredeDireita(lateral, y, ALTURA_DO_TERREO, lado, alturaDoCorpo, 'parede-direita') +
-    paredeEsquerda(x, frente, ALTURA_DO_TERREO, lado, alturaDoCorpo, 'url(#maquete-sombreado)') +
-    paredeDireita(lateral, y, ALTURA_DO_TERREO, lado, alturaDoCorpo, 'url(#maquete-sombreado)') +
-    paredeDireita(lateral, y + 1.72, ALTURA_DO_TERREO, 0.56, alturaDoCorpo, 'faixa-da-torre') +
-    pavimentos.join('') +
+  const pavimentos = Array.from({ length: andares }, (_, indice) => {
+    const z = ALTURA_DO_TERREO + indice * ALTURA_DO_ANDAR;
+    const ultimo = indice === andares - 1;
+    const pe = ALTURA_DO_ANDAR + (ultimo ? PLATIBANDA : EMENDA_DOS_ANDARES);
+    const sombra = `fill-opacity="${(SOMBRA_NO_PE_DA_TORRE * (1 - (indice + 0.5) / andares)).toFixed(3)}"`;
+    return nivel(
+      indice + 1,
+      paredeEsquerda(x, frente, z, lado, pe, 'parede-esquerda') +
+        paredeDireita(lateral, y, z, lado, pe, 'parede-direita') +
+        paredeEsquerda(x, frente, z, lado, pe, 'sombreado', sombra) +
+        paredeDireita(lateral, y, z, lado, pe, 'sombreado', sombra) +
+        paredeDireita(lateral, y + 1.72, z, 0.56, pe, 'faixa-da-torre') +
+        andarDaTorre(x, y, z, (numero) =>
+          formatarUnidade({ bloco, apartamento: `${indice + 1}0${numeracao[numero - 1]}` }),
+        ) +
+        chao(x, y, lado, lado, 'piso-da-cobertura', z + pe),
+    );
+  });
+
+  const telhado =
     chao(mx, my, miolo, miolo, cobertura === 'jardim' ? 'grama-escura' : 'piso-da-cobertura', altura) +
     paredeEsquerda(mx, my, altura, miolo, PLATIBANDA, 'parede-esquerda') +
     paredeDireita(mx, my, altura, miolo, PLATIBANDA, 'parede-direita') +
@@ -225,10 +233,12 @@ export function torre({ bloco, x, y, andares, cobertura }: Torre): Peca {
       [mx + miolo, my, topo],
       [mx + miolo, my + miolo, topo],
       [mx, my + miolo, topo],
-    ])}"/>` +
-    caixa(x + 1, frente - 0.28, 0.8, 2, 0.85, 0.09, ['telhado-azul', 'beiral', 'telhado-azul-claro']);
+    ])}"/>`;
+  const marquise = caixa(x + 1, frente - 0.28, 0.8, 2, 0.85, 0.09, ['telhado-azul', 'beiral', 'telhado-azul-claro']);
+  const desenho =
+    nivel(0, terreoDaTorre(x, y)) + pavimentos.join('') + nivel(andares + 1, telhado) + nivel(1, marquise);
 
-  return { x0: x, x1: lateral, y0: y, y1: frente + 0.45, desenho };
+  return { x0: x, x1: lateral, y0: y, y1: frente + 0.45, desenho, tipo: 'torre' };
 }
 
 export function casa({ x, y, telhado, portaNaEsquerda = false }: Casa): Peca {
@@ -336,7 +346,7 @@ export function arvore(x: number, y: number, raio: number, especie: 'copa' | 'pi
     `<ellipse cx="${cx + r * 0.55}" cy="${cy + r * 0.12}" rx="${r * 1.05}" ry="${r * 0.46}" fill="var(--maquete-sombra)"/>` +
     traco(`M${cx} ${cy}V${cy - r * 1.2}`, 'tronco', 3.6) +
     folhagem;
-  return { x0: x - 0.12, x1: x + 0.12, y0: y - 0.12, y1: y + 0.12, desenho };
+  return { x0: x - 0.12, x1: x + 0.12, y0: y - 0.12, y1: y + 0.12, desenho, tipo: 'arvore' };
 }
 
 export function cercaViva(x: number, y: number, comprimento: number): Peca {

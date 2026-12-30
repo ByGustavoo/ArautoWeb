@@ -10,6 +10,11 @@ export const MOMENTOS = {
   entra: 8.3,
   avisosSomem: 8.3,
   estacionou: 12.2,
+  motoChega: 10.4,
+  avisoDaEncomenda: 12.3,
+  motoPara: 12.6,
+  motoSai: 16.2,
+  encomendaSome: 16.3,
 } as const;
 
 const FIM_DA_RUA = 20;
@@ -18,6 +23,7 @@ const TRECHO_DE_SUMICO = 2.6;
 const X_DO_MURO = 19.2;
 
 export const X_DA_CANCELA = 18.85;
+export const Y_DA_MOTO_PARADA = 9.65;
 
 export const INICIO_DO_TRAJETO_NA_RUA = MEIO_CARRO;
 export const FIM_DO_TRAJETO_NA_RUA = FIM_DA_RUA - MEIO_CARRO;
@@ -52,12 +58,35 @@ export function aberturaDaCancela(instante: number): number {
   return Math.max(naEntrada, naSaida);
 }
 
+export type RespostaDoLogin = 'recusada' | 'liberada';
+
+export function aberturaPelaResposta(resposta: RespostaDoLogin, segundos: number): number {
+  if (resposta === 'liberada') return suavizar(0, 0.42, segundos);
+  return Math.abs(Math.sin(segundos * 16)) * 0.09 * (1 - progresso(0, 0.7, segundos));
+}
+
+export function posicaoDaMoto(instante: number): number {
+  const chegada = 1 - (1 - progresso(MOMENTOS.motoChega, MOMENTOS.motoPara, instante)) ** 2;
+  const partida = progresso(MOMENTOS.motoSai, DURACAO_DA_VISITA, instante) ** 2;
+  return (
+    INICIO_DO_TRAJETO_NA_RUA +
+    (Y_DA_MOTO_PARADA - INICIO_DO_TRAJETO_NA_RUA) * chegada +
+    (FIM_DO_TRAJETO_NA_RUA - Y_DA_MOTO_PARADA) * partida
+  );
+}
+
+export function posicaoDoCiclista(tempo: number): number {
+  const percurso = FIM_DO_TRAJETO_NA_RUA - INICIO_DO_TRAJETO_NA_RUA;
+  return FIM_DO_TRAJETO_NA_RUA - percurso * progresso(1, 13, (tempo + 3) % 20);
+}
+
 export interface SituacaoDaVisita {
   indice: number;
   portaoVisivel: boolean;
   unidadeVisivel: boolean;
   unidadeLiberada: boolean;
   portaoLiberado: boolean;
+  encomendaVisivel: boolean;
 }
 
 export function situacaoDaVisita(tempo: number, totalDeVisitas: number): SituacaoDaVisita {
@@ -69,6 +98,7 @@ export function situacaoDaVisita(tempo: number, totalDeVisitas: number): Situaca
     unidadeVisivel: antesDeEntrar && instante >= MOMENTOS.avisoDaUnidade,
     unidadeLiberada: instante >= MOMENTOS.unidadeLibera,
     portaoLiberado: instante >= MOMENTOS.portaoLibera,
+    encomendaVisivel: instante >= MOMENTOS.avisoDaEncomenda && instante < MOMENTOS.encomendaSome,
   };
 }
 

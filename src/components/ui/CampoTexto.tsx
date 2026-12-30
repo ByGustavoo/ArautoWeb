@@ -1,5 +1,6 @@
 import { forwardRef, useId } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './Campo.module.css';
 import { ErroDoCampo } from './ErroDoCampo';
@@ -11,11 +12,26 @@ export interface CampoTextoProps extends InputHTMLAttributes<HTMLInputElement> {
   dica?: string;
   invalido?: boolean;
   tamanho?: 'md' | 'lg';
+  icone?: LucideIcon;
   acao?: ReactNode;
+  aviso?: ReactNode;
 }
 
 export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function CampoTexto(
-  { rotulo, opcional = false, erro, dica, invalido = false, tamanho = 'md', acao, className, id, ...rest },
+  {
+    rotulo,
+    opcional = false,
+    erro,
+    dica,
+    invalido = false,
+    tamanho = 'md',
+    icone: Icone,
+    acao,
+    aviso,
+    className,
+    id,
+    ...rest
+  },
   ref,
 ) {
   const idGerado = useId();
@@ -39,6 +55,7 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function
         ) : null}
       </div>
       <div className={juntarClasses(styles.controle, tamanho === 'lg' && styles.grande, comErro && styles.comErro)}>
+        {Icone ? <Icone className={styles.icone} size={19} strokeWidth={2} aria-hidden="true" /> : null}
         <input
           ref={ref}
           id={idCampo}
@@ -50,6 +67,7 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(function
         {acao}
       </div>
       {erro ? <ErroDoCampo id={idErro}>{erro}</ErroDoCampo> : null}
+      {aviso}
     </div>
   );
 });

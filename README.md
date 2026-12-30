@@ -76,6 +76,8 @@
 * **Sessão expirada:** o Login avisa o motivo, já traz o usuário preenchido e, depois da senha, volta para a tela em que a pessoa estava.
 
 * **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os campos sobem, sempre nessa ordem. Ao trocar de tela ou mostrar um erro, as peças deslizam até o lugar novo, e o tema se espalha a partir do botão. Ao entrar, tudo se recolhe e só a logo voa até o menu. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
+* **Maquete viva:** o condomínio se constrói na abertura, com lua e estrelas no tema escuro e sol e pássaros no claro. A cancela responde ao login: treme quando a senha está errada e abre quando está certa. Com o mouse, a maquete se inclina e a janela apontada mostra o apartamento.
+* **Ajuda na hora de digitar:** aviso de Caps Lock ligado e, depois de 5 senhas erradas, a contagem do tempo que falta, lida do cabeçalho `Retry-After` da API.
 
 * **Senhas erradas:** depois de 5 seguidas, o usuário espera 5 minutos.
 

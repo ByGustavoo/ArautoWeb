@@ -18,7 +18,7 @@ interface SessaoExpirada {
   motivo: string | null;
 }
 
-type AoAbrir = (abrir: () => void) => Promise<void> | void;
+export type AoAbrir = (abrir: () => void, usuario: UsuarioResponseDTO) => Promise<void> | void;
 
 interface ValorContextoSessao {
   usuario: UsuarioResponseDTO | null;
@@ -67,7 +67,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const entrar = useCallback(
     async (dados: LoginRequestDTO, aoAbrir: AoAbrir) => {
       const resposta = await autenticar(dados);
-      if (!resposta.senhaProvisoria) await aoAbrir(() => abrirSistema(resposta.usuario));
+      if (!resposta.senhaProvisoria) await aoAbrir(() => abrirSistema(resposta.usuario), resposta.usuario);
       return resposta;
     },
     [abrirSistema],
@@ -76,7 +76,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const criarSenha = useCallback(
     async (dados: NovaSenhaRequestDTO, aoAbrir: AoAbrir) => {
       const atual = await trocarSenhaProvisoria(dados);
-      await aoAbrir(() => abrirSistema(atual));
+      await aoAbrir(() => abrirSistema(atual), atual);
     },
     [abrirSistema],
   );

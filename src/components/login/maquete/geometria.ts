@@ -112,6 +112,7 @@ export interface Peca {
   y0: number;
   y1: number;
   desenho: string;
+  tipo?: 'torre' | 'arvore';
 }
 
 export function ordenarPorProfundidade(pecas: Peca[]): Peca[] {

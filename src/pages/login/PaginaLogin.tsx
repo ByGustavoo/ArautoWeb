@@ -1,18 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, CircleCheck, Clock } from 'lucide-react';
+import { CircleCheck, Clock, LockKeyhole, UserRound } from 'lucide-react';
 import { Link, useMatch } from 'react-router-dom';
 import { ErroApi } from '@/api/ErroApi';
 import { BotaoTema } from '@/components/comum/BotaoTema';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
 import { TextoEmPalavras } from '@/components/comum/TextoEmPalavras';
+import { AvisoDeBloqueio } from '@/components/login/AvisoDeBloqueio';
+import { BotaoEntrar } from '@/components/login/BotaoEntrar';
 import { MaqueteCondominio } from '@/components/login/MaqueteCondominio';
+import type { RespostaNoPortao } from '@/components/login/MaqueteCondominio';
 import { espalharTema } from '@/components/login/transicaoDoTema';
 import { Aviso } from '@/components/ui/Aviso';
-import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
 import { CampoTexto } from '@/components/ui/CampoTexto';
+import { useContagemRegressiva } from '@/hooks/useContagemRegressiva';
 import { useMomentoDoLogin } from '@/hooks/useMomentoDoLogin';
 import { usePecasQueDeslizam } from '@/hooks/usePecasQueDeslizam';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
@@ -24,12 +27,19 @@ import type { ErrosLogin } from '@/regras/validacaoLogin';
 import { caminhos } from '@/routes/caminhos';
 import type { LoginRequestDTO, UsuarioResponseDTO } from '@/types/dto/usuario';
 import { formatarHora } from '@/utils/datas';
+import { formatarContagem } from '@/utils/formatarContagem';
 import { FormularioDeSenha } from './FormularioDeSenha';
 import { PedirNovaSenha } from './PedirNovaSenha';
 import styles from './PaginaLogin.module.css';
 
 const RECUSAS_DO_LOGIN = [401, 429];
 const FALHA_INESPERADA = 'Não foi possível entrar agora. Tente de novo.';
+
+interface Bloqueio {
+  usuario: string;
+  fim: number;
+  total: number;
+}
 
 export function PaginaLogin() {
   const pedindoSenha = useMatch(caminhos.pedirSenha) !== null;
@@ -43,8 +53,17 @@ export function PaginaLogin() {
   const [recusa, setRecusa] = useState<{ mensagem: string; credenciais: boolean } | null>(null);
   const [entrando, setEntrando] = useState(false);
   const [novato, setNovato] = useState<UsuarioResponseDTO | null>(null);
-  const { momento, despedir } = useMomentoDoLogin(novato ? 'senha' : pedindoSenha ? 'pedido' : 'login');
+  const [bloqueio, setBloqueio] = useState<Bloqueio | null>(null);
+  const falta = useContagemRegressiva(bloqueio?.fim ?? null);
+  const doBloqueado = bloqueio !== null && bloqueio.usuario === normalizarLogin(dados).usuario;
+  const bloqueado = doBloqueado && falta > 0;
+  const { momento, quemEntra, despedir } = useMomentoDoLogin(novato ? 'senha' : pedindoSenha ? 'pedido' : 'login');
   const painel = usePecasQueDeslizam<HTMLElement>(momento === 'saindo');
+  const credenciaisRecusadas = recusa?.credenciais ?? false;
+  const resposta = useMemo<RespostaNoPortao | null>(() => {
+    if (quemEntra) return { tipo: 'liberada', detalhe: `Olá, ${primeiroNome(quemEntra.nome)}` };
+    return credenciaisRecusadas ? { tipo: 'recusada', detalhe: 'Confira o usuário e a senha' } : null;
+  }, [quemEntra, credenciaisRecusadas]);
   const campoUsuario = useRef<HTMLInputElement>(null);
   const campoSenha = useRef<HTMLInputElement>(null);
 
@@ -69,7 +88,7 @@ export function PaginaLogin() {
 
   const enviar = async (evento: FormEvent) => {
     evento.preventDefault();
-    if (entrando) return;
+    if (entrando || bloqueado) return;
 
     const encontrados = validarLogin(dados);
     setErros(encontrados);
@@ -85,8 +104,13 @@ export function PaginaLogin() {
       if (senhaProvisoria) setNovato(usuario);
     } catch (erro) {
       const credenciais = erro instanceof ErroApi && RECUSAS_DO_LOGIN.includes(erro.status);
+      const espera = erro instanceof ErroApi ? erro.esperaEmSegundos : null;
       flushSync(() => {
-        setRecusa({ mensagem: credenciais ? erro.message : FALHA_INESPERADA, credenciais });
+        if (espera) {
+          setBloqueio({ usuario: normalizarLogin(dados).usuario, fim: Date.now() + espera * 1000, total: espera });
+        } else {
+          setRecusa({ mensagem: credenciais ? erro.message : FALHA_INESPERADA, credenciais });
+        }
         setEntrando(false);
       });
       campoSenha.current?.focus();
@@ -98,7 +122,7 @@ export function PaginaLogin() {
     <div className={styles.tela} data-momento={momento ?? undefined} aria-busy={momento === 'saindo' || undefined}>
       <main ref={painel} className={styles.painel}>
         {novato ? (
-          <FormularioDeSenha usuario={novato} senhaProvisoria={dados.senha} aoAbrir={despedir} />
+          <FormularioDeSenha usuario={novato} senhaProvisoria={dados.senha} aoAbrir={despedir} saindo={momento === 'saindo'} />
         ) : pedindoSenha ? (
           <PedirNovaSenha usuarioDigitado={dados.usuario} aoEnviar={recomecar} />
         ) : (
@@ -130,8 +154,10 @@ export function PaginaLogin() {
                 <span>Digite a senha para voltar de onde parou.</span>
               </Aviso>
             ) : null}
+            {bloqueado ? <AvisoDeBloqueio falta={falta} total={bloqueio.total} /> : null}
             <CampoTexto
               ref={campoUsuario}
+              icone={UserRound}
               className={recusa?.credenciais ? styles.recusado : undefined}
               rotulo="Usuário"
               name="usuario"
@@ -150,6 +176,7 @@ export function PaginaLogin() {
             />
             <CampoSenha
               ref={campoSenha}
+              icone={LockKeyhole}
               className={recusa?.credenciais ? styles.recusado : undefined}
               rotulo="Senha"
               name="senha"
@@ -163,9 +190,13 @@ export function PaginaLogin() {
               invalido={recusa?.credenciais}
               onChange={(evento) => alterar('senha', evento.target.value)}
             />
-            <Botao type="submit" tamanho="lg" icone={ArrowRight} iconeNoFim larguraTotal className={styles.entrar} carregando={entrando}>
-              {entrando ? 'Entrando…' : 'Entrar'}
-            </Botao>
+            <BotaoEntrar
+              fase={momento === 'saindo' ? 'liberado' : entrando ? 'conferindo' : 'pronto'}
+              rotulo={bloqueado ? `Aguarde ${formatarContagem(falta)}` : 'Entrar'}
+              rotuloConferindo="Entrando…"
+              className={styles.entrar}
+              bloqueado={bloqueado}
+            />
             <p className={styles.ajuda}>
               Esqueceu a senha?{' '}
               <Link className={styles.pedir} to={caminhos.pedirSenha}>
@@ -173,13 +204,13 @@ export function PaginaLogin() {
               </Link>
             </p>
             <p className="visually-hidden" role="status">
-              {recusa?.mensagem}
+              {doBloqueado && !bloqueado && !recusa ? 'Você já pode tentar de novo.' : recusa?.mensagem}
             </p>
           </form>
         )}
       </main>
 
-      <MaqueteCondominio className={styles.cena} />
+      <MaqueteCondominio className={styles.cena} resposta={resposta} />
       <BotaoTema className={styles.tema} aoTrocar={espalharTema} />
     </div>
   );

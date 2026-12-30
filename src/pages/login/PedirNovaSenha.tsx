@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowLeft, CircleX, Send } from 'lucide-react';
+import { ArrowLeft, CircleX, Send, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
 import { TextoEmPalavras } from '@/components/comum/TextoEmPalavras';
@@ -73,6 +73,7 @@ export function PedirNovaSenha({ usuarioDigitado, aoEnviar }: PedirNovaSenhaProp
       ) : null}
       <CampoTexto
         ref={campo}
+        icone={UserRound}
         rotulo="Usuário"
         name="usuario"
         tamanho="lg"

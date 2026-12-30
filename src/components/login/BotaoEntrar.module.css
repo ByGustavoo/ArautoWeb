@@ -1,0 +1,49 @@
+button.botao {
+  align-self: center;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  transition:
+    width 420ms cubic-bezier(0.6, 0, 0.2, 1),
+    border-radius 420ms var(--ease-out),
+    background-color 260ms var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+button.botao[data-fase='conferindo'] {
+  width: 50px;
+  padding: 0;
+  border-radius: 25px;
+  transition-delay: 120ms;
+}
+
+button.botao[data-fase='liberado'] {
+  width: 214px;
+  padding: 0;
+  border-radius: 25px;
+  background-color: var(--positive);
+  color: var(--positive-contrast);
+}
+
+.visto {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visto path {
+  stroke-dasharray: 1;
+  animation: riscar 360ms ease-out 160ms backwards;
+}
+
+@keyframes riscar {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}

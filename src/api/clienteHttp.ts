@@ -25,7 +25,7 @@ function montarCabecalhos(metodo: string, temCorpo: boolean, automatica: boolean
 async function interpretarErro(resposta: Response): Promise<ErroApi> {
   const erro = (await resposta.json().catch(() => ({}))) as Partial<ErrorResponseDTO>;
   const mensagem = erro.detail ?? 'O servidor não conseguiu responder!';
-  return new ErroApi(mensagem.replace(/!$/, '.'), resposta.status);
+  return new ErroApi(mensagem.replace(/!$/, '.'), resposta.status, Number(resposta.headers.get('Retry-After')) || null);
 }
 
 async function requisitar<T>(

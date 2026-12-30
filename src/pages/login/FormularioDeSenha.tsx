@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowRight, CircleX } from 'lucide-react';
+import { CircleX, LockKeyhole } from 'lucide-react';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
 import { TextoEmPalavras } from '@/components/comum/TextoEmPalavras';
+import { BotaoEntrar } from '@/components/login/BotaoEntrar';
 import { Aviso } from '@/components/ui/Aviso';
-import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
 import { useEnvio } from '@/hooks/useEnvio';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useSessao } from '@/providers/ProvedorSessao';
+import type { AoAbrir } from '@/providers/ProvedorSessao';
 import { primeiroNome } from '@/regras/passagemDeTurno';
 import { TAMANHO_MAXIMO_DA_SENHA, TAMANHO_MINIMO_DA_SENHA, validarNovaSenha } from '@/regras/usuarios';
 import type { ErrosDaSenha, FormularioDeSenha as Formulario } from '@/regras/usuarios';
@@ -18,10 +19,11 @@ import styles from './PaginaLogin.module.css';
 interface FormularioDeSenhaProps {
   usuario: UsuarioResponseDTO;
   senhaProvisoria: string;
-  aoAbrir: (abrir: () => void) => Promise<void>;
+  saindo: boolean;
+  aoAbrir: AoAbrir;
 }
 
-export function FormularioDeSenha({ usuario, senhaProvisoria, aoAbrir }: FormularioDeSenhaProps) {
+export function FormularioDeSenha({ usuario, senhaProvisoria, saindo, aoAbrir }: FormularioDeSenhaProps) {
   useTituloDaAba('Crie a sua senha');
   const { criarSenha } = useSessao();
   const { enviando, falhou, enviar } = useEnvio();
@@ -64,6 +66,7 @@ export function FormularioDeSenha({ usuario, senhaProvisoria, aoAbrir }: Formula
       ) : null}
       <CampoSenha
         ref={campoNova}
+        icone={LockKeyhole}
         rotulo="Nova senha"
         name="nova-senha"
         tamanho="lg"
@@ -78,6 +81,7 @@ export function FormularioDeSenha({ usuario, senhaProvisoria, aoAbrir }: Formula
       />
       <CampoSenha
         ref={campoRepetida}
+        icone={LockKeyhole}
         rotulo="Repita a nova senha"
         name="repetir-senha"
         tamanho="lg"
@@ -89,9 +93,12 @@ export function FormularioDeSenha({ usuario, senhaProvisoria, aoAbrir }: Formula
         erro={erros.repetida}
         onChange={(evento) => alterar('repetida', evento.target.value)}
       />
-      <Botao type="submit" tamanho="lg" icone={ArrowRight} iconeNoFim larguraTotal className={styles.entrar} carregando={enviando}>
-        {enviando ? 'Salvando…' : 'Salvar e entrar'}
-      </Botao>
+      <BotaoEntrar
+        fase={saindo ? 'liberado' : enviando ? 'conferindo' : 'pronto'}
+        rotulo="Salvar e entrar"
+        rotuloConferindo="Salvando…"
+        className={styles.entrar}
+      />
       <p className={styles.ajuda}>Use pelo menos {TAMANHO_MINIMO_DA_SENHA} letras ou números.</p>
     </form>
   );

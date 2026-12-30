@@ -184,7 +184,10 @@ function pecasDaFrente(): Peca[] {
 
 function montar(pecas: Peca[]): string {
   return ordenarPorProfundidade(pecas)
-    .map(({ x0, y0, desenho }) => `<g class="peca" style="--ordem:${Math.round((x0 + y0) * 1.1)}">${desenho}</g>`)
+    .map(
+      ({ x0, y0, desenho, tipo = 'construcao' }) =>
+        `<g class="peca ${tipo}" style="--ordem:${Math.round((x0 + y0) * 1.1)}">${desenho}</g>`,
+    )
     .join('');
 }
 
@@ -209,11 +212,11 @@ const DEFINICOES = `<defs>
 export const DESENHO_DA_MAQUETE =
   DEFINICOES +
   '<ellipse cx="52" cy="470" rx="640" ry="270" fill="url(#maquete-sombra-da-base)"/>' +
-  `<g>${terreno()}</g>` +
+  `<g class="terreno">${terreno()}</g>` +
   `<g class="sombras" clip-path="url(#maquete-dentro-do-muro)">${sombras()}</g>` +
   `<g>${montar(pecasDoFundo())}</g>` +
-  '<g data-camada="rua-interna"></g><g data-camada="cancela"></g><g data-camada="passagem"></g>' +
+  '<g data-camada="rua-interna"></g><g data-camada="cancela"></g><g data-camada="passagem"></g><g data-camada="sinal"></g>' +
   `<g>${montar(pecasDaFrente())}</g>` +
   '<g data-camada="lazer"></g><g data-camada="estacionamento"></g>' +
   `<g>${montar([muro(13.6, 6.4)])}</g>` +
-  '<g data-camada="rua-externa"></g>';
+  '<g data-camada="rua-externa"></g><g data-camada="ciclovia"></g>';

@@ -97,19 +97,19 @@
 }
 
 [data-momento='saindo'] .letra {
-  animation: letra-recolher 180ms var(--ease-in) calc(40ms + var(--i) * 100ms) forwards;
+  animation: letra-recolher 180ms var(--ease-in) calc(var(--espera-da-saida) + 40ms + var(--i) * 100ms) forwards;
 }
 
 [data-momento='saindo'] .slogan {
-  animation: slogan-sair 240ms var(--ease-in) forwards;
+  animation: slogan-sair 240ms var(--ease-in) var(--espera-da-saida) forwards;
 }
 
 [data-momento='saindo'] .simbolo {
-  animation: logo-antecipar 340ms var(--ease-spring) 400ms;
+  animation: logo-antecipar 340ms var(--ease-spring) calc(var(--espera-da-saida) + 400ms);
 }
 
 [data-momento='saindo'] .simbolo::after {
-  animation: onda 700ms var(--ease-out) 380ms;
+  animation: onda 700ms var(--ease-out) calc(var(--espera-da-saida) + 380ms);
 }
 
 @keyframes logo-surgir {
