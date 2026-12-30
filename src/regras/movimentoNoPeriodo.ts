@@ -100,13 +100,6 @@ export function descreverContagem(quando: string, { visitantes, entregadores }: 
   return `${quando}: ${deVisitantes} e ${deEntregadores}, ${visitantes + entregadores} no total`;
 }
 
-export function alturaDeOndeSai(anteriores: readonly number[], posicao: number, total: number): number {
-  const ponto = (total > 1 ? posicao / (total - 1) : 1) * Math.max(0, anteriores.length - 1);
-  const antes = anteriores[Math.floor(ponto)] ?? 0;
-  const depois = anteriores[Math.ceil(ponto)] ?? 0;
-  return antes + (depois - antes) * (ponto % 1);
-}
-
 export function estaNoPeriodo(dataHora: string, { inicio, fim }: PeriodoRequestDTO): boolean {
   const dia = dataHora.slice(0, 10);
   return dia >= inicio && dia <= fim;

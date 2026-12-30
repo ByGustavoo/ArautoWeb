@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
 import {
-  alturaDeOndeSai,
   contarDias,
   contarPorDia,
   contarPorUnidade,
@@ -125,19 +124,6 @@ it('escolhe as linhas do gráfico com números redondos', () => {
   expect(linhasDaEscala(0)).toEqual([1, 2, 3, 4]);
   expect(linhasDaEscala(9)).toEqual([5, 10]);
   expect(linhasDaEscala(430)).toEqual([200, 400, 600]);
-});
-
-it('faz cada barra sair da altura que o gráfico tinha naquele ponto', () => {
-  expect([0, 1, 2].map((posicao) => alturaDeOndeSai([], posicao, 3))).toEqual([0, 0, 0]);
-  expect([0, 1, 2, 3, 4].map((posicao) => alturaDeOndeSai([0.2, 0.6, 0.4], posicao, 5))).toEqual([
-    0.2,
-    expect.closeTo(0.4),
-    0.6,
-    0.5,
-    0.4,
-  ]);
-  expect([0, 1].map((posicao) => alturaDeOndeSai([0.2, 0.6, 0.4], posicao, 2))).toEqual([0.2, 0.4]);
-  expect(alturaDeOndeSai([0.2, 0.6], 0, 1)).toBe(0.6);
 });
 
 it('espalha as datas embaixo do gráfico sem encostar na última', () => {

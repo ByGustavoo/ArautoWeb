@@ -58,6 +58,7 @@
   position: absolute;
   inset-inline: 0;
   border-top: 1px solid var(--chart-grid);
+  animation: surgir 300ms var(--ease-out) backwards;
 }
 
 .linha span {
@@ -84,7 +85,7 @@
   flex-direction: column;
   gap: 2px;
   transform-origin: bottom;
-  animation: crescer 760ms var(--ease-out) calc(150ms + var(--ordem) * 480ms) backwards;
+  animation: subir 640ms var(--ease-out) calc(var(--ordem) * 420ms) backwards;
 }
 
 .barra i {
@@ -110,9 +111,15 @@
   max-width: 36px;
 }
 
-@keyframes crescer {
+@keyframes subir {
   from {
-    transform: scaleY(var(--saida));
+    transform: scaleY(0);
+  }
+}
+
+@keyframes descer {
+  to {
+    transform: scaleY(0);
   }
 }
 
@@ -137,7 +144,7 @@
   white-space: nowrap;
   color: var(--text-muted);
   translate: -50% 0;
-  animation: surgir 420ms var(--ease-out) backwards;
+  animation: surgir 300ms var(--ease-out) backwards;
 }
 
 .atual {
@@ -156,7 +163,7 @@
   font-weight: 600;
   line-height: 16px;
   translate: -50% 0;
-  animation: surgir 320ms var(--ease-out) 1100ms backwards;
+  animation: chegar 320ms var(--ease-out) calc(330ms + var(--ordem) * 420ms) backwards;
 }
 
 .semanal .atual {
@@ -177,8 +184,7 @@
   position: absolute;
   inset-inline: 0;
   border-top: 1.5px dashed var(--text-muted);
-  transition: bottom 700ms var(--ease-out);
-  animation: surgir 420ms var(--ease-out) 700ms backwards;
+  animation: tracar 620ms var(--ease-out) 370ms backwards;
   pointer-events: none;
 }
 
@@ -251,9 +257,40 @@
   border-top: 1px solid var(--border);
 }
 
+.saindo .barra {
+  animation: descer 210ms var(--ease-in) calc(var(--ordem) * 120ms) forwards;
+}
+
+.saindo :is(.linha, .data, .valor, .media) {
+  animation: sumir 150ms ease-in forwards;
+}
+
 @keyframes surgir {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes sumir {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes tracar {
+  from {
+    clip-path: inset(-3px 100% -3px 0);
+  }
+
+  to {
+    clip-path: inset(-3px 0);
   }
 }
 

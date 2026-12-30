@@ -2,15 +2,11 @@ import { useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import { Cartao } from '@/components/ui/Cartao';
 import { Osso } from '@/components/ui/Esqueleto';
+import { useTrocaAnimada } from '@/hooks/useTrocaAnimada';
 import { contarBarras, contemDia, montarBarras, mostraPorSemana, nomearBarra } from '@/regras/barrasDoGrafico';
 import type { BarraDoGrafico } from '@/regras/barrasDoGrafico';
 import { resumirDias } from '@/regras/indicadores';
-import {
-  alturaDeOndeSai,
-  descreverContagem,
-  linhasDaEscala,
-  posicoesComData,
-} from '@/regras/movimentoNoPeriodo';
+import { descreverContagem, linhasDaEscala, posicoesComData } from '@/regras/movimentoNoPeriodo';
 import type { EntradasPorDiaResponseDTO } from '@/types/dto/dashboard';
 import { formatarData, formatarDiaMes } from '@/utils/datas';
 import { juntarClasses } from '@/utils/juntarClasses';
@@ -21,17 +17,13 @@ import styles from './GraficoDeEntradas.module.css';
 const BARRAS_DE_PONTA_A_PONTA = 7;
 const SEMANAS_ENTRE_DATAS_NO_CELULAR = 4;
 const ESPACO_DO_BALAO = 240;
+const SAIDA_DAS_BARRAS_MS = 340;
 
 interface BarraEmDestaque {
+  chave: string;
   posicao: number;
   centro: number;
   aEsquerda: boolean;
-}
-
-interface Desenho {
-  chave: string;
-  alturas: number[];
-  anteriores: number[];
 }
 
 interface GraficoDeEntradasProps {
@@ -85,27 +77,27 @@ export function GraficoCarregando({ dias, comResumo = false }: { dias: number; c
 
 export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
   const grafico = useRef<HTMLDivElement>(null);
-  const [destaque, setDestaque] = useState<BarraEmDestaque | null>(null);
-  const porSemana = mostraPorSemana(dias.length);
-  const barras = montarBarras(dias);
-  const titulo = intitular(porSemana);
+  const [apontada, setApontada] = useState<BarraEmDestaque | null>(null);
+  const {
+    visivel,
+    chaveVisivel: chave,
+    saindo,
+  } = useTrocaAnimada(dias, `${dias[0]?.dia}-${dias.at(-1)?.dia}`, SAIDA_DAS_BARRAS_MS);
+  const destaque = !saindo && apontada?.chave === chave ? apontada : null;
+  const porSemana = mostraPorSemana(visivel.length);
+  const barras = montarBarras(visivel);
+  const titulo = intitular(mostraPorSemana(dias.length));
   const ultimo = barras.length - 1;
   const emDestaque = destaque ? barras[destaque.posicao] : undefined;
   const resumo = hoje ? resumirDias(dias, hoje) : null;
+  const resumoVisivel = hoje ? resumirDias(visivel, hoje) : null;
   const linhas = linhasDaEscala(Math.max(0, ...barras.map(somar)));
   const topo = linhas[linhas.length - 1] ?? 1;
   const comData = porSemana ? barras.map((_, posicao) => posicao) : posicoesComData(barras.length);
   const [penultima = 0, ultima = 0] = comData.slice(-2);
   const apertada = ultima - penultima < (comData[1] ?? 0) ? penultima : null;
   const altura = (total: number) => `${(total / topo) * 100}%`;
-  const chave = `${dias[0]?.dia}-${dias.at(-1)?.dia}`;
   const maior = Math.max(...barras.map(somar));
-  const alturas = barras.map((barra) => somar(barra) / topo);
-  const [desenho, setDesenho] = useState<Desenho>({ chave, alturas, anteriores: [] });
-  if (desenho.chave !== chave) {
-    setDesenho({ chave, alturas, anteriores: desenho.alturas });
-    setDestaque(null);
-  }
 
   const listarCentros = () =>
     [...(grafico.current?.querySelectorAll<HTMLElement>('[data-barra]') ?? [])].map(
@@ -116,12 +108,12 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
     const centro = listarCentros()[posicao];
     const largura = grafico.current?.clientWidth ?? 0;
     if (centro === undefined) return;
-    setDestaque({ posicao, centro, aEsquerda: centro > largura / 2 && largura - centro < ESPACO_DO_BALAO });
+    setApontada({ chave, posicao, centro, aEsquerda: centro > largura / 2 && largura - centro < ESPACO_DO_BALAO });
   };
 
   const destacarDia = (procurado: string | null) => {
     if (procurado) destacar(barras.findIndex((barra) => contemDia(barra, procurado)));
-    else setDestaque(null);
+    else setApontada(null);
   };
 
   const aoApontar = ({ clientX, currentTarget }: PointerEvent<HTMLDivElement>) => {
@@ -140,7 +132,7 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
       Home: 0,
       End: ultimo,
     };
-    if (evento.key === 'Escape') setDestaque(null);
+    if (evento.key === 'Escape') setApontada(null);
     const destino = destinos[evento.key];
     if (destino === undefined) return;
     evento.preventDefault();
@@ -163,7 +155,7 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
       <div className={styles.area}>
         <div
           ref={grafico}
-          className={arrumarBarras(barras.length, porSemana)}
+          className={juntarClasses(arrumarBarras(barras.length, porSemana), saindo && styles.saindo)}
           role="slider"
           tabIndex={0}
           aria-label={porSemana ? 'Semana do gráfico' : 'Dia do gráfico'}
@@ -174,40 +166,31 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
           onPointerDown={aoApontar}
           onPointerMove={aoApontar}
           onPointerLeave={({ pointerType }) => {
-            if (pointerType !== 'touch') setDestaque(null);
+            if (pointerType !== 'touch') setApontada(null);
           }}
           onFocus={aoFocar}
-          onBlur={() => setDestaque(null)}
+          onBlur={() => setApontada(null)}
           onKeyDown={aoTeclar}
         >
           {linhas.map((linha) => (
-            <div key={linha} className={styles.linha} style={{ bottom: altura(linha) }}>
+            <div key={`${chave} ${linha}`} className={styles.linha} style={{ bottom: altura(linha) }}>
               <span>{linha}</span>
             </div>
           ))}
           {barras.map((barra, posicao) => {
             const { inicio, visitantes, entregadores } = barra;
             const total = somar(barra);
-            const saida = alturaDeOndeSai(desenho.anteriores, posicao, barras.length);
             const ehAtual = contemDia(barra, hoje);
-            const ehMaior = porSemana ? total === maior : resumo?.maisCheio.dia === inicio;
+            const ehMaior = porSemana ? total === maior : resumoVisivel?.maisCheio.dia === inicio;
             return (
               <div
                 key={`${chave} ${inicio}`}
                 className={juntarClasses(styles.coluna, emDestaque && emDestaque.inicio !== inicio && styles.apagado)}
+                style={{ '--ordem': posicao / barras.length } as CSSProperties}
                 data-barra
               >
                 {total > 0 ? (
-                  <span
-                    className={styles.barra}
-                    style={
-                      {
-                        height: altura(total),
-                        '--saida': (saida * topo) / total,
-                        '--ordem': posicao / barras.length,
-                      } as CSSProperties
-                    }
-                  >
+                  <span className={styles.barra} style={{ height: altura(total) }}>
                     {entregadores > 0 ? <i className={styles.entregadores} style={{ flexGrow: entregadores }} /> : null}
                     {visitantes > 0 ? <i className={styles.visitantes} style={{ flexGrow: visitantes }} /> : null}
                   </span>
@@ -234,7 +217,9 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
               </div>
             );
           })}
-          {resumo && !porSemana ? <div className={styles.media} style={{ bottom: altura(resumo.media) }} /> : null}
+          {resumoVisivel && !porSemana ? (
+            <div key={chave} className={styles.media} style={{ bottom: altura(resumoVisivel.media) }} />
+          ) : null}
           {destaque && emDestaque ? (
             <div
               className={juntarClasses(styles.balao, destaque.aEsquerda && styles.antes)}
