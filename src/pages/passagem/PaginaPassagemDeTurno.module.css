@@ -81,7 +81,7 @@
 .vazio {
   max-width: none;
   padding: var(--space-4) 24px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   color: var(--text-muted);
 }
 

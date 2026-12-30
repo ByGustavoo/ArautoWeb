@@ -41,8 +41,8 @@ export function UsuarioDesativado({ usuario, focarAoAbrir, aoReativar }: Usuario
         <div>
           <strong>{nome} não entra no sistema</strong>
           <p>
-            Para voltar, reative e entregue uma senha nova. O perfil continua {cargoDo(usuario.perfil)}, e o que {nome} fez segue no
-            Registro de ações.
+            Para voltar, reative e entregue uma senha nova. O perfil continua {cargoDo(usuario.perfil)}, e o que {nome} fez continua
+            em Quem fez o quê.
           </p>
         </div>
       </div>

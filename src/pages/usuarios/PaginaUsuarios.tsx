@@ -36,7 +36,7 @@ import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './PaginaUsuarios.module.css';
 
 export function PaginaUsuarios() {
-  useTituloDaAba('Usuários do sistema');
+  useTituloDaAba('Usuários e senhas');
   const autor = useUsuario();
   const buscar = useCallback(() => buscarUsuarios(autor), [autor.id]);
   const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar, { comEsqueleto: true });
@@ -46,7 +46,7 @@ export function PaginaUsuarios() {
     <div className={styles.tela}>
       <header className={styles.topo}>
         <div>
-          <h1>Usuários do sistema</h1>
+          <h1>Usuários e senhas</h1>
           <p aria-live="polite">{dados ? contarUsuarios(dados.usuarios) : falhou ? '' : <Osso largura={186} />}</p>
         </div>
         <Botao icone={UserPlus} disabled={!dados} onClick={() => setCriando(true)}>

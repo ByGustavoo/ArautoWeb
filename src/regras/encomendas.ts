@@ -51,7 +51,7 @@ type Conteudo = Pick<EncomendaResponseDTO, 'volumes' | 'descricao'>;
 export function descreverVolumes({ volumes, descricao }: Conteudo): string {
   const texto = descricao?.trim() ?? '';
   const tipo = TIPOS_DE_VOLUME.find((nome) => [nome, `${nome}s`].includes(normalizarTexto(texto)));
-  const contagem = `${volumes} ${tipo ?? 'volume'}${volumes === 1 ? '' : 's'}`;
+  const contagem = `${volumes} ${tipo ?? 'pacote'}${volumes === 1 ? '' : 's'}`;
   return texto && !tipo ? `${contagem} (${texto})` : contagem;
 }
 

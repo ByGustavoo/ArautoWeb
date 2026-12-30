@@ -161,7 +161,7 @@ export function AcaoNovo({ pessoa, unidades, bloqueadaComMesmoNome, aoRegistrar 
             if (cadastroCompleto()) setNegando(true);
           }}
         >
-          Entrada negada
+          Não pode entrar
         </Botao>
       </div>
     </div>

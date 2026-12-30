@@ -37,7 +37,7 @@ export function RemoverMorador({ morador: { nome }, moradores, aoRemover, aoMant
       aoConfirmar={() => aoRemover({ nome, novoTitular: troca ? escolha.escolhido : null })}
     >
       <p>
-        {unico ? `${unico} passa a ser titular. ` : ''}O que {nome.split(' ')[0]} retirou e liberou continua no movimento.
+        {unico ? `${unico} passa a ser titular. ` : ''}O que {nome.split(' ')[0]} retirou e liberou continua na lista da unidade.
       </p>
       {troca && !unico ? (
         <>

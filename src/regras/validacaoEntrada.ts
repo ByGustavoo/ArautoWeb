@@ -28,5 +28,5 @@ export function validarCadastro({ nome, placa, documento, unidade }: CadastroRap
 
 export function validarQuemLiberou(escolha: EscolhaDePessoa): string | null {
   if (pessoaEscolhida(escolha)) return null;
-  return escolha.outraPessoa ? 'Digite o nome de quem liberou.' : 'Marque quem liberou.';
+  return escolha.outraPessoa ? 'Digite o nome de quem deixou entrar.' : 'Marque quem deixou entrar.';
 }

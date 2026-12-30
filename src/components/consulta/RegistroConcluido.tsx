@@ -31,7 +31,7 @@ export function RegistroConcluido({ registro, aoRegistrarOutra }: RegistroConclu
     <div className={juntarClasses(styles.acao, emPasso && styles.acaoInterna)}>
       {emPasso ? null : <h2>Registro feito</h2>}
       {negada ? (
-        <Aviso ref={aviso} tom="negativo" icone={Ban} titulo="Entrada negada registrada" role="status">
+        <Aviso ref={aviso} tom="negativo" icone={Ban} titulo="Registrado que não entrou" role="status">
           <p>
             A tentativa de <b>{nome}</b> ficou no histórico, às {hora}.
           </p>
@@ -40,7 +40,7 @@ export function RegistroConcluido({ registro, aoRegistrarOutra }: RegistroConclu
         <Aviso ref={aviso} tom="positivo" icone={CircleCheck} titulo="Entrada registrada" role="status">
           <p>
             <b>{nome}</b> entrou às {hora}
-            {unidade ? `, para a ${formatarUnidade(unidade)}` : ''}. Quem liberou: {morador}.
+            {unidade ? `, para a ${formatarUnidade(unidade)}` : ''}. Quem deixou entrar: {morador}.
           </p>
         </Aviso>
       )}

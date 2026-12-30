@@ -78,7 +78,7 @@
 }
 
 .neutro .texto > strong {
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 400;
 }
 
@@ -94,7 +94,7 @@
 
 .compacto .texto {
   gap: 2px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   line-height: var(--lh-normal);
 }
 

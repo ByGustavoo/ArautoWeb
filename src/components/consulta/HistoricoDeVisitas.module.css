@@ -41,7 +41,7 @@
 }
 
 .linha strong {
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 500;
 }
 
@@ -57,7 +57,7 @@
 
 .unidade {
   font-family: var(--font-figure);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   white-space: nowrap;
 }

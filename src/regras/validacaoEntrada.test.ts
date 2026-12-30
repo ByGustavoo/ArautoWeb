@@ -22,8 +22,8 @@ it('confere o formato da placa e do documento só quando preenchidos', () => {
 
 it('só registra a entrada com o nome de quem liberou', () => {
   const nada = { escolhido: null, outraPessoa: false, nomeDaOutra: '' };
-  expect(validarQuemLiberou(nada)).toBe('Marque quem liberou.');
-  expect(validarQuemLiberou({ ...nada, outraPessoa: true, nomeDaOutra: '  ' })).toBe('Digite o nome de quem liberou.');
+  expect(validarQuemLiberou(nada)).toBe('Marque quem deixou entrar.');
+  expect(validarQuemLiberou({ ...nada, outraPessoa: true, nomeDaOutra: '  ' })).toBe('Digite o nome de quem deixou entrar.');
   expect(pessoaEscolhida({ escolhido: 'Renata Dias', outraPessoa: false, nomeDaOutra: 'Ana' })).toBe('Renata Dias');
   expect(pessoaEscolhida({ escolhido: 'Renata Dias', outraPessoa: true, nomeDaOutra: ' Ana ' })).toBe('Ana');
 });

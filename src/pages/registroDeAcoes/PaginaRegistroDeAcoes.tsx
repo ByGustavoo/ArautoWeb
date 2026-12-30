@@ -33,7 +33,7 @@ const FILTROS: { valor: FiltroDeAcoes; rotulo: string }[] = [
 ];
 
 export function PaginaRegistroDeAcoes() {
-  useTituloDaAba('Registro de ações');
+  useTituloDaAba('Quem fez o quê');
   const usuarioAtual = useUsuario();
   const [parametros, setParametros] = useSearchParams();
   const periodo = useMemo(
@@ -68,8 +68,8 @@ export function PaginaRegistroDeAcoes() {
     <div className={styles.tela}>
       <header className={styles.topo}>
         <div>
-          <h1>Registro de ações</h1>
-          <p>Quem fez o quê, e quando</p>
+          <h1>Quem fez o quê</h1>
+          <p>Tudo o que foi registrado, com o nome e a hora</p>
         </div>
         <div className={styles.filtros} role="group" aria-label="Filtrar as ações">
           <CampoBusca

@@ -82,7 +82,7 @@ function Cabecalho() {
           Unidade
         </th>
         <th scope="col" className={styles.colunaQuem}>
-          Quem liberou
+          Quem deixou entrar
         </th>
       </tr>
     </thead>

@@ -30,7 +30,7 @@ export function PaginaPortaria() {
       <section className={styles.balcao}>
         <header>
           <h1 className={styles.titulo}>Quem está no portão?</h1>
-          <p className={styles.subtitulo}>Digite o nome ou a placa. O status aparece aqui.</p>
+          <p className={styles.subtitulo}>Digite o nome ou a placa para saber se pode entrar.</p>
         </header>
 
         <form className={styles.busca} role="search" onSubmit={enviar}>
@@ -59,9 +59,9 @@ export function PaginaPortaria() {
 
       <div className={styles.listas}>
         {falhou ? (
-          <Cartao titulo="Movimento de hoje">
+          <Cartao titulo="Entradas de hoje">
             <AvisoDaLista
-              titulo="Não foi possível carregar o movimento"
+              titulo="Não foi possível carregar as entradas"
               texto="A busca e os atalhos continuam funcionando."
               acao={
                 <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>

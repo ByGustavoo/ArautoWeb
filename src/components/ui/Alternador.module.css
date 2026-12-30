@@ -17,7 +17,7 @@
   height: max(38px, var(--tap-size));
   padding-inline: 18px;
   border-radius: 7px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
@@ -63,14 +63,14 @@
     flex-basis: auto;
     gap: 6px;
     padding-inline: 8px;
-    font-size: var(--fs-base);
+    font-size: var(--fs-sm);
   }
 }
 
 @media (max-width: 359px) {
   .opcao {
     padding-inline: 5px;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-xs);
   }
 
   .opcao svg {

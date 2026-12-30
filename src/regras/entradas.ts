@@ -33,9 +33,9 @@ export function resumirEntradas(entradas: RegistroDeEntradaResponseDTO[]): strin
   const negadas = contar('NEGADA');
   const anuladas = contar('ANULADA');
   return new Intl.ListFormat('pt-BR').format([
-    feitas === 0 ? 'Nenhuma entrada' : `${feitas} ${feitas === 1 ? 'entrada' : 'entradas'}`,
-    ...(negadas ? [`${negadas} ${negadas === 1 ? 'negada' : 'negadas'}`] : []),
-    ...(anuladas ? [`${anuladas} ${anuladas === 1 ? 'anulada' : 'anuladas'}`] : []),
+    feitas === 0 ? 'Ninguém entrou' : `${feitas} ${feitas === 1 ? 'pessoa entrou' : 'pessoas entraram'}`,
+    ...(negadas ? [`${negadas} ${negadas === 1 ? 'foi barrada' : 'foram barradas'}`] : []),
+    ...(anuladas ? [`${anuladas} ${anuladas === 1 ? 'foi registrada' : 'foram registradas'} por engano`] : []),
   ]);
 }
 
@@ -47,6 +47,11 @@ export function descreverTipo({ tipo, empresa }: Pick<RegistroDeEntradaResponseD
 export function nomearDiaDasEntradas(dia: string, hoje: string): string {
   const relativo = ['Hoje', 'Ontem'][diasEntre(dia, hoje)];
   return relativo ? `${relativo}, ${formatarDiaMes(dia)}` : formatarDiaCurto(dia);
+}
+
+export function nomearEntradasDoDia(dia: string, hoje: string): string {
+  const relativo = ['hoje', 'ontem'][diasEntre(dia, hoje)];
+  return `Entradas de ${relativo ?? formatarDiaMes(dia)}`;
 }
 
 export function descreverQuandoAnulou(anuladaEm: string, dataHoraDaEntrada: string): string {

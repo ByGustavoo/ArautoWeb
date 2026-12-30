@@ -3,7 +3,6 @@ import {
   ArrowLeftRight,
   Building,
   Building2,
-  ChartColumn,
   DoorOpen,
   History,
   LayoutDashboard,
@@ -41,11 +40,11 @@ const SECOES: SecaoNavegacao[] = [
     ],
   },
   {
-    grupo: { rotulo: 'Movimento', icone: ArrowLeftRight, comecaAberto: true },
+    grupo: { rotulo: 'Dia a dia', icone: ArrowLeftRight, comecaAberto: true },
     itens: [
       { rotulo: 'Entradas', icone: LogIn, destino: caminhos.entradas },
       { rotulo: 'Encomendas', icone: Package, destino: caminhos.encomendas, contagem: 'encomendasPendentes' },
-      { rotulo: 'Passagem de turno', icone: NotebookPen, destino: caminhos.passagemDeTurno, contagem: 'recadosNaoLidos' },
+      { rotulo: 'Recados da portaria', icone: NotebookPen, destino: caminhos.passagemDeTurno, contagem: 'recadosNaoLidos' },
       { rotulo: 'Autorizações e bloqueios', icone: ShieldCheck, destino: caminhos.autorizacoes },
     ],
   },
@@ -55,19 +54,19 @@ const SECOES: SecaoNavegacao[] = [
     ],
   },
   {
-    grupo: { rotulo: 'Gestão', icone: Settings2, comecaAberto: false },
+    grupo: { rotulo: 'Só do síndico', icone: Settings2, comecaAberto: false },
     itens: [
-      { rotulo: 'Relatórios', icone: ChartColumn, destino: caminhos.relatorios, soSindico: true },
-      { rotulo: 'Registro de ações', icone: History, destino: caminhos.registroDeAcoes, soSindico: true },
-      { rotulo: 'Usuários do sistema', icone: Users, destino: caminhos.usuarios, soSindico: true, contagem: 'pedidosDeSenha' },
-      { rotulo: 'Dados do condomínio', icone: Building, destino: caminhos.condominio, soSindico: true },
+      { rotulo: 'Quem fez o quê', icone: History, destino: caminhos.registroDeAcoes, soSindico: true },
+      { rotulo: 'Usuários e senhas', icone: Users, destino: caminhos.usuarios, soSindico: true, contagem: 'pedidosDeSenha' },
+      { rotulo: 'Nome do condomínio', icone: Building, destino: caminhos.condominio, soSindico: true },
     ],
   },
 ];
 
-const TELAS_FORA_DO_MENU = [
+const TELAS_FORA_DO_MENU: (TelaConhecida & { soSindico?: boolean })[] = [
   { rotulo: 'Consulta', destino: caminhos.consulta },
   { rotulo: 'Registrar entrada', destino: caminhos.registrarEntrada },
+  { rotulo: 'Relatórios', destino: caminhos.relatorios, soSindico: true },
 ];
 
 const TELAS_SEM_ATALHO = [
@@ -75,15 +74,19 @@ const TELAS_SEM_ATALHO = [
   { rotulo: 'Importar planilha', destino: caminhos.importar },
 ];
 
+function soDoPerfil<Tela extends { soSindico?: boolean }>(telas: Tela[], perfil: PerfilUsuario): Tela[] {
+  return telas.filter(({ soSindico }) => perfil === 'SINDICO' || !soSindico);
+}
+
 export function navegacaoDoPerfil(perfil: PerfilUsuario): SecaoNavegacao[] {
   return SECOES.map((secao) => ({
     ...secao,
-    itens: secao.itens.filter(({ soSindico }) => perfil === 'SINDICO' || !soSindico),
+    itens: soDoPerfil(secao.itens, perfil),
   })).filter(({ itens }) => itens.length > 0);
 }
 
 export function telasDoPerfil(perfil: PerfilUsuario): TelaConhecida[] {
-  return [...navegacaoDoPerfil(perfil).flatMap(({ itens }) => itens), ...TELAS_FORA_DO_MENU];
+  return [...navegacaoDoPerfil(perfil).flatMap(({ itens }) => itens), ...soDoPerfil(TELAS_FORA_DO_MENU, perfil)];
 }
 
 export function nomeDaTela(caminho: string): string {

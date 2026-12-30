@@ -139,7 +139,7 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
           <Abas
             rotulo="Situação das encomendas"
             abas={[
-              { valor: 'PENDENTES', rotulo: 'Pendentes', total: pendentes.length },
+              { valor: 'PENDENTES', rotulo: 'Para retirar', total: pendentes.length },
               { valor: 'RETIRADAS', rotulo: 'Retiradas' },
             ]}
             valor={aba}
@@ -157,7 +157,7 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
           className={styles.conteudo}
           id={idConteudo}
           role="tabpanel"
-          aria-label={emRetiradas ? 'Retiradas' : 'Pendentes'}
+          aria-label={emRetiradas ? 'Retiradas' : 'Para retirar'}
         >
           {emRetiradas ? (
             <ListaDeRetiradas

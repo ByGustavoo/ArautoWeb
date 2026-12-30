@@ -6,7 +6,7 @@
   padding-inline: 15px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   transition:
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out);

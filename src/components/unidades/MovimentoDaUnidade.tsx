@@ -20,7 +20,7 @@ const FILTROS: { valor: FiltroDoMovimento; rotulo: string }[] = [
   { valor: 'ENCOMENDAS', rotulo: 'Encomendas' },
 ];
 
-const TITULO = 'Movimento da unidade';
+const TITULO = 'Entradas e encomendas';
 const LINHAS_CARREGANDO = 9;
 
 const ICONES = { ENTRADA: LogIn, NEGADA: Ban, CHEGADA: PackagePlus, RETIRADA: PackageCheck };

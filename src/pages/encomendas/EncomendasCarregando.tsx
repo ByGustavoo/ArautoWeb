@@ -11,7 +11,7 @@ import type { PainelAberto } from './paineis';
 import styles from './PaginaEncomendas.module.css';
 
 const ABAS = [
-  { valor: 'PENDENTES', rotulo: 'Pendentes', total: <Osso largura={16} /> },
+  { valor: 'PENDENTES', rotulo: 'Para retirar', total: <Osso largura={16} /> },
   { valor: 'RETIRADAS', rotulo: 'Retiradas' },
 ];
 

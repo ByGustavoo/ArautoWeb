@@ -17,13 +17,13 @@ function contarVisitas(visitas: VisitaResponseDTO[]): string {
   const feitas = visitas.length - negadas;
   const partes = [
     feitas > 0 ? `${feitas} ${feitas === 1 ? 'visita' : 'visitas'}` : null,
-    negadas > 0 ? `${negadas} ${negadas === 1 ? 'entrada negada' : 'entradas negadas'}` : null,
+    negadas > 0 ? `${negadas} ${negadas === 1 ? 'vez' : 'vezes'} sem entrar` : null,
   ];
   return partes.filter(Boolean).join(' e ') || 'Nenhuma visita';
 }
 
 function descreverVisita({ negada, tipo, morador }: VisitaResponseDTO): string {
-  if (negada) return 'Entrada negada';
+  if (negada) return 'Não entrou';
   if (!morador) return tipo === 'ENTREGADOR' ? 'Entrega' : 'Visita';
   return tipo === 'ENTREGADOR' ? `Entrega para ${morador}` : `Visitou ${morador}`;
 }
@@ -56,7 +56,7 @@ export function HistoricoDeVisitas({ pessoa, className }: { pessoa: PessoaConsul
                 <strong className={juntarClasses(visita.negada && styles.negada)}>
                   {moradia ? [visita.nome, visita.empresa].filter(Boolean).join(', ') : descreverVisita(visita)}
                 </strong>
-                <span>{moradia && visita.negada ? 'Entrada negada' : `Porteiro: ${visita.porteiro}`}</span>
+                <span>{moradia && visita.negada ? 'Não entrou' : `Porteiro: ${visita.porteiro}`}</span>
               </div>
               {visita.unidade && !moradia ? <span className={styles.unidade}>{formatarUnidade(visita.unidade)}</span> : null}
             </li>

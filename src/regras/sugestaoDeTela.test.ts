@@ -15,12 +15,13 @@ describe('sugerirTela', () => {
 
   it('reconhece o último trecho de um endereço que mudou de lugar', () => {
     expect(sugerir('/consulta')).toBe('Consulta');
-    expect(sugerir('/gestao/usuarios')).toBe('Usuários do sistema');
+    expect(sugerir('/gestao/usuarios')).toBe('Usuários e senhas');
   });
 
   it('não sugere ao porteiro uma tela que só o síndico abre', () => {
     expect(sugerir('/dashbord')).toBe('Dashboard');
     expect(sugerir('/dashbord', 'PORTEIRO')).toBeNull();
+    expect(sugerir('/relatorios', 'PORTEIRO')).toBeNull();
   });
 
   it('não sugere nada quando nenhuma tela é parecida', () => {

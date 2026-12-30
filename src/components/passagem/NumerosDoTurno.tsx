@@ -12,7 +12,7 @@ export function NumerosDoTurno({
 }: NumerosDoTurnoResponseDTO) {
   const numeros = [
     { total: entradas, rotulo: entradas === 1 ? 'entrada' : 'entradas' },
-    { total: entradasNegadas, rotulo: entradasNegadas === 1 ? 'entrada negada' : 'entradas negadas' },
+    { total: entradasNegadas, rotulo: entradasNegadas === 1 ? 'pessoa barrada' : 'pessoas barradas' },
     { total: encomendasQueChegaram, rotulo: encomendasQueChegaram === 1 ? 'encomenda chegou' : 'encomendas chegaram' },
     { total: encomendasRetiradas, rotulo: encomendasRetiradas === 1 ? 'encomenda retirada' : 'encomendas retiradas' },
   ];

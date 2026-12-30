@@ -96,7 +96,7 @@
   }
 
   .busca {
-    flex-basis: 186px;
+    flex-basis: 210px;
   }
 }
 
@@ -106,7 +106,7 @@
   }
 
   .busca {
-    flex: 1 0 186px;
+    flex: 1 0 210px;
   }
 }
 

@@ -12,8 +12,8 @@ import { formatarUnidade } from '@/utils/formatarUnidade';
 import { variar } from '@/utils/variar';
 import styles from './PendenciasDaPortaria.module.css';
 
-const TITULO_DOS_RECADOS = 'Recados em aberto';
-const TITULO_DAS_ENCOMENDAS = 'Encomendas mais antigas';
+const TITULO_DOS_RECADOS = 'Recados para você';
+const TITULO_DAS_ENCOMENDAS = 'Encomendas esperando';
 const RECADOS_VISIVEIS = 3;
 const ENCOMENDAS_CARREGANDO = 4;
 
@@ -27,7 +27,7 @@ export function PendenciasDaPortaria({ recados, encomendas }: PendenciasDaPortar
     <div className={styles.pendencias}>
       <Bloco
         titulo={TITULO_DOS_RECADOS}
-        vazio={recados.length === 0 ? 'Nenhum recado em aberto.' : null}
+        vazio={recados.length === 0 ? 'Nenhum recado agora.' : null}
         ligacao={
           recados.length > RECADOS_VISIVEIS ? (
             <Link to={caminhos.passagemDeTurno}>Ver os {recados.length}</Link>
@@ -51,7 +51,7 @@ export function PendenciasDaPortaria({ recados, encomendas }: PendenciasDaPortar
 
       <Bloco
         titulo={TITULO_DAS_ENCOMENDAS}
-        vazio={encomendas.length === 0 ? 'Nenhuma encomenda pendente.' : null}
+        vazio={encomendas.length === 0 ? 'Nenhuma encomenda para retirar.' : null}
         ligacao={
           encomendas.length > 1 ? <Link to={caminhos.encomendas}>Ver as {encomendas.length}</Link> : null
         }

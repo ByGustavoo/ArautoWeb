@@ -15,7 +15,7 @@ import styles from './ListasDaPortaria.module.css';
 const LINHAS_CARREGANDO = 4;
 
 function resumir(aguardando: number, entraram: number): string {
-  return `${aguardando} aguardando, ${entraram} já ${entraram === 1 ? 'entrou' : 'entraram'}`;
+  return `${aguardando} ${aguardando === 1 ? 'vai' : 'vão'} chegar, ${entraram} já ${entraram === 1 ? 'entrou' : 'entraram'}`;
 }
 
 export function AutorizadosDeHoje({ autorizacoes }: { autorizacoes: AutorizacaoResponseDTO[] | undefined }) {
@@ -24,7 +24,7 @@ export function AutorizadosDeHoje({ autorizacoes }: { autorizacoes: AutorizacaoR
 
   return (
     <Cartao
-      titulo="Autorizados para hoje"
+      titulo="Esperados hoje"
       complemento={
         autorizacoes?.length && aguardando
           ? resumir(aguardando.length, autorizacoes.length - aguardando.length)
@@ -36,7 +36,7 @@ export function AutorizadosDeHoje({ autorizacoes }: { autorizacoes: AutorizacaoR
       {!aguardando ? <LinhasCarregando /> : null}
       {aguardando?.length === 0 ? (
         <AvisoDaLista
-          titulo={autorizacoes?.length ? 'Todos os autorizados já entraram' : 'Ninguém autorizado para hoje'}
+          titulo={autorizacoes?.length ? 'Todos os esperados já entraram' : 'Ninguém é esperado hoje'}
           texto="Quando um morador avisar de uma visita, ela aparece aqui."
         />
       ) : null}
@@ -57,7 +57,7 @@ export function AutorizadosDeHoje({ autorizacoes }: { autorizacoes: AutorizacaoR
                 aria-label={`Registrar a entrada de ${nome}`}
                 onClick={() => navegar(caminhoDoRegistroAutorizado(id))}
               >
-                Registrar
+                Chegou
               </Botao>
             </li>
           ))}

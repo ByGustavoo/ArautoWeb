@@ -10,7 +10,7 @@ it('mostra ao porteiro só o que ele pode abrir', () => {
     'Portaria',
     'Entradas',
     'Encomendas',
-    'Passagem de turno',
+    'Recados da portaria',
     'Autorizações e bloqueios',
     'Unidades e moradores',
   ]);
@@ -21,9 +21,10 @@ it('põe o nome mais curto antes do mais longo em cada parte do menu', () => {
   expect(partes).toEqual(partes.map((tamanhos) => [...tamanhos].sort((a, b) => a - b)));
 });
 
-it('mostra tudo ao síndico, menos a importação, que espera a Etapa 3', () => {
-  expect(rotulos('SINDICO')).toHaveLength(11);
+it('mostra ao síndico as telas dele, sem a importação e sem Relatórios, que abre pelo Dashboard', () => {
+  expect(rotulos('SINDICO')).toHaveLength(10);
   expect(rotulos('SINDICO')).not.toContain('Importar planilha');
+  expect(rotulos('SINDICO')).not.toContain('Relatórios');
 });
 
 it('sabe o nome de toda tela que abre dentro do sistema', () => {

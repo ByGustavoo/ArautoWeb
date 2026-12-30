@@ -52,7 +52,7 @@
 }
 
 .nome {
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 500;
 }
 
@@ -197,7 +197,7 @@
 
 .identificacao p {
   margin-top: 6px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   color: var(--text-muted);
 }
 
@@ -262,7 +262,7 @@
 
   .unidade {
     width: 72px;
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
   }
 
   .quemRetirou {

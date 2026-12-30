@@ -2,7 +2,6 @@ import type { LucideIcon } from 'lucide-react';
 import { Bike, PackageCheck, PackagePlus, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useResumo } from '@/providers/ProvedorResumo';
-import { DIAS_PARA_DESTACAR_ENCOMENDA } from '@/regras/encomendas';
 import { caminhoDasEncomendas, caminhoDoRegistro } from '@/routes/caminhos';
 import styles from './AtalhosDaPortaria.module.css';
 
@@ -14,32 +13,30 @@ interface Atalho {
 }
 
 export function AtalhosDaPortaria() {
-  const resumo = useResumo();
-  const pendentes = resumo?.encomendasPendentes;
-  const paradas = resumo?.encomendasParadas.length;
+  const paraRetirar = useResumo()?.encomendasPendentes;
 
   const atalhos: Atalho[] = [
     {
-      titulo: 'Registrar visitante',
-      detalhe: 'Nome e unidade',
+      titulo: 'Visitante chegou',
+      detalhe: 'Vai entrar no condomínio',
       icone: UserPlus,
       destino: caminhoDoRegistro('VISITANTE'),
     },
     {
-      titulo: 'Registrar entregador',
-      detalhe: 'Empresa ou aplicativo',
+      titulo: 'Entregador vai entrar',
+      detalhe: 'Leva até a porta',
       icone: Bike,
       destino: caminhoDoRegistro('ENTREGADOR'),
     },
     {
-      titulo: 'Chegou encomenda',
-      detalhe: pendentes ? `${pendentes} ${pendentes === 1 ? 'pendente' : 'pendentes'}` : 'Registrar chegada',
+      titulo: 'Encomenda chegou',
+      detalhe: 'Fica guardada na portaria',
       icone: PackagePlus,
       destino: caminhoDasEncomendas('chegada'),
     },
     {
-      titulo: 'Entregar encomenda',
-      detalhe: paradas ? `${paradas} há ${DIAS_PARA_DESTACAR_ENCOMENDA} dias ou mais` : 'Registrar retirada',
+      titulo: 'Morador veio buscar',
+      detalhe: paraRetirar ? `${paraRetirar} para retirar` : 'Entregar uma encomenda',
       icone: PackageCheck,
       destino: caminhoDasEncomendas('entrega'),
     },

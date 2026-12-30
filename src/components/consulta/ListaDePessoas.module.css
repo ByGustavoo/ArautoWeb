@@ -69,7 +69,7 @@
 }
 
 .nome {
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 500;
 }
 

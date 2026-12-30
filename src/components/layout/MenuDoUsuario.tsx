@@ -107,11 +107,11 @@ function SeuTurno({ turno, resumo, aoPassar }: SeuTurnoProps) {
       <ul className={styles.pendencias}>
         <li>
           <Package size={16} strokeWidth={2} aria-hidden="true" />
-          {contar(resumo.encomendasPendentes, 'encomenda pendente', 'encomendas pendentes')}
+          {contar(resumo.encomendasPendentes, 'encomenda para retirar', 'encomendas para retirar')}
         </li>
         <li>
           <NotebookPen size={16} strokeWidth={2} aria-hidden="true" />
-          {contar(resumo.recadosEmAberto, 'recado em aberto', 'recados em aberto')}
+          {contar(resumo.recadosEmAberto, 'recado para resolver', 'recados para resolver')}
         </li>
       </ul>
       <Botao larguraTotal onClick={aoPassar}>

@@ -200,7 +200,7 @@ export function FichaDoUsuario({
           <UserX size={22} strokeWidth={2} aria-hidden="true" />
           <div className={styles.textoDaFaixa}>
             <strong>Desativar {usuario.nome}?</strong>
-            <p>O acesso termina na hora. O que {nome} fez continua no Registro de ações.</p>
+            <p>O acesso termina na hora. O que {nome} fez continua em Quem fez o quê.</p>
             {saidaAoDesativar ? <p className={styles.destaque}>{saidaAoDesativar}</p> : null}
           </div>
           <div className={styles.botoes}>

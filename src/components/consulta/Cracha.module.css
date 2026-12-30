@@ -91,7 +91,7 @@
 
 .papel {
   margin-top: 6px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   color: var(--text-muted);
 }
 
@@ -120,7 +120,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding-block: 11px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
 }
 
 .dados > div + div {
@@ -189,7 +189,7 @@
 
 .liberacao legend {
   padding: 0 0 var(--space-2);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 500;
 }
 
@@ -208,7 +208,7 @@
   padding-inline: 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),

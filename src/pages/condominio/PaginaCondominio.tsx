@@ -28,14 +28,14 @@ import styles from './PaginaCondominio.module.css';
 
 type Resultado = 'SALVO' | 'NADA_MUDOU' | null;
 
-const TITULO_DO_FORMULARIO = 'Nome do condomínio';
+const TITULO_DO_FORMULARIO = 'Mudar o nome';
 const TITULO_DA_PREVIA = 'Como vai ficar';
 const SALVAR = 'Salvar nome';
 
 const naoMudar = () => undefined;
 
 export function PaginaCondominio() {
-  useTituloDaAba('Dados do condomínio');
+  useTituloDaAba('Nome do condomínio');
   const { atualizar: atualizarMenu } = useEstadoDoCondominio();
   const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscarCondominio, { comEsqueleto: true });
   const atualizarTudo = async () => {
@@ -45,8 +45,8 @@ export function PaginaCondominio() {
   return (
     <div className={styles.tela}>
       <header className={styles.topo}>
-        <h1>Dados do condomínio</h1>
-        <p>O nome aparece no menu e na tela de entrada</p>
+        <h1>Nome do condomínio</h1>
+        <p>Aparece no menu e na tela de entrada</p>
       </header>
       {dados ? (
         <NomeDoCondominio condominio={dados} aoAtualizar={atualizarTudo} />

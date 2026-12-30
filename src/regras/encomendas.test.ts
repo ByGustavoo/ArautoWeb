@@ -38,11 +38,11 @@ it('descreve há quanto tempo a encomenda espera', () => {
   expect([0, 1, 11].map(descreverEspera)).toEqual(['hoje', '1 dia', '11 dias']);
 });
 
-it('conta os volumes pelo tipo, ou mostra a descrição ao lado', () => {
+it('conta os pacotes pelo tipo, ou mostra a descrição ao lado', () => {
   expect(descreverVolumes({ volumes: 2, descricao: 'Caixa' })).toBe('2 caixas');
   expect(descreverVolumes({ volumes: 1, descricao: 'caixas' })).toBe('1 caixa');
-  expect(descreverVolumes({ volumes: 3, descricao: null })).toBe('3 volumes');
-  expect(descreverVolumes({ volumes: 1, descricao: 'caixa azul' })).toBe('1 volume (caixa azul)');
+  expect(descreverVolumes({ volumes: 3, descricao: null })).toBe('3 pacotes');
+  expect(descreverVolumes({ volumes: 1, descricao: 'caixa azul' })).toBe('1 pacote (caixa azul)');
 });
 
 it('diz quanto tempo a encomenda ficou na portaria', () => {

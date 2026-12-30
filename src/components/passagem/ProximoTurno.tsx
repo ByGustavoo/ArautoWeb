@@ -10,7 +10,7 @@ import { descreverFimDoTurno, descreverPendencias, primeiroNome } from '@/regras
 import type { PassagemDeTurnoResponseDTO } from '@/types/dto/passagemDeTurno';
 import styles from './Passagem.module.css';
 
-const NOTA = 'Os recados em aberto passam sozinhos para o próximo turno, até alguém marcar como resolvido.';
+const NOTA = 'Os recados que faltam resolver passam sozinhos para o próximo turno, até alguém marcar como resolvido.';
 const PENDENCIAS = [
   { icone: ListTodo, largura: 132 },
   { icone: ShieldCheck, largura: 236 },

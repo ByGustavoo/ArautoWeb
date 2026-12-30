@@ -46,7 +46,7 @@
 .texto {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -100,7 +100,7 @@
 
 .encomenda strong {
   font-family: var(--font-figure);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 600;
 }
 
@@ -134,7 +134,7 @@
   }
 
   .topo h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
   }
 
   .topo a {

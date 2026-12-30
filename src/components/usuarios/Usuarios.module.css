@@ -102,7 +102,7 @@
 
 .topo p {
   max-width: none;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   color: var(--text-muted);
 }
 
@@ -169,7 +169,7 @@
   padding: 16px 20px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   line-height: 1.45;
   color: var(--text-muted);
   cursor: pointer;
@@ -324,7 +324,7 @@
 .textoDaFaixa {
   flex: 1;
   min-width: 0;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
 }
 
 .textoDaFaixa > strong {

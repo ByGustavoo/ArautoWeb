@@ -29,7 +29,7 @@ export function ListaDePendentes({ encomendas, busca, idEscolhida, aoEscolher }:
         texto="Confira a unidade, o nome ou a transportadora."
       />
     ) : (
-      <AvisoDaLista titulo="Nenhuma encomenda pendente" texto="Quando uma chegar, ela aparece aqui." />
+      <AvisoDaLista titulo="Nenhuma encomenda para retirar" texto="Quando uma chegar, ela aparece aqui." />
     );
   }
 

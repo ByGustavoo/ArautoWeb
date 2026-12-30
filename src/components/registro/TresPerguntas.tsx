@@ -44,7 +44,7 @@ interface TresPerguntasProps {
   aoRegistrarOutra: () => void;
 }
 
-export const PERGUNTAS = ['Quem é?', 'Para onde vai?', 'Quem liberou?'] as const;
+export const PERGUNTAS = ['Quem é?', 'Para onde vai?', 'Quem deixou entrar?'] as const;
 
 const EMPRESAS = ['iFood', 'Rappi', 'Mercado Livre', 'Amazon', 'Correios'];
 const ORDEM_DOS_CAMPOS = ['nome', 'placa', 'documento', 'unidade'] as const;
@@ -233,7 +233,7 @@ export function TresPerguntas({
       <Passo
         ref={passoDeQuemLiberou}
         numero={3}
-        titulo={registro ? 'Registro feito' : negando ? 'Entrada negada' : PERGUNTAS[2]}
+        titulo={registro ? 'Registro feito' : negando ? 'Não pode entrar' : PERGUNTAS[2]}
         dica={
           registro
             ? 'Já está no histórico'
@@ -263,7 +263,7 @@ export function TresPerguntas({
             {destino ? (
               <EscolhaDePessoa
                 rotulo={PERGUNTAS[2]}
-                rotuloDaOutra="Nome de quem liberou"
+                rotuloDaOutra="Nome de quem deixou entrar"
                 pessoas={destino.moradores.map(({ nome, titular }) => ({
                   nome,
                   detalhe: titular ? 'Titular' : 'Mora na unidade',
@@ -289,7 +289,7 @@ export function TresPerguntas({
                   if (cadastroCompleto()) setNegando(true);
                 }}
               >
-                Entrada negada
+                Não pode entrar
               </Botao>
             </div>
           </>

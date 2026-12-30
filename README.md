@@ -45,15 +45,15 @@
 | Entradas | Porteiro e síndico | Construída |
 | Encomendas | Porteiro e síndico | Construída |
 | Autorizações e bloqueios | Porteiro e síndico | Construída |
-| Passagem de turno | Porteiro e síndico | Construída |
+| Recados da portaria | Porteiro e síndico | Construída |
 | Unidades e moradores | Porteiro e síndico | Construída |
 | Página da unidade | Porteiro e síndico | Construída |
 | Dashboard | Só síndico | Construída |
 | Importar planilha | Só síndico | Construída, fora do menu até a Etapa 3 |
-| Relatórios | Só síndico | Construída |
-| Registro de ações | Só síndico | Construída |
-| Usuários do sistema | Só síndico | Construída |
-| Dados do condomínio | Só síndico | Construída |
+| Relatórios | Só síndico | Construída, abre pelo Dashboard |
+| Quem fez o quê | Só síndico | Construída |
+| Usuários e senhas | Só síndico | Construída |
+| Nome do condomínio | Só síndico | Construída |
 | Página não encontrada (404) | Todos | Construída |
 | Falha geral | Todos | Construída |
 
@@ -85,11 +85,11 @@
 
 * **Quem está no portão:** campo de busca por nome ou placa, que leva à Consulta.
 
-* **Atalhos:** registrar visitante, registrar entregador, chegada e entrega de encomenda.
+* **Atalhos:** falam do que aconteceu no portão: visitante chegou, entregador vai entrar, encomenda chegou e morador veio buscar.
 
-* **Pendências:** recados em aberto e encomendas mais antigas, com o ramal da unidade.
+* **Pendências:** os recados para resolver e as encomendas que esperam há mais tempo, com o ramal da unidade.
 
-* **Autorizados para hoje:** quem é esperado, a unidade e a validade da autorização.
+* **Esperados hoje:** quem é esperado, a unidade e a validade da autorização.
 
 * **Últimas entradas:** hora, nome, tipo, placa e unidade.
 
@@ -99,15 +99,15 @@
 
 * **Nomes parecidos:** a lista mostra quem tem nome próximo, com unidade e placa, para não confundir as pessoas.
 
-* **Confirmar com o morador:** ramal grande e a marcação de quem liberou, obrigatória para registrar.
+* **Confirmar com o morador:** ramal grande e a marcação de quem deixou entrar, obrigatória para registrar.
 
 * **Cadastro rápido:** pessoa nova com nome e unidade; placa e documento são opcionais, e uma placa bloqueada impede o registro.
 
-* **Histórico de visitas:** quando veio, quem visitou e qual porteiro atendeu, com as entradas negadas em vermelho.
+* **Histórico de visitas:** quando veio, quem visitou e qual porteiro atendeu, com as vezes em que a pessoa não entrou em vermelho.
 
 🔹 **Registrar entrada**
 
-* **Três perguntas:** quem é, para onde vai e quem liberou, lado a lado, para visitante ou entregador.
+* **Três perguntas:** quem é, para onde vai e quem deixou entrar, lado a lado, para visitante ou entregador.
 
 * **Quem já veio:** ao digitar o nome completo, a placa, o documento, a empresa e a última unidade vêm preenchidos.
 
@@ -117,21 +117,21 @@
 
 🔹 **Entradas**
 
-* **Lista do dia:** hora, nome, tipo, placa, unidade e quem liberou, com os totais no título e um calendário para abrir qualquer um dos últimos 30 dias.
+* **Lista do dia:** hora, nome, tipo, placa, unidade e quem deixou entrar, com os totais no título e um calendário para abrir qualquer um dos últimos 30 dias.
 
-* **Filtros e busca:** todas, visitantes, entregadores e outras, que reúne as negadas e as anuladas, mais a busca por nome ou placa.
+* **Filtros e busca:** todas, visitantes, entregadores e quem não entrou, que reúne as pessoas barradas e as entradas registradas por engano, mais a busca por nome ou placa.
 
-* **Ficha da entrada:** placa, unidade, quem liberou, autorização e porteiro. A negada mostra o motivo, e a anulada, quem anulou e quando.
+* **Ficha da entrada:** placa, unidade, quem deixou entrar, autorização e porteiro que registrou. A de quem não entrou mostra o motivo, e a anulada, quem anulou e quando.
 
 * **Anular:** o porteiro tem 10 minutos para anular a própria entrada; depois, só o síndico. A anulada continua na lista, riscada, e sai dos totais.
 
 🔹 **Encomendas**
 
-* **Pendentes:** as mais antigas primeiro, com destaque a partir de 7 dias e busca por unidade, nome ou transportadora.
+* **Para retirar:** as mais antigas primeiro, com destaque a partir de 7 dias e busca por unidade, nome ou transportadora.
 
 * **Entregar:** o que é, o ciclo da encomenda, com chegada, quem recebeu e dias na portaria, e a marcação de quem está retirando, obrigatória para confirmar.
 
-* **Chegou encomenda:** unidade, destinatário, transportadora ou loja, volumes e descrição.
+* **Encomenda chegou:** unidade, para quem é, transportadora ou loja, quantos pacotes e como é o pacote.
 
 * **Retiradas:** lista por dia com quem retirou, e ao lado o ciclo completo da encomenda, com o morador que buscou marcado.
 
@@ -149,9 +149,9 @@
 
 * **Desbloquear:** só o síndico, com motivo opcional. A autorização antiga não volta a valer.
 
-🔹 **Passagem de turno**
+🔹 **Recados da portaria**
 
-* **Números do turno:** entradas, entradas negadas e encomendas que chegaram e que foram retiradas.
+* **Números do turno:** entradas, pessoas barradas e encomendas que chegaram e que foram retiradas.
 
 * **Recados:** texto e assunto obrigatórios. Marcar como resolvido risca o recado e oferece desfazer, e os resolvidos aparecem por 7 dias, com quem resolveu e quando.
 
@@ -171,7 +171,7 @@
 
 * **Cadastro:** ramal, moradores com telefone, veículos com a placa desenhada e vagas.
 
-* **Movimento:** entradas e encomendas da unidade numa linha do tempo, com filtros e atalho para entregar o que ainda está na portaria.
+* **Entradas e encomendas:** o que aconteceu na unidade numa linha do tempo, com filtros e atalho para entregar o que ainda está na portaria.
 
 * **Edição:** só o síndico adiciona, edita e remove moradores e veículos. Há sempre um titular: quando ele sai, alguém assume.
 
@@ -206,15 +206,17 @@
 
 🔹 **Relatórios**
 
+* **Onde fica:** fora do menu. Abre pelo cartão de entradas no período, no Dashboard.
+
 * **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, como no Dashboard.
 
 * **Entradas por dia:** o mesmo gráfico do Dashboard, com os números de cada dia ou, acima de 45 dias, de cada semana.
 
 * **Rankings:** as seis unidades que mais recebem visitas e encomendas, com o total de todas as unidades no canto. Só números, sem classificar morador.
 
-🔹 **Registro de ações**
+🔹 **Quem fez o quê**
 
-* **Quem fez o quê, e quando:** entradas, encomendas, autorizações, bloqueios, cadastro e turno numa tabela só, montada com o que as outras telas guardam. É só consulta: ninguém edita nem apaga.
+* **Tudo com nome e hora:** entradas, encomendas, autorizações, bloqueios, cadastro e turno numa tabela só, montada com o que as outras telas guardam. É só consulta: ninguém edita nem apaga.
 
 * **Filtros:** tipo da ação, usuário, período e busca por pessoa, placa ou unidade. Quem foi desativado continua na lista de usuários.
 
@@ -222,7 +224,7 @@
 
 * **Importação numa linha só:** a planilha importada aparece como uma ação, e as mudanças abrem num painel ao lado.
 
-🔹 **Usuários do sistema**
+🔹 **Usuários e senhas**
 
 * **Lista e ficha:** quem tem acesso, o último acesso e, ao lado, nome, usuário, perfil e turno para editar.
 
@@ -232,11 +234,11 @@
 
 * **Pedidos de senha:** quem pediu pelo Login aparece marcado na lista e no contador do menu, e a ficha oferece gerar a senha ou dispensar o pedido. O pedido some sozinho se a pessoa lembrar a senha e entrar.
 
-* **Desativar e reativar:** ninguém é excluído. A tela avisa quando a pessoa está no turno ou assume o próximo, e o que ela fez continua no Registro de ações.
+* **Desativar e reativar:** ninguém é excluído. A tela avisa quando a pessoa está no turno ou assume o próximo, e o que ela fez continua em Quem fez o quê.
 
 * **Proteção:** ninguém desativa a si mesmo nem muda o próprio perfil, então sempre há um síndico.
 
-🔹 **Dados do condomínio**
+🔹 **Nome do condomínio**
 
 * **Nome do condomínio:** aparece no menu e no Login, e só o síndico muda.
 
@@ -266,7 +268,7 @@
 
 * **Menu por perfil:** as telas de gestão só aparecem e só abrem para o síndico.
 
-* **Grupos do menu:** Movimento e Gestão abrem e fecham, e o sistema lembra a escolha de cada pessoa. Fechado, o grupo mostra a soma dos avisos das telas de dentro; com o menu recolhido, o ícone abre a lista ao lado.
+* **Grupos do menu:** Dia a dia e Só do síndico abrem e fecham, e o sistema lembra a escolha de cada pessoa. Fechado, o grupo mostra a soma dos avisos das telas de dentro; com o menu recolhido, o ícone abre a lista ao lado.
 
 <br>
 
@@ -354,9 +356,9 @@ $ npm run test
 
 * **Histórico:** há 90 dias de entradas e encomendas inventadas. As telas Entradas e Encomendas mostram os últimos 30.
 
-* **Usuários do sistema:** a tela ainda é fictícia. Quem for criado, desativado ou mudar de senha nela não muda no Login, que já é da API. O pedido de nova senha também é fictício: só chega ao síndico que entrar na mesma aba, sem recarregar.
+* **Usuários e senhas:** a tela ainda é fictícia. Quem for criado, desativado ou mudar de senha nela não muda no Login, que já é da API. O pedido de nova senha também é fictício: só chega ao síndico que entrar na mesma aba, sem recarregar.
 
-* **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas e no Registro de ações, quando for o caso, e some ao recarregar a página.
+* **Registros da sessão:** o que é registrado na Consulta, em Registrar entrada, em Encomendas e em Autorizações e bloqueios aparece nas outras telas e em Quem fez o quê, quando for o caso, e some ao recarregar a página.
 
 * **Serviços:** as telas buscam os dados por `src/services`. O de autenticação chama a API por `src/api`; os outros devolvem os DTOs com uma pequena espera, como uma API faria.
 

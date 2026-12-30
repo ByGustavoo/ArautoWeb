@@ -14,8 +14,9 @@
 }
 
 .topo > div > p {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: var(--fs-base);
+  line-height: var(--lh-snug);
   color: var(--text-muted);
 }
 

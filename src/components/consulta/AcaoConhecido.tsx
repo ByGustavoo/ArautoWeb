@@ -56,7 +56,7 @@ export function AcaoConhecido({ pessoa, aoRegistrar }: AcaoConhecidoProps) {
           Registrar entrada
         </Botao>
         <Botao variante="secondary" tamanho="lg" icone={X} onClick={() => setNegando(true)}>
-          Entrada negada
+          Não pode entrar
         </Botao>
       </div>
     </div>

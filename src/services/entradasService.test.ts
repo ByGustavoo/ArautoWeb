@@ -10,7 +10,7 @@ const marcos = { id: IDS_FICTICIOS.marcos, nome: 'Marcos Ribeiro', usuario: 'mar
 
 it('traz os números combinados de hoje e dos últimos 30 dias', async () => {
   const { entradas, primeiroDia } = await buscarEntradasDoDia('2026-12-26');
-  expect(resumirEntradas(entradas)).toBe('23 entradas, 1 negada e 1 anulada');
+  expect(resumirEntradas(entradas)).toBe('23 pessoas entraram, 1 foi barrada e 1 foi registrada por engano');
   expect(entradas[0]).toMatchObject({ nome: 'Rafael Nogueira', liberadoPor: 'Renata Dias', autorizacao: { id: 5 } });
 
   const noPeriodo = MOVIMENTO.filter(({ dataHora }) => dataHora.slice(0, 10) >= primeiroDia);

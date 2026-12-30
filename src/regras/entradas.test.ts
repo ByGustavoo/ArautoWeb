@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
-import { descreverQuandoAnulou, filtrarEntradas, nomearDiaDasEntradas, resumirEntradas, situacaoDaAnulacao } from './entradas';
+import { descreverQuandoAnulou, filtrarEntradas, nomearDiaDasEntradas, nomearEntradasDoDia, resumirEntradas, situacaoDaAnulacao } from './entradas';
 
 const AGORA = '2026-12-26T14:32';
 const criar = (dados: Partial<RegistroDeEntradaResponseDTO>) =>
@@ -21,7 +21,7 @@ const ENTRADAS = [
   criar({ nome: 'Lívia Duarte', situacao: 'ANULADA', placa: null }),
 ];
 
-it('separa por tipo e deixa negadas e anuladas em Outras', () => {
+it('separa por tipo e deixa negadas e anuladas em Não entraram', () => {
   const nomes = (filtro: Parameters<typeof filtrarEntradas>[1], busca?: string) =>
     filtrarEntradas(ENTRADAS, filtro, busca).map(({ nome }) => nome);
   expect(nomes('TODAS')).toHaveLength(4);
@@ -34,9 +34,9 @@ it('separa por tipo e deixa negadas e anuladas em Outras', () => {
 });
 
 it('resume o dia no título', () => {
-  expect(resumirEntradas(ENTRADAS)).toBe('2 entradas, 1 negada e 1 anulada');
-  expect(resumirEntradas(ENTRADAS.slice(0, 1))).toBe('1 entrada');
-  expect(resumirEntradas([])).toBe('Nenhuma entrada');
+  expect(resumirEntradas(ENTRADAS)).toBe('2 pessoas entraram, 1 foi barrada e 1 foi registrada por engano');
+  expect(resumirEntradas(ENTRADAS.slice(0, 1))).toBe('1 pessoa entrou');
+  expect(resumirEntradas([])).toBe('Ninguém entrou');
 });
 
 it('nomeia o dia escolhido', () => {
@@ -69,4 +69,10 @@ it('deixa o porteiro anular a própria entrada por 10 minutos, e o síndico semp
   expect(pode(AGORA, joana)).toBe(false);
   expect(pode('2026-12-20T08:00', helena)).toBe(true);
   expect(pode(AGORA, helena, 'NEGADA')).toBe(false);
+});
+
+it('diz no título de que dia é a lista', () => {
+  expect(nomearEntradasDoDia('2026-12-26', '2026-12-26')).toBe('Entradas de hoje');
+  expect(nomearEntradasDoDia('2026-12-25', '2026-12-26')).toBe('Entradas de ontem');
+  expect(nomearEntradasDoDia('2026-12-20', '2026-12-26')).toBe('Entradas de 20/12');
 });

@@ -24,7 +24,7 @@ export function EntradaNegada({ enviando, aoNegar, aoVoltar, semTitulo = !aoVolt
 
   return (
     <form className={juntarClasses(styles.acao, semTitulo && styles.acaoInterna)} onSubmit={enviar}>
-      {semTitulo ? null : <h2>Entrada negada</h2>}
+      {semTitulo ? null : <h2>Não pode entrar</h2>}
       <CampoTexto
         rotulo="O que aconteceu agora"
         opcional
@@ -37,7 +37,7 @@ export function EntradaNegada({ enviando, aoNegar, aoVoltar, semTitulo = !aoVolt
       />
       <div className={styles.botoes}>
         <Botao type="submit" variante="danger" tamanho="lg" icone={Ban} carregando={enviando}>
-          Registrar entrada negada
+          Registrar que não entrou
         </Botao>
         {aoVoltar ? (
           <Botao variante="secondary" tamanho="lg" onClick={aoVoltar}>

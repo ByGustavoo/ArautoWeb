@@ -110,7 +110,7 @@
 .nome {
   max-width: 400px;
   margin-bottom: 8px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   text-align: center;
   color: var(--text-muted);
   overflow-wrap: anywhere;

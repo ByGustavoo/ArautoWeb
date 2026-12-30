@@ -10,7 +10,7 @@ export function SeloDaEntrada({ situacao }: { situacao: SituacaoDaEntrada }) {
   return (
     <span className={juntarClasses(styles.selo, negada && styles.seloNegada)}>
       <Icone size={14} strokeWidth={2} aria-hidden="true" />
-      {negada ? 'Entrada negada' : 'Anulada'}
+      {negada ? 'Não entrou' : 'Por engano'}
     </span>
   );
 }

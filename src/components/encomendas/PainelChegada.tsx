@@ -82,7 +82,7 @@ export function PainelChegada({ unidades, aoChegar }: PainelChegadaProps) {
       />
       <Seletor
         id={`${prefixo}-destinatario`}
-        rotulo="Destinatário"
+        rotulo="Para quem é"
         opcoes={[
           ...(destino?.moradores ?? []).map(({ nome, titular }) => ({
             valor: nome,
@@ -115,14 +115,14 @@ export function PainelChegada({ unidades, aoChegar }: PainelChegadaProps) {
         aoMudar={(transportadora) => mudar({ transportadora })}
       />
       <Contador
-        rotulo="Volumes"
+        rotulo="Quantos pacotes"
         valor={formulario.volumes}
         minimo={1}
         maximo={VOLUMES_MAXIMOS}
         aoMudar={(volumes) => mudar({ volumes })}
       />
       <CampoTexto
-        rotulo="Descrição"
+        rotulo="Como é o pacote"
         opcional
         placeholder="Caixa, envelope, cor"
         maxLength={TAMANHO_MAXIMO_DA_DESCRICAO}

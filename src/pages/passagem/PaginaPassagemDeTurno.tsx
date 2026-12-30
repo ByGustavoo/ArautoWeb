@@ -27,7 +27,7 @@ import {
 import type { EscreverRecadoRequestDTO, PassagemDeTurnoResponseDTO } from '@/types/dto/passagemDeTurno';
 import styles from './PaginaPassagemDeTurno.module.css';
 
-const TITULO = 'Passagem de turno';
+const TITULO = 'Recados da portaria';
 
 export function PaginaPassagemDeTurno() {
   useTituloDaAba(TITULO);
@@ -68,7 +68,7 @@ function PassagemCarregando() {
         <section className={styles.cartao}>
           <header className={styles.topo}>
             <h2>
-              Em aberto <Osso largura="1ch" />
+              Para resolver <Osso largura="1ch" />
             </h2>
             <button type="button" className={styles.verResolvidos}>
               Ver resolvidos
@@ -148,7 +148,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
         setResolvidosAgora((atuais) => atuais.filter((outro) => outro !== id));
         requestAnimationFrame(() => document.getElementById(idDaCaixa(id))?.focus());
       }
-      setAnuncio(reabrir ? 'O recado voltou para os que estão em aberto.' : 'Recado marcado como resolvido.');
+      setAnuncio(reabrir ? 'O recado voltou para a lista dos que faltam resolver.' : 'Recado marcado como resolvido.');
     } catch {
       setFalhouAoMudar(true);
     } finally {
@@ -185,7 +185,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
         <section className={styles.cartao} aria-labelledby="titulo-dos-recados">
           <header className={styles.topo}>
             <h2 id="titulo-dos-recados">
-              Em aberto <span>{emAberto.length}</span>
+              Para resolver <span>{emAberto.length}</span>
             </h2>
             <button
               type="button"
@@ -204,7 +204,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
             ) : null}
             {daLista.length > 0 ? (
               <ListaDeRecados
-                rotulo="Recados em aberto"
+                rotulo="Recados para resolver"
                 recados={daLista}
                 mudando={mudando}
                 resolvidosAgora={resolvidosAgora}
@@ -212,7 +212,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
                 aoAlternar={alternar}
               />
             ) : (
-              <AvisoDaLista titulo="Nenhum recado em aberto" texto="O que você escrever aqui passa para o próximo turno." />
+              <AvisoDaLista titulo="Nenhum recado para resolver" texto="O que você escrever aqui passa para o próximo turno." />
             )}
             {vendoResolvidos ? (
               <>

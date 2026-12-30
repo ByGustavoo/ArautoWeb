@@ -1,7 +1,7 @@
 .tabela {
   --colunas: 150px minmax(158px, 1.2fr) minmax(0, 2.6fr) 90px 110px 76px;
 
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
 }
 
 .tabela[data-com-painel] {
@@ -72,7 +72,7 @@
 
 .unidade {
   font-family: var(--font-figure);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -170,7 +170,7 @@
 
 .mudancas strong {
   display: block;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 500;
 }
 

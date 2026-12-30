@@ -48,10 +48,10 @@ export function DetalheDaEntrada({ entrada, aoAnular }: DetalheDaEntradaProps) {
     ...(negada
       ? []
       : [
-          ['Quem liberou', liberadoPor ?? 'Não informado'],
+          ['Quem deixou entrar', liberadoPor ?? 'Não informado'],
           ['Autorização', descreverAutorizacao(entrada)],
         ]),
-    ['Porteiro', porteiro],
+    ['Porteiro que registrou', porteiro],
   ];
 
   const anular = async () => {
@@ -74,7 +74,7 @@ export function DetalheDaEntrada({ entrada, aoAnular }: DetalheDaEntradaProps) {
         {placa ? <PlacaDesenhada pequena>{placa}</PlacaDesenhada> : null}
       </header>
       {negada ? (
-        <Aviso tom="negativo" compacto icone={Ban} titulo="Entrada negada">
+        <Aviso tom="negativo" compacto icone={Ban} titulo="Não entrou">
           {motivo ? motivo.replace(/[^.!?]$/, '$&.') : null}
         </Aviso>
       ) : null}

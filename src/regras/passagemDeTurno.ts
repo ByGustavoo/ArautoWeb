@@ -68,7 +68,7 @@ export function descreverPendencias({
 }: Pendencias): { recados: string; autorizados: string; encomendas: string } {
   const paradas = encomendasParadas > 0 ? `, ${encomendasParadas} há 7 dias ou mais` : '';
   return {
-    recados: escolher(emAberto.length, 'Nenhum recado em aberto', 'recado em aberto', 'recados em aberto'),
+    recados: escolher(emAberto.length, 'Nenhum recado para resolver', 'recado para resolver', 'recados para resolver'),
     autorizados: escolher(
       autorizadosPorChegar,
       'Nenhum autorizado por chegar',
@@ -76,7 +76,7 @@ export function descreverPendencias({
       'autorizados ainda não chegaram',
     ),
     encomendas:
-      escolher(encomendasPendentes, 'Nenhuma encomenda pendente', 'encomenda pendente', 'encomendas pendentes') + paradas,
+      escolher(encomendasPendentes, 'Nenhuma encomenda para retirar', 'encomenda para retirar', 'encomendas para retirar') + paradas,
   };
 }
 

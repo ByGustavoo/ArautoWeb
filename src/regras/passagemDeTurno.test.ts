@@ -48,15 +48,15 @@ it('descreve o que o próximo turno recebe', () => {
   expect(
     descreverPendencias({ emAberto: [recado], autorizadosPorChegar: 4, encomendasPendentes: 14, encomendasParadas: 3 }),
   ).toEqual({
-    recados: '1 recado em aberto',
+    recados: '1 recado para resolver',
     autorizados: '4 autorizados ainda não chegaram',
-    encomendas: '14 encomendas pendentes, 3 há 7 dias ou mais',
+    encomendas: '14 encomendas para retirar, 3 há 7 dias ou mais',
   });
   expect(
     descreverPendencias({ emAberto: [], autorizadosPorChegar: 0, encomendasPendentes: 0, encomendasParadas: 0 }),
   ).toEqual({
-    recados: 'Nenhum recado em aberto',
+    recados: 'Nenhum recado para resolver',
     autorizados: 'Nenhum autorizado por chegar',
-    encomendas: 'Nenhuma encomenda pendente',
+    encomendas: 'Nenhuma encomenda para retirar',
   });
 });

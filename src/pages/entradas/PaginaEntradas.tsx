@@ -17,7 +17,7 @@ import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { lerDiaDoEndereco } from '@/regras/calendario';
-import { filtrarEntradas, resumirEntradas } from '@/regras/entradas';
+import { filtrarEntradas, nomearEntradasDoDia, resumirEntradas } from '@/regras/entradas';
 import type { FiltroDeEntradas } from '@/regras/entradas';
 import { FILTRO_DAS_OUTRAS } from '@/routes/caminhos';
 import { buscarEntradasDoDia } from '@/services/entradasService';
@@ -27,13 +27,13 @@ import styles from './PaginaEntradas.module.css';
 
 const HOJE = AGORA_FICTICIO.slice(0, 10);
 
-const BUSCA = 'Nome ou placa';
+const BUSCA = 'Procurar nesta lista';
 
 const FILTROS: { valor: FiltroDeEntradas; rotulo: string }[] = [
   { valor: 'TODAS', rotulo: 'Todas' },
   { valor: 'VISITANTES', rotulo: 'Visitantes' },
   { valor: 'ENTREGADORES', rotulo: 'Entregadores' },
-  { valor: 'OUTRAS', rotulo: 'Outras' },
+  { valor: 'OUTRAS', rotulo: 'Não entraram' },
 ];
 
 export function PaginaEntradas() {
@@ -51,7 +51,7 @@ export function PaginaEntradas() {
     <div className={styles.tela}>
       <header className={styles.topo}>
         <div>
-          <h1>Entradas</h1>
+          <h1>{nomearEntradasDoDia(dia, HOJE)}</h1>
           <p aria-live="polite">
             {visiveis ? resumirEntradas(visiveis.entradas) : falhou ? '' : <Osso largura={210} />}
           </p>

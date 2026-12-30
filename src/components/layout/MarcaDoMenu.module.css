@@ -29,7 +29,7 @@
 .condominio {
   min-height: 1lh;
   overflow: hidden;
-  font-size: var(--fs-xs);
+  font-size: 0.75rem;
   color: var(--text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -103,7 +103,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-block: 11px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
 }
 
 .numeros > div + div {
@@ -216,7 +216,7 @@
 }
 
 .corrigida strong {
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 600;
 }
 
@@ -258,7 +258,7 @@
 .linha {
   min-height: 62px;
   padding-block: 10px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
 }
 
 .comErros .linha {

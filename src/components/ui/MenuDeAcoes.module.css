@@ -55,7 +55,7 @@
   height: max(42px, var(--tap-size));
   padding-inline: 12px;
   border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 500;
   text-align: left;
 }

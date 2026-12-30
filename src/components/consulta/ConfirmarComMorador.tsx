@@ -29,7 +29,7 @@ export function ConfirmarComMorador({ destino, escolha, aoMudar, erro }: Confirm
         <strong>{destino.ramal}</strong>
       </div>
       <fieldset className={styles.liberacao} aria-describedby={erroDoGrupo ? idErro : undefined}>
-        <legend>Quem liberou?</legend>
+        <legend>Quem deixou entrar?</legend>
         <div className={styles.opcoes}>
           {destino.moradores.map(({ nome }) => (
             <Opcao
@@ -56,7 +56,7 @@ export function ConfirmarComMorador({ destino, escolha, aoMudar, erro }: Confirm
         {escolha.outraPessoa ? (
           <CampoTexto
             className={styles.outraPessoa}
-            rotulo="Nome de quem liberou"
+            rotulo="Nome de quem deixou entrar"
             maxLength={TAMANHO_MAXIMO_DO_NOME}
             autoComplete="off"
             erro={erro ?? undefined}
