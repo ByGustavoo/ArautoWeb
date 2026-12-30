@@ -20,6 +20,18 @@
   padding: 14px 20px 12px;
 }
 
+.titulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.comEtiqueta {
+  flex: 1 1 320px;
+  column-gap: 20px;
+}
+
 .topo h2 {
   font-size: 1.0625rem;
 }

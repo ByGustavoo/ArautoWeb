@@ -27,11 +27,39 @@
   text-align: right;
 }
 
-.trilho i {
+.medida {
+  min-width: 0;
+}
+
+.medida i {
   display: block;
   height: 12px;
   border-radius: 0 4px 4px 0;
   background-color: var(--chart-visitantes);
+}
+
+.titular {
+  display: block;
+  margin-bottom: 4px;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.comTitular {
+  gap: 5px;
+  padding: 0 20px 14px;
+}
+
+.comTitular li {
+  min-height: 36px;
+}
+
+.comTitular .medida i {
+  height: 8px;
 }
 
 @media (max-width: 479px) {

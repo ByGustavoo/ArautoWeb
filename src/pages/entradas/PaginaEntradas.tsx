@@ -16,6 +16,7 @@ import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { lerDiaDoEndereco } from '@/regras/calendario';
 import { filtrarEntradas, resumirEntradas } from '@/regras/entradas';
 import type { FiltroDeEntradas } from '@/regras/entradas';
+import { FILTRO_DAS_OUTRAS } from '@/routes/caminhos';
 import { buscarEntradasDoDia } from '@/services/entradasService';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import { juntarClasses } from '@/utils/juntarClasses';
@@ -49,7 +50,12 @@ export function PaginaEntradas() {
         <NavegacaoPorDia dia={dia} hoje={HOJE} primeiroDia={dados?.primeiroDia ?? null} aoMudar={mudarDia} />
       </header>
       {dados ? (
-        <EntradasDoDia key={dados.dia} entradas={dados.entradas} aoAtualizar={atualizar} />
+        <EntradasDoDia
+          key={dados.dia}
+          entradas={dados.entradas}
+          filtroInicial={parametros.get('filtro') === FILTRO_DAS_OUTRAS ? 'OUTRAS' : 'TODAS'}
+          aoAtualizar={atualizar}
+        />
       ) : (
         <section className={juntarClasses(styles.cartao, styles.semDados)}>
           {falhou ? (
@@ -73,11 +79,12 @@ export function PaginaEntradas() {
 
 interface EntradasDoDiaProps {
   entradas: RegistroDeEntradaResponseDTO[];
+  filtroInicial: FiltroDeEntradas;
   aoAtualizar: () => Promise<void>;
 }
 
-function EntradasDoDia({ entradas, aoAtualizar }: EntradasDoDiaProps) {
-  const [filtro, setFiltro] = useState<FiltroDeEntradas>('TODAS');
+function EntradasDoDia({ entradas, filtroInicial, aoAtualizar }: EntradasDoDiaProps) {
+  const [filtro, setFiltro] = useState<FiltroDeEntradas>(filtroInicial);
   const [busca, setBusca] = useState('');
   const [idEscolhida, setIdEscolhida] = useState(entradas[0]?.id ?? null);
   const detalhe = useRef<HTMLElement>(null);

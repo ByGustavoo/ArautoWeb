@@ -42,6 +42,18 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
         {temBusca ? <BuscaDoCabecalho key={pathname} /> : null}
 
         <div className={styles.actions}>
+          <Botao
+            className={styles.botaoDeEntrada}
+            tamanho="sm"
+            icone={Plus}
+            aria-label="Registrar entrada"
+            onClick={() => navegar(caminhos.registrarEntrada)}
+          >
+            <span className={styles.rotuloDoBotao}>Registrar entrada</span>
+          </Botao>
+
+          <span className={styles.divisoria} aria-hidden="true" />
+
           <SinoDeAvisos />
 
           <button
@@ -54,16 +66,6 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
           </button>
 
           <MenuDoUsuario usuario={usuario} />
-
-          <Botao
-            className={styles.botaoDeEntrada}
-            tamanho="sm"
-            icone={Plus}
-            aria-label="Registrar entrada"
-            onClick={() => navegar(caminhos.registrarEntrada)}
-          >
-            <span className={styles.rotuloDoBotao}>Registrar entrada</span>
-          </Botao>
         </div>
       </div>
     </header>

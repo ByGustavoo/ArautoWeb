@@ -11,6 +11,7 @@ import {
   encomendaCombina,
   estaParada,
   listarQuemPodiaRetirar,
+  nivelDaEspera,
   retiradaCombina,
   validarChegada,
   validarQuemRetirou,
@@ -20,6 +21,17 @@ import { NINGUEM_ESCOLHIDO } from './escolhaDePessoa';
 it('considera parada a partir de sete dias', () => {
   expect(estaParada('2026-12-19T23:00', '2026-12-26T01:00')).toBe(true);
   expect(estaParada('2026-12-20T01:00', '2026-12-26T23:00')).toBe(false);
+});
+
+it('fica amarela com sete dias de espera e vermelha com quinze', () => {
+  expect([0, 6, 7, 14, 15, 40].map(nivelDaEspera)).toEqual([
+    'tranquila',
+    'tranquila',
+    'atencao',
+    'atencao',
+    'alerta',
+    'alerta',
+  ]);
 });
 
 it('descreve há quanto tempo a encomenda espera', () => {

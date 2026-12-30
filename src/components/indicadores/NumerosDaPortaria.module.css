@@ -2,22 +2,55 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.numeros > div {
+.numeros > li {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.numero {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: 18px 20px;
+  gap: 6px;
+  height: 100%;
+  padding: 14px 20px 15px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--surface);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
-.numeros dt {
+.numero:focus-visible {
+  border-color: var(--accent);
+  border-radius: var(--radius-lg);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   font-size: var(--fs-base);
   color: var(--text-muted);
+}
+
+.rotulo svg {
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 38px;
 }
 
 .valor {
@@ -28,9 +61,72 @@
   letter-spacing: var(--tracking-figure);
 }
 
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding-inline: 7px 9px;
+  border-radius: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.selo svg {
+  flex-shrink: 0;
+}
+
+.movimento {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.atencao {
+  background-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.alerta {
+  background-color: var(--negative-soft);
+  color: var(--negative);
+}
+
+.melhora {
+  background-color: var(--positive-soft);
+  color: var(--positive);
+}
+
+.neutro {
+  background-color: var(--neutral-soft);
+  color: var(--text-muted);
+}
+
+.desenho {
+  margin-left: auto;
+}
+
 .detalhe {
   font-size: var(--fs-sm);
+  text-wrap: balance;
   color: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .numero:hover {
+    border-color: var(--accent);
+  }
+
+  .numero:hover .rotulo svg {
+    transform: translateX(3px);
+  }
+}
+
+@container (max-width: 299px) {
+  .desenho {
+    display: none;
+  }
 }
 
 @media (max-width: 1099px) {
@@ -44,8 +140,7 @@
     gap: var(--space-3);
   }
 
-  .numeros > div {
-    gap: 6px;
+  .numero {
     padding: 14px var(--space-4);
   }
 

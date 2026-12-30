@@ -15,6 +15,7 @@ export interface EntradasPorDiaResponseDTO {
 export interface TotalDaUnidadeResponseDTO {
   unidade: Unidade;
   total: number;
+  titular: string | null;
 }
 
 export interface RelatorioResponseDTO {
@@ -26,6 +27,9 @@ export interface RelatorioResponseDTO {
 export interface DashboardResponseDTO extends RelatorioResponseDTO {
   entradasNegadas: number;
   entradasDeHoje: number;
+  normalAteEstaHora: number;
+  ultimaNegadaEm: string | null;
   negadasDeHoje: { total: number; ultimaEm: string | null };
+  periodoAnterior: { entradas: number; negadas: number } | null;
   encomendasPendentes: EncomendaPendenteResponseDTO[];
 }

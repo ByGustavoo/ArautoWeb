@@ -89,6 +89,16 @@
   color: var(--warning);
 }
 
+.tranquila {
+  background-color: var(--positive-soft);
+  color: var(--positive);
+}
+
+.alerta {
+  background-color: var(--negative-soft);
+  color: var(--negative);
+}
+
 .seloDeRetirada {
   background-color: var(--positive-soft);
   color: var(--positive);

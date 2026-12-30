@@ -39,6 +39,12 @@ export function caminhoDoRegistroAutorizado(idAutorizacao: number): string {
   return `${caminhos.registrarEntrada}?autorizacao=${idAutorizacao}`;
 }
 
+export const FILTRO_DAS_OUTRAS = 'outras';
+
+export function caminhoDasNegadas(dia: string): string {
+  return `${caminhos.entradas}?dia=${dia}&filtro=${FILTRO_DAS_OUTRAS}`;
+}
+
 export function caminhoDasEncomendas(painel: 'entrega' | 'chegada', idEncomenda?: number): string {
   const encomenda = idEncomenda ? `&encomenda=${idEncomenda}` : '';
   return `${caminhos.encomendas}?painel=${painel}${encomenda}`;

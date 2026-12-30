@@ -120,7 +120,8 @@ it('ordena as unidades pelo total e desempata pela ordem do condomínio', () => 
 });
 
 it('escolhe as linhas do gráfico com números redondos', () => {
-  expect(linhasDaEscala(56)).toEqual([20, 40, 60]);
+  expect(linhasDaEscala(56)).toEqual([25, 50, 75]);
+  expect(linhasDaEscala(74)).toEqual([25, 50, 75, 100]);
   expect(linhasDaEscala(0)).toEqual([1, 2, 3, 4]);
   expect(linhasDaEscala(9)).toEqual([5, 10]);
   expect(linhasDaEscala(430)).toEqual([200, 400, 600]);

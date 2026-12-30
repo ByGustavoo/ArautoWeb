@@ -8,7 +8,7 @@ import type { EncomendaPendenteResponseDTO } from '@/types/dto/portaria';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import styles from './EncomendasMaisAntigas.module.css';
 
-const ENCOMENDAS_VISIVEIS = 3;
+const ENCOMENDAS_VISIVEIS = 5;
 
 export function EncomendasMaisAntigas({ encomendas }: { encomendas: EncomendaPendenteResponseDTO[] }) {
   return (
@@ -31,11 +31,11 @@ export function EncomendasMaisAntigas({ encomendas }: { encomendas: EncomendaPen
                 <strong className={styles.unidade}>{formatarUnidade(unidade)}</strong>
                 <p className={styles.texto}>
                   <span className={styles.nome}>{destinatario}</span>
-                  <span className={styles.detalhe}>
-                    {[descreverVolumes(encomenda), transportadora].filter(Boolean).join(', ')}
-                  </span>
+                  <span className={styles.detalhe}>{transportadora ?? descreverVolumes(encomenda)}</span>
                 </p>
-                <SeloDeDias dias={diasParada}>{descreverEspera(diasParada)}</SeloDeDias>
+                <SeloDeDias dias={diasParada} sempreComRelogio>
+                  {descreverEspera(diasParada)}
+                </SeloDeDias>
               </li>
             );
           })}

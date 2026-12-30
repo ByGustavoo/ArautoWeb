@@ -4,16 +4,20 @@ import styles from './Cartao.module.css';
 
 interface CartaoProps {
   titulo: string;
+  etiqueta?: ReactNode;
   complemento?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
-export function Cartao({ titulo, complemento, className, children }: CartaoProps) {
+export function Cartao({ titulo, etiqueta, complemento, className, children }: CartaoProps) {
   return (
     <section className={juntarClasses(styles.cartao, className)}>
       <header className={styles.topo}>
-        <h2>{titulo}</h2>
+        <div className={juntarClasses(styles.titulo, Boolean(etiqueta) && styles.comEtiqueta)}>
+          <h2>{titulo}</h2>
+          {etiqueta}
+        </div>
         {complemento ? <div className={styles.complemento}>{complemento}</div> : null}
       </header>
       {children}

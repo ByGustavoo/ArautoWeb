@@ -181,15 +181,17 @@
 
 🔹 **Dashboard**
 
-* **Números:** entradas no período e de hoje, encomendas pendentes e entradas negadas.
+* **Números:** entradas no período e de hoje, encomendas pendentes e entradas negadas, comparadas com os dias anteriores ou com o normal até aquela hora. Cada cartão abre a tela com os detalhes.
+
+* **Cores:** azul é movimento, amarelo pede atenção, vermelho é alerta e verde é melhora.
 
 * **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, com o primeiro e o último dia em dois cliques. Fica guardado no endereço da tela.
 
-* **Entradas por dia:** gráfico com visitantes e entregadores, com os números do dia num balão ao passar o mouse, tocar ou usar as setas do teclado, e os mesmos números em tabela para leitores de tela.
+* **Entradas por dia:** gráfico com visitantes e entregadores, com os números do dia num balão ao passar o mouse, tocar ou usar as setas do teclado, e os mesmos números em tabela para leitores de tela. No alto ficam a média por dia, sem contar o dia de hoje, e os dias mais cheio e mais calmo.
 
-* **Rankings:** as cinco unidades com mais visitas e com mais encomendas, somadas dos mesmos registros que aparecem na página de cada unidade.
+* **Rankings:** as cinco unidades com mais visitas e com mais encomendas, com o nome do titular, somadas dos mesmos registros que aparecem na página de cada unidade.
 
-* **Encomendas mais antigas:** as três que esperam há mais tempo, com atalho para a tela Encomendas.
+* **Encomendas mais antigas:** as cinco que esperam há mais tempo, com o relógio verde até 6 dias, amarelo de 7 a 14 e vermelho a partir de 15, com atalho para a tela Encomendas.
 
 🔹 **Importar planilha**
 

@@ -1,3 +1,9 @@
+.grafico {
+  --altura-do-grafico: clamp(188px, 100dvh - 715px, 260px);
+
+  display: grid;
+}
+
 .cartoes {
   display: grid;
   flex: 1;

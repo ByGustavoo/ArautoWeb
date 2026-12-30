@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import { Cartao } from '@/components/ui/Cartao';
+import { resumirDias } from '@/regras/indicadores';
 import { descreverEntradasDoDia, linhasDaEscala, posicoesComData } from '@/regras/movimentoNoPeriodo';
 import type { EntradasPorDiaResponseDTO } from '@/types/dto/dashboard';
 import { formatarData, formatarDiaMes, formatarDiaPorExtenso } from '@/utils/datas';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { EtiquetaDosDias } from './ResumoDosDias';
 import styles from './GraficoDeEntradas.module.css';
 
 const DIAS_COM_BARRA_LARGA = 45;
@@ -17,11 +19,17 @@ interface DiaEmDestaque {
   aEsquerda: boolean;
 }
 
-export function GraficoDeEntradas({ dias }: { dias: EntradasPorDiaResponseDTO[] }) {
+interface GraficoDeEntradasProps {
+  dias: EntradasPorDiaResponseDTO[];
+  hoje?: string;
+}
+
+export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
   const grafico = useRef<HTMLDivElement>(null);
   const [destaque, setDestaque] = useState<DiaEmDestaque | null>(null);
   const ultimo = dias.length - 1;
   const emDestaque = destaque ? dias[destaque.posicao] : undefined;
+  const resumo = hoje ? resumirDias(dias, hoje) : null;
   const linhas = linhasDaEscala(Math.max(0, ...dias.map(({ visitantes, entregadores }) => visitantes + entregadores)));
   const topo = linhas[linhas.length - 1] ?? 1;
   const comData = posicoesComData(dias.length);
@@ -73,6 +81,7 @@ export function GraficoDeEntradas({ dias }: { dias: EntradasPorDiaResponseDTO[] 
   return (
     <Cartao
       titulo="Entradas por dia"
+      etiqueta={resumo ? <EtiquetaDosDias {...resumo} /> : null}
       complemento={
         <ul className={styles.legenda}>
           <li className={styles.visitantes}>Visitantes</li>
@@ -115,17 +124,28 @@ export function GraficoDeEntradas({ dias }: { dias: EntradasPorDiaResponseDTO[] 
               className={juntarClasses(styles.dia, emDestaque && emDestaque.dia !== dia && styles.apagado)}
               data-dia={dia}
             >
+              {resumo?.maisCheio.dia === dia ? (
+                <b className={styles.maior} style={{ bottom: altura(resumo.maisCheio.total) }} aria-hidden="true">
+                  {resumo.maisCheio.total}
+                </b>
+              ) : null}
               {entregadores > 0 ? (
                 <i className={styles.entregadores} style={{ height: altura(entregadores) }} />
               ) : null}
               {visitantes > 0 ? <i className={styles.visitantes} style={{ height: altura(visitantes) }} /> : null}
               {comData.includes(posicao) ? (
-                <span className={juntarClasses(styles.data, posicao === apertada && styles.apertada)}>
-                  {formatarDiaMes(dia)}
+                <span className={juntarClasses(
+                    styles.data,
+                    posicao === apertada && styles.apertada,
+                    dia === hoje && styles.hoje,
+                  )}
+                >
+                  {dia === hoje ? 'Hoje' : formatarDiaMes(dia)}
                 </span>
               ) : null}
             </div>
           ))}
+          {resumo ? <div className={styles.media} style={{ bottom: altura(resumo.media) }} /> : null}
           {destaque && emDestaque ? (
             <div
               className={juntarClasses(styles.balao, destaque.aEsquerda && styles.antes)}

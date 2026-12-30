@@ -11,6 +11,15 @@ import { unidadeCombina } from './filtroDeUnidades';
 
 export const DIAS_PARA_DESTACAR_ENCOMENDA = 7;
 
+export const DIAS_PARA_ALERTAR_ENCOMENDA = 15;
+
+export type NivelDaEspera = 'tranquila' | 'atencao' | 'alerta';
+
+export function nivelDaEspera(dias: number): NivelDaEspera {
+  if (dias >= DIAS_PARA_ALERTAR_ENCOMENDA) return 'alerta';
+  return dias >= DIAS_PARA_DESTACAR_ENCOMENDA ? 'atencao' : 'tranquila';
+}
+
 export function estaParada(chegada: string, agora: string): boolean {
   return diasEntre(chegada, agora) >= DIAS_PARA_DESTACAR_ENCOMENDA;
 }

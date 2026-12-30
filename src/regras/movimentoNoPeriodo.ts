@@ -128,8 +128,10 @@ export function somarEntradas(dias: readonly EntradasPorDiaResponseDTO[]) {
   return { visitantes, entregadores, total: visitantes + entregadores };
 }
 
-export function contarPorUnidade(itens: readonly { unidade: Unidade | null }[]): TotalDaUnidadeResponseDTO[] {
-  const totais = new Map<string, TotalDaUnidadeResponseDTO>();
+type ContagemDaUnidade = Omit<TotalDaUnidadeResponseDTO, 'titular'>;
+
+export function contarPorUnidade(itens: readonly { unidade: Unidade | null }[]): ContagemDaUnidade[] {
+  const totais = new Map<string, ContagemDaUnidade>();
   itens.forEach(({ unidade }) => {
     if (!unidade) return;
     const chave = chaveDaUnidade(unidade);
@@ -139,10 +141,11 @@ export function contarPorUnidade(itens: readonly { unidade: Unidade | null }[]):
 }
 
 const MAXIMO_DE_LINHAS = 4;
-const PASSOS = [1, 2, 5, 10, 20, 50];
+const FOLGA_ACIMA_DO_MAIOR = 1.1;
+const PASSOS = [1, 2, 5, 10, 25, 50];
 
 export function linhasDaEscala(maior: number): number[] {
-  const alvo = Math.max(maior, MAXIMO_DE_LINHAS);
+  const alvo = Math.max(maior * FOLGA_ACIMA_DO_MAIOR, MAXIMO_DE_LINHAS);
   let grandeza = 1;
   for (;;) {
     const passo = PASSOS.map((base) => base * grandeza).find((opcao) => Math.ceil(alvo / opcao) <= MAXIMO_DE_LINHAS);

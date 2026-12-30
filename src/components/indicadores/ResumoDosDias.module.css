@@ -1,0 +1,50 @@
+.media {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background-color: var(--neutral-soft);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  color: var(--text-muted);
+}
+
+.media::before {
+  content: '';
+  width: 16px;
+  margin-right: 3px;
+  border-top: 2px dashed var(--text-muted);
+}
+
+.media strong,
+.marcantes strong {
+  font-family: var(--font-figure);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.marcantes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.marcantes div,
+.marcantes dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.marcantes dd {
+  margin: 0;
+}
+
+.marcantes strong {
+  font-size: 1.125rem;
+  line-height: 1;
+}

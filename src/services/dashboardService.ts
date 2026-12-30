@@ -1,4 +1,5 @@
 import { AGORA_FICTICIO } from '@/mocks/relogio';
+import { calcularNormalAteEstaHora, periodoAnterior } from '@/regras/indicadores';
 import { estaNoPeriodo } from '@/regras/movimentoNoPeriodo';
 import type { DashboardResponseDTO, PeriodoRequestDTO } from '@/types/dto/dashboard';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
@@ -22,12 +23,21 @@ export async function buscarDashboard(
   const negadas = movimento.filter(({ situacao }) => situacao === 'NEGADA');
   const ehDeHoje = ({ dataHora }: { dataHora: string }) => dataHora.startsWith(AGORA_FICTICIO.slice(0, 10));
   const negadasDeHoje = negadas.filter(ehDeHoje);
+  const negadasNoPeriodo = negadas.filter(({ dataHora }) => estaNoPeriodo(dataHora, periodo));
+  const anterior = periodoAnterior(periodo, AGORA_FICTICIO);
+  const contarNoAnterior = (entradas: typeof movimento) =>
+    anterior ? entradas.filter(({ dataHora }) => estaNoPeriodo(dataHora, anterior)).length : 0;
 
   return {
     ...resumirMovimento(periodo),
-    entradasNegadas: negadas.filter(({ dataHora }) => estaNoPeriodo(dataHora, periodo)).length,
+    entradasNegadas: negadasNoPeriodo.length,
+    ultimaNegadaEm: negadasNoPeriodo[0]?.dataHora ?? null,
     entradasDeHoje: registradas.filter(ehDeHoje).length,
+    normalAteEstaHora: calcularNormalAteEstaHora(registradas, AGORA_FICTICIO),
     negadasDeHoje: { total: negadasDeHoje.length, ultimaEm: negadasDeHoje[0]?.dataHora ?? null },
+    periodoAnterior: anterior
+      ? { entradas: contarNoAnterior(registradas), negadas: contarNoAnterior(negadas) }
+      : null,
     encomendasPendentes: listarEncomendasPendentes(),
   };
 }

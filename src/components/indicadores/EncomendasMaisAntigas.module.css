@@ -1,21 +1,22 @@
 .lista {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   margin: 0;
-  padding: 0;
+  padding: 0 20px 14px;
   list-style: none;
 }
 
 .lista li {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 58px;
-  padding: 6px 20px;
-  border-top: 1px solid var(--border);
+  gap: var(--space-3);
+  min-height: 36px;
 }
 
 .unidade {
   flex-shrink: 0;
-  width: 66px;
+  width: 70px;
   font-family: var(--font-figure);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -27,7 +28,6 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  line-height: var(--lh-snug);
 }
 
 .nome,
@@ -38,10 +38,12 @@
 .nome {
   font-size: 0.9375rem;
   font-weight: 500;
+  line-height: 19px;
 }
 
 .detalhe {
   font-size: var(--fs-sm);
+  line-height: 17px;
   color: var(--text-muted);
 }
 
@@ -58,8 +60,7 @@
 }
 
 @media (max-width: 479px) {
-  .lista li {
-    gap: 10px;
+  .lista {
     padding-inline: var(--space-4);
   }
 }

@@ -49,6 +49,13 @@
   margin-left: auto;
 }
 
+.divisoria {
+  width: 1px;
+  height: 28px;
+  margin-inline: 6px;
+  background-color: var(--border);
+}
+
 .iconButton {
   position: relative;
   display: grid;
@@ -184,6 +191,12 @@
 @media (max-width: 1099px) {
   .menuButton {
     display: grid;
+  }
+}
+
+@media (max-width: 899px) {
+  .divisoria {
+    display: none;
   }
 }
 

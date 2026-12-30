@@ -91,7 +91,7 @@
   opacity: 0.45;
 }
 
-.dia i:first-child {
+.dia i:first-of-type {
   border-radius: 4px 4px 0 0;
 }
 
@@ -104,6 +104,31 @@
   white-space: nowrap;
   color: var(--text-muted);
   translate: -50% 0;
+}
+
+.hoje {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.maior {
+  position: absolute;
+  left: 50%;
+  margin-bottom: 4px;
+  padding-inline: 3px;
+  background-color: var(--surface);
+  font-family: var(--font-figure);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 16px;
+  translate: -50% 0;
+}
+
+.media {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1.5px dashed var(--text-muted);
+  pointer-events: none;
 }
 
 .balao {
@@ -203,7 +228,7 @@
     padding: 0 var(--space-4) 36px 44px;
   }
 
-  .dia i:first-child {
+  .dia i:first-of-type {
     border-radius: 2px 2px 0 0;
   }
 

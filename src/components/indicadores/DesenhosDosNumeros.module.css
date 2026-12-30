@@ -1,0 +1,68 @@
+.dias {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 34px;
+}
+
+.dias i {
+  width: 6px;
+  border-radius: 2px 2px 0 0;
+  background-color: color-mix(in srgb, var(--chart-visitantes) 42%, transparent);
+}
+
+.dias i:last-child {
+  background-color: var(--chart-visitantes);
+}
+
+.duas {
+  display: grid;
+  gap: 4px;
+  width: 104px;
+}
+
+.duas i {
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--border-strong);
+}
+
+.duas .atual {
+  background-color: var(--chart-visitantes);
+}
+
+.duas .alerta {
+  background-color: var(--negative);
+}
+
+.duas .melhora {
+  background-color: var(--positive);
+}
+
+.parte {
+  display: flex;
+  gap: 2px;
+  width: 104px;
+}
+
+.parte i {
+  flex-basis: 0;
+  height: 8px;
+  background-color: var(--border-strong);
+}
+
+.parte i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.parte i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.parte i:only-child {
+  border-radius: 4px;
+}
+
+.parte .destacada {
+  background-color: var(--warning-graphic);
+}

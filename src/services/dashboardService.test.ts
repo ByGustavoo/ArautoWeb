@@ -18,6 +18,9 @@ it('traz os números combinados dos últimos 30 dias', async () => {
   expect(dados).toMatchObject({
     entradasNegadas: 7,
     entradasDeHoje: 23,
+    normalAteEstaHora: 17,
+    ultimaNegadaEm: '2026-12-26T11:36',
+    periodoAnterior: { entradas: 1164, negadas: 4 },
     negadasDeHoje: { total: 1, ultimaEm: '2026-12-26T11:36' },
   });
   expect(resumir(dados.visitasPorUnidade)).toEqual([
@@ -27,6 +30,13 @@ it('traz os números combinados dos últimos 30 dias', async () => {
     'casa-08: 22',
     'b-702: 19',
     'a-102: 17',
+  ]);
+  expect(dados.visitasPorUnidade.slice(0, 5).map(({ titular }) => titular)).toEqual([
+    'Renata Dias',
+    'Lúcia Neri',
+    'Regina Vasques',
+    'Ivo Sampaio',
+    'Rui Teixeira',
   ]);
   expect(resumir(dados.encomendasPorUnidade)).toEqual([
     'b-304: 14',
@@ -63,6 +73,8 @@ it('muda com o período e tem movimento nos 90 dias', async () => {
   expect(trimestre.entradasPorDia).toHaveLength(90);
   expect(trimestre.entradasPorDia.every(({ visitantes, entregadores }) => visitantes > 0 && entregadores > 0)).toBe(true);
   expect(trimestre.entradasNegadas).toBe(15);
+  expect(trimestre.periodoAnterior).toBeNull();
+  expect(semana.periodoAnterior?.entradas).toBeGreaterThan(200);
 });
 
 it('conta a entrada negada agora e não abre para o porteiro', async () => {
