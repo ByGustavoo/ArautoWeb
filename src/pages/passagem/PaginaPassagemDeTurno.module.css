@@ -3,7 +3,6 @@
   flex-direction: column;
   gap: var(--space-4);
   min-height: calc(100dvh - var(--header-height) - 1px - var(--content-padding-top) - var(--space-6));
-  animation: chegar 220ms var(--ease-out);
 }
 
 .subtitulo {
@@ -84,13 +83,6 @@
   padding: var(--space-4) 24px;
   font-size: 0.9375rem;
   color: var(--text-muted);
-}
-
-@keyframes chegar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @media (hover: hover) {

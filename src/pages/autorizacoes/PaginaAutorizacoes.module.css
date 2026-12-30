@@ -3,7 +3,6 @@
   grid-template-columns: 500px minmax(0, 1fr);
   gap: var(--space-4);
   min-height: calc(100dvh - var(--header-height) - 1px - var(--content-padding-top) - var(--space-6));
-  animation: chegar 220ms var(--ease-out);
 }
 
 .cartao {
@@ -77,13 +76,6 @@
   min-height: 330px;
   overflow-y: auto;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-}
-
-@keyframes chegar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @media (hover: hover) {

@@ -1,0 +1,27 @@
+.osso {
+  display: inline-block;
+  flex-shrink: 0;
+  max-width: 100%;
+  height: 0.78em;
+  border-radius: 7px;
+  background: linear-gradient(100deg, transparent 35%, var(--osso-brilho) 50%, transparent 65%) -60vw 0 / 60vw 100vh
+    no-repeat fixed var(--osso);
+  vertical-align: middle;
+  animation: varrer 1500ms linear infinite;
+}
+
+.bloco {
+  display: block;
+}
+
+@keyframes varrer {
+  to {
+    background-position: 110vw 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .osso {
+    background: var(--osso);
+  }
+}

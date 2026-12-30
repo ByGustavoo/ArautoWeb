@@ -107,20 +107,10 @@
   margin-top: var(--space-3);
 }
 
-.barra {
-  height: 12px;
-  border-radius: var(--radius-pill);
-  background-color: var(--neutral-soft);
-}
-
 .carregando {
-  animation: aparecer 200ms 300ms backwards;
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-  }
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
 @media (hover: hover) {

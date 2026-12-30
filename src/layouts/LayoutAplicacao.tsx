@@ -4,6 +4,7 @@ import { LimiteDeErro } from '@/components/erro/LimiteDeErro';
 import { TelaQueParou } from '@/components/erro/TelaQueParou';
 import { Cabecalho } from '@/components/layout/Cabecalho';
 import { MenuLateral } from '@/components/layout/MenuLateral';
+import { TrocaDeTela } from '@/components/layout/TrocaDeTela';
 import { CHAVE_MENU_LATERAL } from '@/constants/aplicacao';
 import { useArmazenamentoLocal } from '@/hooks/useArmazenamentoLocal';
 import { useEhTablet } from '@/hooks/useConsultaMidia';
@@ -59,14 +60,14 @@ export function LayoutAplicacao() {
         <div className={styles.main}>
           <Cabecalho usuario={usuario} aoAbrirMenu={() => setMenuAberto(true)} />
           <main className={styles.content} id={ID_CONTEUDO} tabIndex={-1}>
-            <div className={styles.container}>
+            <TrocaDeTela className={styles.container} caminho={pathname}>
               <LimiteDeErro
                 visita={visita}
                 alternativa={(falha) => <TelaQueParou perfil={usuario.perfil} {...falha} />}
               >
                 <Outlet />
               </LimiteDeErro>
-            </div>
+            </TrocaDeTela>
           </main>
         </div>
       </div>

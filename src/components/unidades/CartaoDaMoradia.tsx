@@ -3,6 +3,7 @@ import { CircleAlert, CircleCheck, Pencil, Phone } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
+import { Osso } from '@/components/ui/Esqueleto';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { descreverVagas, descreverVeiculo } from '@/regras/moradia';
 import { caminhos } from '@/routes/caminhos';
@@ -29,6 +30,7 @@ import {
   ID_DE_ADICIONAR_VEICULO,
   ID_DE_EDITAR_UNIDADE,
   ListaDaMoradia,
+  MoradoresCarregando,
   idDoMenuDoMorador,
   idDoMenuDoVeiculo,
 } from './ListaDaMoradia';
@@ -276,6 +278,35 @@ export function CartaoDaMoradia({ pagina, usuario, aoAtualizar }: CartaoDaMoradi
           >
             Editar unidade
           </Botao>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export function MoradiaCarregando({ podeEditar }: { podeEditar: boolean }) {
+  return (
+    <section className={styles.cartao}>
+      <header className={styles.identidade}>
+        <h1>
+          <Osso largura="6ch" />
+        </h1>
+        <p>
+          <span>
+            <Phone size={20} strokeWidth={2} />
+            Ramal
+          </span>
+          <strong>
+            <Osso largura="4ch" />
+          </strong>
+        </p>
+      </header>
+      <div className={styles.rolagem}>
+        <MoradoresCarregando podeEditar={podeEditar} />
+      </div>
+      {podeEditar ? (
+        <div className={styles.rodape}>
+          <Osso largura="100%" altura="var(--control-height)" />
         </div>
       ) : null}
     </section>

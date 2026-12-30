@@ -3,7 +3,6 @@
   flex-direction: column;
   gap: 14px;
   min-height: calc(100dvh - var(--header-height) - 1px - var(--content-padding-top) - var(--space-6));
-  animation: chegar 220ms var(--ease-out);
 }
 
 .voltar {
@@ -23,13 +22,6 @@
   flex: 1;
   grid-template-columns: 420px minmax(0, 1fr);
   gap: var(--space-4);
-}
-
-@keyframes chegar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @media (hover: hover) {

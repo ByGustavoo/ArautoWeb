@@ -1,11 +1,15 @@
 import { Placa } from '@/components/comum/Placa';
 import { descreverTipo } from '@/regras/entradas';
+import { Osso } from '@/components/ui/Esqueleto';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import { formatarHora } from '@/utils/datas';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { variar } from '@/utils/variar';
 import { SeloDaEntrada } from './SeloDaEntrada';
 import styles from './Entradas.module.css';
+
+const LINHAS_CARREGANDO = 11;
 
 interface TabelaDeEntradasProps {
   entradas: RegistroDeEntradaResponseDTO[];
@@ -16,26 +20,7 @@ interface TabelaDeEntradasProps {
 export function TabelaDeEntradas({ entradas, idEscolhida, aoEscolher }: TabelaDeEntradasProps) {
   return (
     <table className={styles.tabela}>
-      <thead>
-        <tr>
-          <th scope="col" className={styles.colunaHora}>
-            Hora
-          </th>
-          <th scope="col">Nome</th>
-          <th scope="col" className={styles.colunaTipo}>
-            Tipo
-          </th>
-          <th scope="col" className={styles.colunaPlaca}>
-            Placa
-          </th>
-          <th scope="col" className={styles.colunaUnidade}>
-            Unidade
-          </th>
-          <th scope="col" className={styles.colunaQuem}>
-            Quem liberou
-          </th>
-        </tr>
-      </thead>
+      <Cabecalho />
       <tbody>
         {entradas.map((entrada) => {
           const { id, nome, dataHora, placa, unidade, liberadoPor, situacao } = entrada;
@@ -74,6 +59,61 @@ export function TabelaDeEntradas({ entradas, idEscolhida, aoEscolher }: TabelaDe
             </tr>
           );
         })}
+      </tbody>
+    </table>
+  );
+}
+
+function Cabecalho() {
+  return (
+    <thead>
+      <tr>
+        <th scope="col" className={styles.colunaHora}>
+          Hora
+        </th>
+        <th scope="col">Nome</th>
+        <th scope="col" className={styles.colunaTipo}>
+          Tipo
+        </th>
+        <th scope="col" className={styles.colunaPlaca}>
+          Placa
+        </th>
+        <th scope="col" className={styles.colunaUnidade}>
+          Unidade
+        </th>
+        <th scope="col" className={styles.colunaQuem}>
+          Quem liberou
+        </th>
+      </tr>
+    </thead>
+  );
+}
+
+export function TabelaCarregando() {
+  return (
+    <table className={styles.tabela}>
+      <Cabecalho />
+      <tbody>
+        {Array.from({ length: LINHAS_CARREGANDO }, (_, linha) => (
+          <tr key={linha}>
+            <td className={styles.hora}>
+              <Osso largura={40} />
+            </td>
+            <td>
+              <Osso largura={variar(linha, 76, 122)} />
+            </td>
+            <td className={styles.colunaTipo}>
+              <Osso largura={variar(linha, 62, 150)} />
+            </td>
+            <td className={styles.colunaPlaca}>{linha % 2 === 0 ? <Osso largura={72} /> : null}</td>
+            <td className={styles.unidade}>
+              <Osso largura={56} />
+            </td>
+            <td className={styles.colunaQuem}>
+              <Osso largura={variar(linha + 3, 70, 112)} />
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
   );

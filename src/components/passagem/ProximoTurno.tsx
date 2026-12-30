@@ -3,11 +3,19 @@ import { ArrowLeftRight, ListTodo, Lock, Package, ShieldCheck } from 'lucide-rea
 import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
+import { Osso } from '@/components/ui/Esqueleto';
 import { useEnvio } from '@/hooks/useEnvio';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { descreverFimDoTurno, descreverPendencias, primeiroNome } from '@/regras/passagemDeTurno';
 import type { PassagemDeTurnoResponseDTO } from '@/types/dto/passagemDeTurno';
 import styles from './Passagem.module.css';
+
+const NOTA = 'Os recados em aberto passam sozinhos para o próximo turno, até alguém marcar como resolvido.';
+const PENDENCIAS = [
+  { icone: ListTodo, largura: 132 },
+  { icone: ShieldCheck, largura: 236 },
+  { icone: Package, largura: 272 },
+];
 
 interface ProximoTurnoProps {
   passagem: PassagemDeTurnoResponseDTO;
@@ -57,9 +65,7 @@ export function ProximoTurno({ passagem, podePassar, perguntando, aoPerguntar, a
         </li>
       </ul>
       {perguntando ? null : (
-        <p className={styles.nota}>
-          Os recados em aberto passam sozinhos para o próximo turno, até alguém marcar como resolvido.
-        </p>
+        <p className={styles.nota}>{NOTA}</p>
       )}
 
       <div
@@ -94,6 +100,28 @@ export function ProximoTurno({ passagem, podePassar, perguntando, aoPerguntar, a
             Passar o turno
           </Botao>
         )}
+      </div>
+    </section>
+  );
+}
+
+export function ProximoTurnoCarregando() {
+  return (
+    <section className={styles.proximo}>
+      <h2>
+        <Osso largura={224} />
+      </h2>
+      <ul className={styles.pendencias}>
+        {PENDENCIAS.map(({ icone: Icone, largura }) => (
+          <li key={largura}>
+            <Icone size={18} strokeWidth={2} />
+            <Osso largura={largura} />
+          </li>
+        ))}
+      </ul>
+      <p className={styles.nota}>{NOTA}</p>
+      <div className={styles.rodape}>
+        <Osso largura="100%" altura={52} />
       </div>
     </section>
   );

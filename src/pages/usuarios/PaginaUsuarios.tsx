@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UserPlus } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Botao } from '@/components/ui/Botao';
+import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
+import { FichaCarregando } from '@/components/usuarios/FichaCarregando';
 import { FichaDoUsuario } from '@/components/usuarios/FichaDoUsuario';
-import { ListaDeUsuarios } from '@/components/usuarios/ListaDeUsuarios';
+import { ListaDeUsuarios, UsuariosCarregando } from '@/components/usuarios/ListaDeUsuarios';
 import { NovoUsuario } from '@/components/usuarios/NovoUsuario';
 import { UsuarioDesativado } from '@/components/usuarios/UsuarioDesativado';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
 import { useSessao, useUsuario } from '@/providers/ProvedorSessao';
@@ -36,7 +39,7 @@ export function PaginaUsuarios() {
   useTituloDaAba('Usuários do sistema');
   const autor = useUsuario();
   const buscar = useCallback(() => buscarUsuarios(autor), [autor.id]);
-  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar);
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar, { comEsqueleto: true });
   const [criando, setCriando] = useState(false);
 
   return (
@@ -44,7 +47,7 @@ export function PaginaUsuarios() {
       <header className={styles.topo}>
         <div>
           <h1>Usuários do sistema</h1>
-          <p aria-live="polite">{dados ? contarUsuarios(dados.usuarios) : falhou ? '' : 'Carregando…'}</p>
+          <p aria-live="polite">{dados ? contarUsuarios(dados.usuarios) : falhou ? '' : <Osso largura={186} />}</p>
         </div>
         <Botao icone={UserPlus} disabled={!dados} onClick={() => setCriando(true)}>
           Novo usuário
@@ -52,22 +55,27 @@ export function PaginaUsuarios() {
       </header>
       {dados ? (
         <Usuarios {...dados} criando={criando} aoMudarCriando={setCriando} aoAtualizar={atualizar} />
-      ) : (
+      ) : falhou ? (
         <section className={juntarClasses(styles.cartao, styles.semDados)}>
-          {falhou ? (
-            <AvisoDaLista
-              titulo="Não foi possível carregar os usuários"
-              texto="Confira a conexão e tente de novo."
-              acao={
-                <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
-                  Tentar de novo
-                </Botao>
-              }
-            />
-          ) : (
-            <ListaCarregando linhas={6} />
-          )}
+          <AvisoDaLista
+            titulo="Não foi possível carregar os usuários"
+            texto="Confira a conexão e tente de novo."
+            acao={
+              <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+                Tentar de novo
+              </Botao>
+            }
+          />
         </section>
+      ) : (
+        <Esqueleto className={styles.colunas}>
+          <section className={styles.cartao}>
+            <UsuariosCarregando />
+          </section>
+          <section className={juntarClasses(styles.cartao, styles.ficha)}>
+            <FichaCarregando />
+          </section>
+        </Esqueleto>
       )}
     </div>
   );
@@ -84,6 +92,7 @@ function Usuarios({ usuarios, turnoAtual, pedidosDeSenha, criando, aoMudarCriand
   const { trocarUsuario } = useSessao();
   const { atualizar: atualizarResumo } = useEstadoDoResumo();
   const empilhada = useConsultaMidia('(max-width: 1239px)');
+  const colunas = useRevelacao<HTMLDivElement>();
   const ficha = useRef<HTMLElement>(null);
   const { key: visita, state } = useLocation();
   const idPedido = (state as EstadoDosUsuarios | null)?.idUsuario ?? null;
@@ -179,7 +188,7 @@ function Usuarios({ usuarios, turnoAtual, pedidosDeSenha, criando, aoMudarCriand
   };
 
   return (
-    <div className={styles.colunas}>
+    <div ref={colunas} className={styles.colunas}>
       <section className={styles.cartao} aria-label="Lista de usuários">
         <ListaDeUsuarios
           usuarios={usuarios}
@@ -192,6 +201,7 @@ function Usuarios({ usuarios, turnoAtual, pedidosDeSenha, criando, aoMudarCriand
         ref={ficha}
         className={juntarClasses(styles.cartao, styles.ficha)}
         aria-label={criando ? 'Novo usuário' : 'Ficha do usuário'}
+        data-revela-dentro
       >
         {mostrarFicha()}
       </section>

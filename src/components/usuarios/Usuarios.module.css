@@ -29,6 +29,10 @@
   outline-offset: -4px;
 }
 
+.retrato {
+  border-radius: 50%;
+}
+
 .quem {
   display: flex;
   flex: 1;

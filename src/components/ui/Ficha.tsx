@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import styles from './Ficha.module.css';
 
 interface FichaProps {
-  rotulo: string;
+  rotulo: ReactNode;
   marcada: boolean;
   aoClicar: () => void;
 }

@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom';
+import { anunciarChegada } from '@/utils/chegadaAoSistema';
 
 const CLASSE_SAIDA = 'saindo-do-login';
 const CLASSE_CHEGADA = 'chegando-do-login';
@@ -39,6 +40,7 @@ export function transicionarParaOSistema(abrir: () => void): void {
   const raiz = document.documentElement;
   const encerrarSaida = () => raiz.classList.remove(CLASSE_SAIDA);
   const encerrarChegada = () => raiz.classList.remove(CLASSE_CHEGADA, CLASSE_MARCA_EM_VOO);
+  const concluirChegada = anunciarChegada();
   raiz.classList.add(CLASSE_SAIDA, CLASSE_CHEGADA);
 
   const transicao = documento.startViewTransition(async () => {
@@ -57,4 +59,5 @@ export function transicionarParaOSistema(abrir: () => void): void {
     },
   );
   transicao.finished.then(encerrarSaida, encerrarSaida);
+  transicao.finished.then(concluirChegada, concluirChegada);
 }

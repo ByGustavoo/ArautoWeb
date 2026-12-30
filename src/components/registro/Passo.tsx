@@ -6,7 +6,7 @@ import styles from './Registro.module.css';
 interface PassoProps {
   numero: number;
   titulo: string;
-  dica: string;
+  dica: ReactNode;
   encerrado?: boolean;
   children: ReactNode;
 }
@@ -23,7 +23,9 @@ export const Passo = forwardRef<HTMLElement, PassoProps>(function Passo(
         </span>
         <div>
           <h2>{titulo}</h2>
-          <p className={styles.dica}>{dica}</p>
+          <p className={styles.dica} data-revela>
+            {dica}
+          </p>
         </div>
       </header>
       {children}

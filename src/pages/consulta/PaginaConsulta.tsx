@@ -1,14 +1,16 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
-import { Cracha } from '@/components/consulta/Cracha';
-import { HistoricoDeVisitas } from '@/components/consulta/HistoricoDeVisitas';
-import { ListaDePessoas } from '@/components/consulta/ListaDePessoas';
+import { Cracha, CrachaCarregando } from '@/components/consulta/Cracha';
+import { HistoricoCarregando, HistoricoDeVisitas } from '@/components/consulta/HistoricoDeVisitas';
+import { ListaDePessoas, PessoasDaBuscaCarregando } from '@/components/consulta/ListaDePessoas';
 import { ID_DA_PESSOA_NOVA, criarPessoaNova } from '@/components/consulta/pessoaNova';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Botao } from '@/components/ui/Botao';
 import { Cartao } from '@/components/ui/Cartao';
+import { Esqueleto } from '@/components/ui/Esqueleto';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { caminhos } from '@/routes/caminhos';
 import { consultar, listarUnidades } from '@/services/consultaService';
@@ -31,7 +33,7 @@ function Consulta({ busca }: { busca: string }) {
     () => Promise.all([consultar(busca), listarUnidades()]).then(([consulta, unidades]) => ({ consulta, unidades })),
     [busca],
   );
-  const { dados, falhou, tentarDeNovo } = useDados(buscar);
+  const { dados, falhou, tentarDeNovo } = useDados(buscar, { comEsqueleto: true });
 
   if (falhou) {
     return (
@@ -50,11 +52,13 @@ function Consulta({ busca }: { busca: string }) {
   }
   if (!dados) {
     return (
-      <div className={styles.tela}>
-        <Cartao titulo={`Procurando “${busca}”`}>
-          <ListaCarregando linhas={3} />
-        </Cartao>
-      </div>
+      <Esqueleto className={styles.tela}>
+        <div className={styles.lista}>
+          <PessoasDaBuscaCarregando busca={busca} />
+        </div>
+        <CrachaCarregando />
+        <HistoricoCarregando className={styles.historico} />
+      </Esqueleto>
     );
   }
   return <Resultado busca={busca} {...dados} />;
@@ -70,6 +74,7 @@ function Resultado({ busca, consulta: { encontrou, pessoas }, unidades }: Result
   const nova = useMemo(() => criarPessoaNova(busca), [busca]);
   const [idEscolhida, setIdEscolhida] = useState(encontrou ? (pessoas[0]?.id ?? nova.id) : nova.id);
   const [registros, setRegistros] = useState<Record<string, VisitaResponseDTO>>({});
+  const tela = useRevelacao<HTMLDivElement>();
   const cracha = useRef<HTMLElement>(null);
   const empilhada = useConsultaMidia('(max-width: 1239px)');
 
@@ -85,7 +90,7 @@ function Resultado({ busca, consulta: { encontrou, pessoas }, unidades }: Result
   };
 
   return (
-    <div className={styles.tela}>
+    <div ref={tela} className={styles.tela}>
       <div className={styles.lista}>
         <ListaDePessoas
           busca={busca}

@@ -1,22 +1,37 @@
 import { useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import { Cartao } from '@/components/ui/Cartao';
+import { Osso } from '@/components/ui/Esqueleto';
+import { contarBarras, contemDia, montarBarras, mostraPorSemana, nomearBarra } from '@/regras/barrasDoGrafico';
+import type { BarraDoGrafico } from '@/regras/barrasDoGrafico';
 import { resumirDias } from '@/regras/indicadores';
-import { descreverEntradasDoDia, linhasDaEscala, posicoesComData } from '@/regras/movimentoNoPeriodo';
+import {
+  alturaDeOndeSai,
+  descreverContagem,
+  linhasDaEscala,
+  posicoesComData,
+} from '@/regras/movimentoNoPeriodo';
 import type { EntradasPorDiaResponseDTO } from '@/types/dto/dashboard';
-import { formatarData, formatarDiaMes, formatarDiaPorExtenso } from '@/utils/datas';
+import { formatarData, formatarDiaMes } from '@/utils/datas';
 import { juntarClasses } from '@/utils/juntarClasses';
-import { EtiquetaDosDias } from './ResumoDosDias';
+import { variar } from '@/utils/variar';
+import { EtiquetaCarregando, EtiquetaDosDias } from './ResumoDosDias';
 import styles from './GraficoDeEntradas.module.css';
 
-const DIAS_COM_BARRA_LARGA = 45;
-const DIAS_DE_PONTA_A_PONTA = 7;
+const BARRAS_DE_PONTA_A_PONTA = 7;
+const SEMANAS_ENTRE_DATAS_NO_CELULAR = 4;
 const ESPACO_DO_BALAO = 240;
 
-interface DiaEmDestaque {
+interface BarraEmDestaque {
   posicao: number;
   centro: number;
   aEsquerda: boolean;
+}
+
+interface Desenho {
+  chave: string;
+  alturas: number[];
+  anteriores: number[];
 }
 
 interface GraficoDeEntradasProps {
@@ -24,21 +39,76 @@ interface GraficoDeEntradasProps {
   hoje?: string;
 }
 
+function intitular(porSemana: boolean): string {
+  return porSemana ? 'Entradas por semana' : 'Entradas por dia';
+}
+
+function arrumarBarras(barras: number, porSemana: boolean): string {
+  return juntarClasses(
+    styles.grafico,
+    porSemana ? styles.semanal : barras < BARRAS_DE_PONTA_A_PONTA && styles.folgado,
+  );
+}
+
+function somar({ visitantes, entregadores }: BarraDoGrafico): number {
+  return visitantes + entregadores;
+}
+
+function Legenda() {
+  return (
+    <ul className={styles.legenda}>
+      <li className={styles.visitantes}>Visitantes</li>
+      <li className={styles.entregadores}>Entregadores</li>
+    </ul>
+  );
+}
+
+export function GraficoCarregando({ dias, comResumo = false }: { dias: number; comResumo?: boolean }) {
+  const porSemana = mostraPorSemana(dias);
+  const barras = contarBarras(dias);
+  const [minimo, maximo] = porSemana ? [62, 74] : [48, 82];
+
+  return (
+    <Cartao titulo={intitular(porSemana)} etiqueta={comResumo ? <EtiquetaCarregando /> : null} complemento={<Legenda />}>
+      <div className={styles.area}>
+        <div className={arrumarBarras(barras, porSemana)}>
+          {Array.from({ length: barras }, (_, posicao) => (
+            <div key={posicao} className={styles.coluna}>
+              <Osso className={styles.barraDoOsso} altura={`${variar(posicao, minimo, maximo)}%`} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Cartao>
+  );
+}
+
 export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
   const grafico = useRef<HTMLDivElement>(null);
-  const [destaque, setDestaque] = useState<DiaEmDestaque | null>(null);
-  const ultimo = dias.length - 1;
-  const emDestaque = destaque ? dias[destaque.posicao] : undefined;
+  const [destaque, setDestaque] = useState<BarraEmDestaque | null>(null);
+  const porSemana = mostraPorSemana(dias.length);
+  const barras = montarBarras(dias);
+  const titulo = intitular(porSemana);
+  const ultimo = barras.length - 1;
+  const emDestaque = destaque ? barras[destaque.posicao] : undefined;
   const resumo = hoje ? resumirDias(dias, hoje) : null;
-  const linhas = linhasDaEscala(Math.max(0, ...dias.map(({ visitantes, entregadores }) => visitantes + entregadores)));
+  const linhas = linhasDaEscala(Math.max(0, ...barras.map(somar)));
   const topo = linhas[linhas.length - 1] ?? 1;
-  const comData = posicoesComData(dias.length);
+  const comData = porSemana ? barras.map((_, posicao) => posicao) : posicoesComData(barras.length);
   const [penultima = 0, ultima = 0] = comData.slice(-2);
   const apertada = ultima - penultima < (comData[1] ?? 0) ? penultima : null;
   const altura = (total: number) => `${(total / topo) * 100}%`;
+  const chave = `${dias[0]?.dia}-${dias.at(-1)?.dia}`;
+  const maior = Math.max(...barras.map(somar));
+  const alturas = barras.map((barra) => somar(barra) / topo);
+  const [desenho, setDesenho] = useState<Desenho>({ chave, alturas, anteriores: [] });
+  if (desenho.chave !== chave) {
+    setDesenho({ chave, alturas, anteriores: desenho.alturas });
+    setDestaque(null);
+  }
 
   const listarCentros = () =>
-    [...(grafico.current?.querySelectorAll<HTMLElement>('[data-dia]') ?? [])].map(
+    [...(grafico.current?.querySelectorAll<HTMLElement>('[data-barra]') ?? [])].map(
       ({ offsetLeft, offsetWidth }) => offsetLeft + offsetWidth / 2,
     );
 
@@ -47,6 +117,11 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
     const largura = grafico.current?.clientWidth ?? 0;
     if (centro === undefined) return;
     setDestaque({ posicao, centro, aEsquerda: centro > largura / 2 && largura - centro < ESPACO_DO_BALAO });
+  };
+
+  const destacarDia = (procurado: string | null) => {
+    if (procurado) destacar(barras.findIndex((barra) => contemDia(barra, procurado)));
+    else setDestaque(null);
   };
 
   const aoApontar = ({ clientX, currentTarget }: PointerEvent<HTMLDivElement>) => {
@@ -76,34 +151,26 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
     if (currentTarget.matches(':focus-visible')) destacar(destaque?.posicao ?? ultimo);
   };
 
-  const doLeitor = dias[destaque?.posicao ?? ultimo];
+  const nomear = (barra: BarraDoGrafico) => nomearBarra(barra, porSemana, hoje);
+  const doLeitor = barras[destaque?.posicao ?? ultimo];
 
   return (
     <Cartao
-      titulo="Entradas por dia"
-      etiqueta={resumo ? <EtiquetaDosDias {...resumo} /> : null}
-      complemento={
-        <ul className={styles.legenda}>
-          <li className={styles.visitantes}>Visitantes</li>
-          <li className={styles.entregadores}>Entregadores</li>
-        </ul>
-      }
+      titulo={titulo}
+      etiqueta={resumo ? <EtiquetaDosDias {...resumo} aoDestacar={destacarDia} /> : null}
+      complemento={<Legenda />}
     >
       <div className={styles.area}>
         <div
           ref={grafico}
-          className={juntarClasses(
-            styles.grafico,
-            dias.length > DIAS_COM_BARRA_LARGA && styles.denso,
-            dias.length < DIAS_DE_PONTA_A_PONTA && styles.folgado,
-          )}
+          className={arrumarBarras(barras.length, porSemana)}
           role="slider"
           tabIndex={0}
-          aria-label="Dia do gráfico"
+          aria-label={porSemana ? 'Semana do gráfico' : 'Dia do gráfico'}
           aria-valuemin={1}
-          aria-valuemax={dias.length}
+          aria-valuemax={barras.length}
           aria-valuenow={(destaque?.posicao ?? ultimo) + 1}
-          aria-valuetext={doLeitor ? descreverEntradasDoDia(doLeitor) : undefined}
+          aria-valuetext={doLeitor ? descreverContagem(nomear(doLeitor), doLeitor) : undefined}
           onPointerDown={aoApontar}
           onPointerMove={aoApontar}
           onPointerLeave={({ pointerType }) => {
@@ -118,40 +185,62 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
               <span>{linha}</span>
             </div>
           ))}
-          {dias.map(({ dia, visitantes, entregadores }, posicao) => (
-            <div
-              key={dia}
-              className={juntarClasses(styles.dia, emDestaque && emDestaque.dia !== dia && styles.apagado)}
-              data-dia={dia}
-            >
-              {resumo?.maisCheio.dia === dia ? (
-                <b className={styles.maior} style={{ bottom: altura(resumo.maisCheio.total) }} aria-hidden="true">
-                  {resumo.maisCheio.total}
-                </b>
-              ) : null}
-              {entregadores > 0 ? (
-                <i className={styles.entregadores} style={{ height: altura(entregadores) }} />
-              ) : null}
-              {visitantes > 0 ? <i className={styles.visitantes} style={{ height: altura(visitantes) }} /> : null}
-              {comData.includes(posicao) ? (
-                <span className={juntarClasses(
-                    styles.data,
-                    posicao === apertada && styles.apertada,
-                    dia === hoje && styles.hoje,
-                  )}
-                >
-                  {dia === hoje ? 'Hoje' : formatarDiaMes(dia)}
-                </span>
-              ) : null}
-            </div>
-          ))}
-          {resumo ? <div className={styles.media} style={{ bottom: altura(resumo.media) }} /> : null}
+          {barras.map((barra, posicao) => {
+            const { inicio, visitantes, entregadores } = barra;
+            const total = somar(barra);
+            const saida = alturaDeOndeSai(desenho.anteriores, posicao, barras.length);
+            const ehAtual = contemDia(barra, hoje);
+            const ehMaior = porSemana ? total === maior : resumo?.maisCheio.dia === inicio;
+            return (
+              <div
+                key={`${chave} ${inicio}`}
+                className={juntarClasses(styles.coluna, emDestaque && emDestaque.inicio !== inicio && styles.apagado)}
+                data-barra
+              >
+                {total > 0 ? (
+                  <span
+                    className={styles.barra}
+                    style={
+                      {
+                        height: altura(total),
+                        '--saida': (saida * topo) / total,
+                        '--ordem': posicao / barras.length,
+                      } as CSSProperties
+                    }
+                  >
+                    {entregadores > 0 ? <i className={styles.entregadores} style={{ flexGrow: entregadores }} /> : null}
+                    {visitantes > 0 ? <i className={styles.visitantes} style={{ flexGrow: visitantes }} /> : null}
+                  </span>
+                ) : null}
+                {ehMaior || (porSemana && total > 0) ? (
+                  <b className={juntarClasses(styles.valor, ehMaior && styles.maior)} style={{ bottom: altura(total) }} aria-hidden="true">
+                    {total}
+                  </b>
+                ) : null}
+                {comData.includes(posicao) ? (
+                  <span
+                    className={juntarClasses(
+                      styles.data,
+                      !porSemana && posicao === apertada && styles.apertada,
+                      porSemana && (ultimo - posicao) % 2 > 0 && styles.alternada,
+                      porSemana && (ultimo - posicao) % SEMANAS_ENTRE_DATAS_NO_CELULAR > 0 && styles.espacada,
+                      porSemana && ultimo - posicao === SEMANAS_ENTRE_DATAS_NO_CELULAR && styles.penultima,
+                      ehAtual && styles.atual,
+                    )}
+                  >
+                    {!ehAtual ? formatarDiaMes(inicio) : porSemana ? 'Esta semana' : 'Hoje'}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })}
+          {resumo && !porSemana ? <div className={styles.media} style={{ bottom: altura(resumo.media) }} /> : null}
           {destaque && emDestaque ? (
             <div
               className={juntarClasses(styles.balao, destaque.aEsquerda && styles.antes)}
               style={{ '--centro': `${destaque.centro}px` } as CSSProperties}
             >
-              <strong>{formatarDiaPorExtenso(emDestaque.dia)}</strong>
+              <strong>{nomear(emDestaque)}</strong>
               <span className={styles.deVisitantes}>
                 Visitantes <b>{emDestaque.visitantes}</b>
               </span>
@@ -159,27 +248,27 @@ export function GraficoDeEntradas({ dias, hoje }: GraficoDeEntradasProps) {
                 Entregadores <b>{emDestaque.entregadores}</b>
               </span>
               <span className={styles.total}>
-                Total <b>{emDestaque.visitantes + emDestaque.entregadores}</b>
+                Total <b>{somar(emDestaque)}</b>
               </span>
             </div>
           ) : null}
         </div>
         <div className="visually-hidden">
           <table>
-            <caption>Entradas por dia</caption>
+            <caption>{titulo}</caption>
             <thead>
               <tr>
-                <th scope="col">Dia</th>
+                <th scope="col">{porSemana ? 'Semana' : 'Dia'}</th>
                 <th scope="col">Visitantes</th>
                 <th scope="col">Entregadores</th>
               </tr>
             </thead>
             <tbody>
-              {dias.map(({ dia, visitantes, entregadores }) => (
-                <tr key={dia}>
-                  <th scope="row">{formatarData(dia)}</th>
-                  <td>{visitantes}</td>
-                  <td>{entregadores}</td>
+              {barras.map((barra) => (
+                <tr key={barra.inicio}>
+                  <th scope="row">{porSemana ? nomear(barra) : formatarData(barra.inicio)}</th>
+                  <td>{barra.visitantes}</td>
+                  <td>{barra.entregadores}</td>
                 </tr>
               ))}
             </tbody>

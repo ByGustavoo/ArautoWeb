@@ -24,12 +24,12 @@
   flex: 1;
   flex-direction: column;
   gap: var(--space-4);
-  animation: chegar 220ms var(--ease-out);
   transition: opacity var(--duration-base) var(--ease-out);
 }
 
 .atualizando {
   opacity: 0.55;
+  transition-delay: 300ms;
 }
 
 .semDados {
@@ -40,11 +40,4 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--surface);
-}
-
-@keyframes chegar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }

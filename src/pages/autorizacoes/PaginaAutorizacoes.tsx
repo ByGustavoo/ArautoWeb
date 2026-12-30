@@ -2,19 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Ban, CircleCheck, LockOpen, Pencil, Search, ShieldCheck, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CancelarAutorizacao, VerBloqueio } from '@/components/autorizacoes/FichaDaRegra';
-import { ListaDeRegras, chaveDaRegra, idDoMenu } from '@/components/autorizacoes/ListaDeRegras';
+import { ListaDeRegras, RegrasCarregando, chaveDaRegra, idDoMenu } from '@/components/autorizacoes/ListaDeRegras';
 import { PainelAutorizar } from '@/components/autorizacoes/PainelAutorizar';
 import { PainelBloquear } from '@/components/autorizacoes/PainelBloquear';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Alternador } from '@/components/ui/Alternador';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoBusca } from '@/components/ui/CampoBusca';
 import { Cartao } from '@/components/ui/Cartao';
+import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
 import { Ficha } from '@/components/ui/Ficha';
 import type { AcaoDoMenu } from '@/components/ui/MenuDeAcoes';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useSessao } from '@/providers/ProvedorSessao';
@@ -36,6 +38,9 @@ import styles from './PaginaAutorizacoes.module.css';
 
 const HOJE = AGORA_FICTICIO.slice(0, 10);
 
+const TITULO = 'Autorizações e bloqueios';
+const BUSCA = 'Nome, placa ou unidade';
+
 type TipoDeRegra = 'AUTORIZAR' | 'BLOQUEAR';
 
 const TIPOS = [
@@ -51,27 +56,67 @@ const FILTROS: { valor: FiltroDeRegras; rotulo: string }[] = [
 ];
 
 export function PaginaAutorizacoes() {
-  useTituloDaAba('Autorizações e bloqueios');
+  useTituloDaAba(TITULO);
   const { usuario } = useSessao();
-  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscarRegrasDeAcesso);
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscarRegrasDeAcesso, { comEsqueleto: true });
 
   if (dados && usuario) return <RegrasDeAcesso {...dados} usuario={usuario} aoAtualizar={atualizar} />;
+  if (!falhou) return <RegrasCarregandoNaTela ehSindico={usuario?.perfil === 'SINDICO'} />;
   return (
-    <Cartao titulo="Autorizações e bloqueios">
-      {falhou ? (
-        <AvisoDaLista
-          titulo="Não foi possível carregar as autorizações"
-          texto="Tente de novo. Se continuar, interfone para o morador antes de liberar."
-          acao={
-            <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
-              Tentar de novo
-            </Botao>
-          }
-        />
-      ) : (
-        <ListaCarregando linhas={8} />
-      )}
+    <Cartao titulo={TITULO}>
+      <AvisoDaLista
+        titulo="Não foi possível carregar as autorizações"
+        texto="Tente de novo. Se continuar, interfone para o morador antes de liberar."
+        acao={
+          <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+            Tentar de novo
+          </Botao>
+        }
+      />
     </Cartao>
+  );
+}
+
+function nomearNovaRegra(ehSindico: boolean): string {
+  return ehSindico ? 'Nova regra de acesso' : 'Nova autorização';
+}
+
+const naoMudar = () => undefined;
+
+function RegrasCarregandoNaTela({ ehSindico }: { ehSindico: boolean }) {
+  return (
+    <Esqueleto className={styles.tela}>
+      <section className={juntarClasses(styles.cartao, styles.painel)}>
+        <div className={styles.nova}>
+          <h2 className={styles.titulo}>{nomearNovaRegra(ehSindico)}</h2>
+          {ehSindico ? <Alternador rotulo="O que registrar" opcoes={TIPOS} valor="AUTORIZAR" aoMudar={naoMudar} /> : null}
+          <PainelAutorizar unidades={[]} bloqueios={[]} hoje={HOJE} aoEnviar={async () => undefined} />
+        </div>
+      </section>
+      <section className={styles.cartao}>
+        <header className={styles.topo}>
+          <h2>{TITULO}</h2>
+          <CampoBusca className={styles.busca} rotulo={BUSCA} valor="" aoMudar={naoMudar} />
+          <div className={styles.fichas}>
+            {FILTROS.map(({ valor, rotulo }) => (
+              <Ficha
+                key={valor}
+                rotulo={
+                  <>
+                    {rotulo} <Osso largura="1.2ch" />
+                  </>
+                }
+                marcada={valor === 'TODOS'}
+                aoClicar={naoMudar}
+              />
+            ))}
+          </div>
+        </header>
+        <div className={styles.rolagem}>
+          <RegrasCarregando />
+        </div>
+      </section>
+    </Esqueleto>
   );
 }
 
@@ -94,6 +139,7 @@ function RegrasDeAcesso({ autorizacoes, bloqueios, unidades, usuario, aoAtualiza
   const navegar = useNavigate();
   const ehSindico = usuario.perfil === 'SINDICO';
   const empilhada = useConsultaMidia('(max-width: 1239px)');
+  const tela = useRevelacao<HTMLDivElement>();
   const painel = useRef<HTMLElement>(null);
   const tituloDaEdicao = useRef<HTMLHeadingElement>(null);
   const avisoDeSucesso = useRef<HTMLDivElement>(null);
@@ -225,11 +271,11 @@ function RegrasDeAcesso({ autorizacoes, bloqueios, unidades, usuario, aoAtualiza
     );
   };
 
-  const nova = ehSindico ? 'Nova regra de acesso' : 'Nova autorização';
+  const nova = nomearNovaRegra(ehSindico);
 
   return (
-    <div className={styles.tela}>
-      <h1 className="visually-hidden">Autorizações e bloqueios</h1>
+    <div ref={tela} className={styles.tela}>
+      <h1 className="visually-hidden">{TITULO}</h1>
       <section
         ref={painel}
         className={juntarClasses(styles.cartao, styles.painel)}
@@ -305,8 +351,8 @@ function RegrasDeAcesso({ autorizacoes, bloqueios, unidades, usuario, aoAtualiza
 
       <section className={styles.cartao} aria-labelledby="titulo-da-lista">
         <header className={styles.topo}>
-          <h2 id="titulo-da-lista">Autorizações e bloqueios</h2>
-          <CampoBusca className={styles.busca} rotulo="Nome, placa ou unidade" valor={busca} aoMudar={setBusca} />
+          <h2 id="titulo-da-lista">{TITULO}</h2>
+          <CampoBusca className={styles.busca} rotulo={BUSCA} valor={busca} aoMudar={setBusca} />
           <div className={styles.fichas} role="group" aria-label="Mostrar">
             {FILTROS.map(({ valor, rotulo }) => (
               <Ficha

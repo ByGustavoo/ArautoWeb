@@ -21,17 +21,6 @@
   grid-column: 1;
 }
 
-.tela > * {
-  animation: chegar 220ms var(--ease-out);
-}
-
-@keyframes chegar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
 @media (max-width: 1599px) {
   .tela {
     grid-template-columns: 360px minmax(0, 1fr);

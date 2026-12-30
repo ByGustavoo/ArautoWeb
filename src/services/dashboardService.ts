@@ -22,19 +22,15 @@ export async function buscarDashboard(
   const registradas = movimento.filter(({ situacao }) => situacao === 'REGISTRADA');
   const negadas = movimento.filter(({ situacao }) => situacao === 'NEGADA');
   const ehDeHoje = ({ dataHora }: { dataHora: string }) => dataHora.startsWith(AGORA_FICTICIO.slice(0, 10));
-  const negadasDeHoje = negadas.filter(ehDeHoje);
-  const negadasNoPeriodo = negadas.filter(({ dataHora }) => estaNoPeriodo(dataHora, periodo));
   const anterior = periodoAnterior(periodo, AGORA_FICTICIO);
   const contarNoAnterior = (entradas: typeof movimento) =>
     anterior ? entradas.filter(({ dataHora }) => estaNoPeriodo(dataHora, anterior)).length : 0;
 
   return {
     ...resumirMovimento(periodo),
-    entradasNegadas: negadasNoPeriodo.length,
-    ultimaNegadaEm: negadasNoPeriodo[0]?.dataHora ?? null,
+    negadasEm: negadas.map(({ dataHora }) => dataHora).filter((dataHora) => estaNoPeriodo(dataHora, periodo)),
     entradasDeHoje: registradas.filter(ehDeHoje).length,
     normalAteEstaHora: calcularNormalAteEstaHora(registradas, AGORA_FICTICIO),
-    negadasDeHoje: { total: negadasDeHoje.length, ultimaEm: negadasDeHoje[0]?.dataHora ?? null },
     periodoAnterior: anterior
       ? { entradas: contarNoAnterior(registradas), negadas: contarNoAnterior(negadas) }
       : null,

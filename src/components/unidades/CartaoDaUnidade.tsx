@@ -1,12 +1,14 @@
 import { forwardRef } from 'react';
 import { Car, Package, Phone, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Osso } from '@/components/ui/Esqueleto';
 import { descreverMoradores, destacarNome } from '@/regras/unidades';
 import type { UnidadeEncontrada } from '@/regras/unidades';
 import { caminhoDaUnidade } from '@/routes/caminhos';
 import type { UnidadeDaListaResponseDTO } from '@/types/dto/unidades';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { variar } from '@/utils/variar';
 import styles from './Unidades.module.css';
 
 function NomeDestacado({ nome, busca }: { nome: string; busca: string }) {
@@ -88,3 +90,32 @@ export const CartaoDaUnidade = forwardRef<HTMLAnchorElement, CartaoDaUnidadeProp
     </Link>
   );
 });
+
+export function CartaoCarregando({ ordem }: { ordem: number }) {
+  return (
+    <div className={styles.unidade}>
+      <span className={styles.linha}>
+        <strong className={styles.numero}>
+          <Osso largura="6ch" />
+        </strong>
+        {ordem % 5 === 1 ? <Osso largura={112} altura={22} /> : null}
+      </span>
+      <span className={styles.titular}>
+        <Osso largura={variar(ordem, 78, 124)} />
+      </span>
+      <span className={styles.detalhe}>
+        <Osso largura={variar(ordem + 3, 66, 104)} />
+      </span>
+      <span className={juntarClasses(styles.linha, styles.rodape)}>
+        <span className={styles.dado}>
+          <Phone size={15} strokeWidth={2} />
+          <Osso largura={32} />
+        </span>
+        <span className={styles.dado}>
+          <Car size={16} strokeWidth={2} />
+          <Osso largura={10} />
+        </span>
+      </span>
+    </div>
+  );
+}

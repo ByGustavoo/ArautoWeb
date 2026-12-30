@@ -1,0 +1,24 @@
+.janela {
+  position: relative;
+  display: inline-block;
+  line-height: round(1.12em, 1px);
+  font-variant-numeric: tabular-nums;
+  clip-path: inset(0 -3ch 0 0);
+}
+
+.lugar {
+  visibility: hidden;
+}
+
+.tira {
+  position: absolute;
+  inset: 0 0 auto;
+  white-space: pre;
+  animation: contar var(--duracao) steps(var(--ultimo), end) var(--atraso) both;
+}
+
+@keyframes contar {
+  to {
+    transform: translateY(calc(var(--ultimo) * -1lh));
+  }
+}

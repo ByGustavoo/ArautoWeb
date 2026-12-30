@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CircleCheck, Plus } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoBusca } from '@/components/ui/CampoBusca';
 import { Cartao } from '@/components/ui/Cartao';
+import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
 import { Ficha } from '@/components/ui/Ficha';
-import { CartaoDaUnidade } from '@/components/unidades/CartaoDaUnidade';
+import { CartaoCarregando, CartaoDaUnidade } from '@/components/unidades/CartaoDaUnidade';
 import { PainelNovaUnidade } from '@/components/unidades/PainelNovaUnidade';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useSessao } from '@/providers/ProvedorSessao';
 import {
@@ -30,28 +32,67 @@ import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './PaginaUnidades.module.css';
 
+const TITULO = 'Unidades e moradores';
+const BUSCA = 'Unidade, morador ou placa';
+const FICHAS_CARREGANDO = [92, 88, 88, 88, 78];
+const CARTOES_CARREGANDO = 12;
+
 export function PaginaUnidades() {
-  useTituloDaAba('Unidades e moradores');
+  useTituloDaAba(TITULO);
   const { usuario } = useSessao();
-  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscarUnidades);
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscarUnidades, { comEsqueleto: true });
 
   if (dados && usuario) return <Unidades unidades={dados} usuario={usuario} aoAtualizar={atualizar} />;
+  if (!falhou) return <UnidadesCarregando ehSindico={usuario?.perfil === 'SINDICO'} />;
   return (
-    <Cartao titulo="Unidades e moradores">
-      {falhou ? (
-        <AvisoDaLista
-          titulo="Não foi possível carregar as unidades"
-          texto="Tente de novo em alguns instantes."
-          acao={
-            <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
-              Tentar de novo
-            </Botao>
-          }
-        />
-      ) : (
-        <ListaCarregando linhas={8} />
-      )}
+    <Cartao titulo={TITULO}>
+      <AvisoDaLista
+        titulo="Não foi possível carregar as unidades"
+        texto="Tente de novo em alguns instantes."
+        acao={
+          <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+            Tentar de novo
+          </Botao>
+        }
+      />
     </Cartao>
+  );
+}
+
+function UnidadesCarregando({ ehSindico }: { ehSindico: boolean }) {
+  return (
+    <Esqueleto className={styles.tela}>
+      <header className={styles.topo}>
+        <div>
+          <h1>{TITULO}</h1>
+          <p>
+            <Osso largura={228} />
+          </p>
+        </div>
+        <div className={styles.acoes}>
+          <CampoBusca className={styles.busca} rotulo={BUSCA} valor="" aoMudar={() => undefined} />
+          {ehSindico ? (
+            <Botao className={styles.nova} icone={Plus}>
+              Nova unidade
+            </Botao>
+          ) : null}
+        </div>
+      </header>
+      <div className={styles.fichas}>
+        {FICHAS_CARREGANDO.map((largura, ordem) => (
+          <Osso key={ordem} className={styles.fichaCarregando} largura={largura} altura="max(40px, var(--tap-size))" />
+        ))}
+      </div>
+      <div className={styles.conteudo}>
+        <ul className={styles.grade}>
+          {Array.from({ length: CARTOES_CARREGANDO }, (_, ordem) => (
+            <li key={ordem}>
+              <CartaoCarregando ordem={ordem} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Esqueleto>
   );
 }
 
@@ -66,6 +107,7 @@ function Unidades({ unidades, usuario, aoAtualizar }: UnidadesProps) {
   const avisoDeExclusao = useRef<HTMLDivElement>(null);
   const ehSindico = usuario.perfil === 'SINDICO';
   const empilhada = useConsultaMidia('(max-width: 1239px)');
+  const tela = useRevelacao<HTMLDivElement>();
   const botaoNova = useRef<HTMLButtonElement>(null);
   const painel = useRef<HTMLElement>(null);
   const acoes = useRef<HTMLDivElement>(null);
@@ -124,16 +166,16 @@ function Unidades({ unidades, usuario, aoAtualizar }: UnidadesProps) {
   };
 
   return (
-    <div className={styles.tela}>
+    <div ref={tela} className={styles.tela}>
       <header className={styles.topo}>
         <div>
-          <h1>Unidades e moradores</h1>
+          <h1>{TITULO}</h1>
           <p>{resumirUnidades(unidades)}</p>
         </div>
         <div ref={acoes} className={styles.acoes}>
           <CampoBusca
             className={styles.busca}
-            rotulo="Unidade, morador ou placa"
+            rotulo={BUSCA}
             valor={busca}
             limpavel
             aoMudar={buscar}

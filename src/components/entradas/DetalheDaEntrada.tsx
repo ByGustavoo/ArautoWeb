@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { PlacaDesenhada } from '@/components/comum/Placa';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
+import { Osso } from '@/components/ui/Esqueleto';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useSessao } from '@/providers/ProvedorSessao';
 import { descreverQuandoAnulou, situacaoDaAnulacao } from '@/regras/entradas';
@@ -14,8 +15,11 @@ import { formatarHora } from '@/utils/datas';
 import { descreverValidade } from '@/utils/descreverValidade';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { variar } from '@/utils/variar';
 import { AnularEntrada } from './AnularEntrada';
 import styles from './Entradas.module.css';
+
+const CAMPOS_CARREGANDO = 4;
 
 function descreverMomento({ tipo, empresa, dataHora, situacao }: RegistroDeEntradaResponseDTO): string {
   const papel = tipo === 'VISITANTE' ? 'Visitante' : ['Entregador', empresa].filter(Boolean).join(', ');
@@ -110,6 +114,39 @@ export function DetalheDaEntrada({ entrada, aoAnular }: DetalheDaEntradaProps) {
           </Botao>
         </div>
       )}
+    </>
+  );
+}
+
+export function DetalheCarregando() {
+  return (
+    <>
+      <header className={styles.identificacao}>
+        <div>
+          <h2>
+            <Osso largura={172} />
+          </h2>
+          <p>
+            <Osso largura={150} />
+          </p>
+        </div>
+        <Osso largura={118} altura={48} />
+      </header>
+      <dl className={styles.campos}>
+        {Array.from({ length: CAMPOS_CARREGANDO }, (_, linha) => (
+          <div key={linha}>
+            <dt>
+              <Osso largura={variar(linha, 56, 92)} />
+            </dt>
+            <dd>
+              <Osso largura={variar(linha + 2, 60, 116)} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className={styles.rodape}>
+        <Osso largura="100%" altura={52} />
+      </div>
     </>
   );
 }

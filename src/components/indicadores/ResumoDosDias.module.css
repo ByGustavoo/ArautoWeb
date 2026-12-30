@@ -1,50 +1,90 @@
-.media {
+.dias {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border-radius: 8px;
-  background-color: var(--neutral-soft);
-  font-size: var(--fs-sm);
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 0;
+}
+
+.dias div {
+  position: relative;
+  padding-left: 48px;
+  white-space: nowrap;
+}
+
+.dias dt {
+  font-size: 0.875rem;
   line-height: 18px;
   color: var(--text-muted);
 }
 
-.media::before {
-  content: '';
-  width: 16px;
-  margin-right: 3px;
-  border-top: 2px dashed var(--text-muted);
-}
-
-.media strong,
-.marcantes strong {
-  font-family: var(--font-figure);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.marcantes {
+.dias dd {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
   margin: 0;
-  font-size: var(--fs-sm);
+  font-size: 0.9375rem;
+  line-height: 22px;
+}
+
+.dias strong {
+  font-family: var(--font-figure);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.icone {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 50%;
+  background-color: var(--neutral-soft);
   color: var(--text-muted);
 }
 
-.marcantes div,
-.marcantes dd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.movimentado {
+  background-color: var(--accent-soft);
+  color: var(--accent);
 }
 
-.marcantes dd {
-  margin: 0;
+.tranquilo {
+  background-color: var(--positive-soft);
+  color: var(--positive);
 }
 
-.marcantes strong {
-  font-size: 1.125rem;
-  line-height: 1;
+.quando {
+  margin-left: 5px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-strong);
+  line-height: 18px;
+  color: var(--text-muted);
+  animation: trocar 420ms var(--ease-out) backwards;
+}
+
+@keyframes trocar {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .dias {
+    column-gap: 10px;
+  }
+
+  .dias div {
+    padding-left: 43px;
+  }
+}
+
+@media (max-width: 359px) {
+  .quando {
+    margin-left: 1px;
+    padding-left: 6px;
+  }
 }

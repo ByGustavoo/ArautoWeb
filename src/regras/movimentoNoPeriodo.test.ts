@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import {
+  alturaDeOndeSai,
   contarDias,
   contarPorDia,
   contarPorUnidade,
   descreverDatasComAno,
-  descreverEntradasDoDia,
-  descreverNegadasDeHoje,
+  descreverContagem,
   descreverPeriodo,
   escreverPeriodo,
   estaNoPeriodo,
@@ -77,10 +77,10 @@ it('escreve as datas com o ano, repetindo só quando ele muda', () => {
 });
 
 it('escreve as entradas de um dia', () => {
-  expect(descreverEntradasDoDia({ dia: '2026-12-15', visitantes: 24, entregadores: 13 })).toBe(
+  expect(descreverContagem('Terça, 15 de dezembro', { visitantes: 24, entregadores: 13 })).toBe(
     'Terça, 15 de dezembro: 24 visitantes e 13 entregadores, 37 no total',
   );
-  expect(descreverEntradasDoDia({ dia: '2026-12-15', visitantes: 1, entregadores: 1 })).toContain(
+  expect(descreverContagem('Terça, 15 de dezembro', { visitantes: 1, entregadores: 1 })).toContain(
     '1 visitante e 1 entregador',
   );
 });
@@ -127,15 +127,22 @@ it('escolhe as linhas do gráfico com números redondos', () => {
   expect(linhasDaEscala(430)).toEqual([200, 400, 600]);
 });
 
+it('faz cada barra sair da altura que o gráfico tinha naquele ponto', () => {
+  expect([0, 1, 2].map((posicao) => alturaDeOndeSai([], posicao, 3))).toEqual([0, 0, 0]);
+  expect([0, 1, 2, 3, 4].map((posicao) => alturaDeOndeSai([0.2, 0.6, 0.4], posicao, 5))).toEqual([
+    0.2,
+    expect.closeTo(0.4),
+    0.6,
+    0.5,
+    0.4,
+  ]);
+  expect([0, 1].map((posicao) => alturaDeOndeSai([0.2, 0.6, 0.4], posicao, 2))).toEqual([0.2, 0.4]);
+  expect(alturaDeOndeSai([0.2, 0.6], 0, 1)).toBe(0.6);
+});
+
 it('espalha as datas embaixo do gráfico sem encostar na última', () => {
   expect(posicoesComData(7)).toEqual([0, 1, 2, 3, 4, 5, 6]);
   expect(posicoesComData(30)).toEqual([0, 5, 10, 15, 20, 25, 29]);
   expect(posicoesComData(90)).toEqual([0, 15, 30, 45, 60, 75, 89]);
   expect(posicoesComData(1)).toEqual([0]);
-});
-
-it('diz quando foi a última entrada negada de hoje', () => {
-  expect(descreverNegadasDeHoje({ total: 0, ultimaEm: null })).toBe('Nenhuma hoje');
-  expect(descreverNegadasDeHoje({ total: 1, ultimaEm: '2026-12-26T11:36' })).toBe('1 hoje, às 11:36');
-  expect(descreverNegadasDeHoje({ total: 2, ultimaEm: '2026-12-26T14:32' })).toBe('2 hoje, a última às 14:32');
 });

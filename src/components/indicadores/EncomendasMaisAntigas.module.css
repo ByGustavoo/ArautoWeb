@@ -12,6 +12,14 @@
   align-items: center;
   gap: var(--space-3);
   min-height: 36px;
+  animation: chegar 420ms var(--ease-out) calc(120ms + var(--ordem) * 60ms) backwards;
+}
+
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
 }
 
 .unidade {

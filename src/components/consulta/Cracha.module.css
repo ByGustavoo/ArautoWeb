@@ -27,6 +27,10 @@
   --sobre-o-tom: var(--text-inverted);
 }
 
+.carregando {
+  --tom: var(--border);
+}
+
 .faixa {
   display: flex;
   align-items: center;
@@ -40,6 +44,14 @@
 
 .faixa svg {
   flex-shrink: 0;
+}
+
+.carregando .faixa > div {
+  min-width: 0;
+}
+
+.carregando .faixa {
+  background-color: var(--surface-muted);
 }
 
 .status {

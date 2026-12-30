@@ -1,11 +1,12 @@
 import { forwardRef } from 'react';
+import type { ReactNode } from 'react';
 import { SimboloMarca } from '@/components/comum/SimboloMarca';
 import { NOME_APLICACAO } from '@/constants/aplicacao';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './MarcaDoMenu.module.css';
 
 interface MarcaDoMenuProps {
-  condominio: string;
+  condominio: ReactNode;
   classeDoTexto?: string;
   recebeALogoDoLogin?: boolean;
 }

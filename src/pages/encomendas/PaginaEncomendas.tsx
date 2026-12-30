@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { CircleCheck, Package, PackageCheck, PackagePlus } from 'lucide-react';
+import { CircleCheck, Package } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ListaDePendentes } from '@/components/encomendas/ListaDePendentes';
 import { ListaDeRetiradas } from '@/components/encomendas/ListaDeRetiradas';
 import { PainelChegada } from '@/components/encomendas/PainelChegada';
 import { PainelEntregar } from '@/components/encomendas/PainelEntregar';
 import { PainelRetirada } from '@/components/encomendas/PainelRetirada';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Abas } from '@/components/ui/Abas';
 import { Alternador } from '@/components/ui/Alternador';
 import { Aviso } from '@/components/ui/Aviso';
@@ -15,6 +15,7 @@ import { CampoBusca } from '@/components/ui/CampoBusca';
 import { Cartao } from '@/components/ui/Cartao';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
 import { descreverEncomenda, encomendaCombina, retiradaCombina } from '@/regras/encomendas';
@@ -24,15 +25,12 @@ import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { EncomendasCarregando } from './EncomendasCarregando';
+import { BUSCA_DAS_ENCOMENDAS, PAINEIS } from './paineis';
+import type { PainelAberto } from './paineis';
 import styles from './PaginaEncomendas.module.css';
 
 type AbaDaLista = 'PENDENTES' | 'RETIRADAS';
-type PainelAberto = 'ENTREGA' | 'CHEGADA';
-
-const PAINEIS = [
-  { valor: 'ENTREGA' as const, rotulo: 'Entregar', icone: PackageCheck },
-  { valor: 'CHEGADA' as const, rotulo: 'Chegou encomenda', icone: PackagePlus },
-];
 
 const ROTULOS = {
   ENTREGA: 'Entregar encomenda',
@@ -40,27 +38,29 @@ const ROTULOS = {
   RETIRADA: 'Detalhes da retirada',
 };
 
+function lerPainel(parametros: URLSearchParams): PainelAberto {
+  return parametros.get('painel') === 'chegada' ? 'CHEGADA' : 'ENTREGA';
+}
+
 export function PaginaEncomendas() {
   useTituloDaAba('Encomendas');
   const { key } = useLocation();
-  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscarEncomendas);
+  const [parametros] = useSearchParams();
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscarEncomendas, { comEsqueleto: true });
 
   if (dados) return <Encomendas key={key} {...dados} aoAtualizar={atualizar} />;
+  if (!falhou) return <EncomendasCarregando painel={lerPainel(parametros)} />;
   return (
     <Cartao titulo="Encomendas">
-      {falhou ? (
-        <AvisoDaLista
-          titulo="Não foi possível carregar as encomendas"
-          texto="Tente de novo. Se continuar, anote a encomenda no papel e registre depois."
-          acao={
-            <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
-              Tentar de novo
-            </Botao>
-          }
-        />
-      ) : (
-        <ListaCarregando linhas={6} />
-      )}
+      <AvisoDaLista
+        titulo="Não foi possível carregar as encomendas"
+        texto="Tente de novo. Se continuar, anote a encomenda no papel e registre depois."
+        acao={
+          <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+            Tentar de novo
+          </Botao>
+        }
+      />
     </Cartao>
   );
 }
@@ -79,13 +79,14 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
   const { atualizar: atualizarResumo } = useEstadoDoResumo();
   const idPedido = Number(parametros.get('encomenda'));
   const idConteudo = useId();
+  const tela = useRevelacao<HTMLDivElement>();
   const painelLateral = useRef<HTMLElement>(null);
   const avisoDeSucesso = useRef<HTMLDivElement>(null);
   const empilhada = useConsultaMidia('(max-width: 1239px)');
 
   const [aba, setAba] = useState<AbaDaLista>('PENDENTES');
   const [busca, setBusca] = useState('');
-  const [painel, setPainel] = useState<PainelAberto>(parametros.get('painel') === 'chegada' ? 'CHEGADA' : 'ENTREGA');
+  const [painel, setPainel] = useState(() => lerPainel(parametros));
   const [idEscolhida, setIdEscolhida] = useState(
     () => (pendentes.find(({ id }) => id === idPedido) ?? pendentes[0])?.id ?? null,
   );
@@ -131,7 +132,7 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
   };
 
   return (
-    <div className={styles.tela}>
+    <div ref={tela} className={styles.tela}>
       <h1 className="visually-hidden">Encomendas</h1>
       <section className={styles.cartao} aria-label="Lista de encomendas">
         <div className={styles.topo}>
@@ -147,7 +148,7 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
           />
           <CampoBusca
             className={styles.busca}
-            rotulo="Unidade, nome ou transportadora"
+            rotulo={BUSCA_DAS_ENCOMENDAS}
             valor={busca}
             aoMudar={setBusca}
           />
@@ -180,6 +181,7 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
         ref={painelLateral}
         className={juntarClasses(styles.cartao, styles.painel, !emRetiradas && painel === 'CHEGADA' && styles.chegada)}
         aria-label={ROTULOS[emRetiradas ? 'RETIRADA' : painel]}
+        data-revela-dentro
       >
         {emRetiradas ? (
           retirada ? (

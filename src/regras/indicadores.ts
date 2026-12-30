@@ -2,7 +2,7 @@ import type { DashboardResponseDTO, EntradasPorDiaResponseDTO, PeriodoRequestDTO
 import { diasEntre, formatarDiaMes, formatarDiaPorExtenso, formatarHora, somarDias } from '@/utils/datas';
 import { formatarNumero } from '@/utils/formatarNumero';
 import { DIAS_PARA_DESTACAR_ENCOMENDA } from './encomendas';
-import { descreverNegadasDeHoje, primeiroDiaDoHistorico, somarEntradas } from './movimentoNoPeriodo';
+import { primeiroDiaDoHistorico, somarEntradas } from './movimentoNoPeriodo';
 
 const DIAS_DO_NORMAL = 30;
 
@@ -48,89 +48,82 @@ export function resumirDias(dias: readonly EntradasPorDiaResponseDTO[], hoje: st
   };
 }
 
-export type TomDoSelo = 'movimento' | 'atencao' | 'alerta' | 'melhora' | 'neutro';
+export type TomDaFrase = 'movimento' | 'atencao' | 'alerta' | 'melhora' | 'neutro';
 
-export interface SeloDoNumero {
-  tom: TomDoSelo;
-  icone: 'sobe' | 'desce' | 'igual' | 'relogio';
-  texto: string;
-  leitura: string;
-}
-
-interface Tons {
-  sobe: TomDoSelo;
-  desce: TomDoSelo;
-}
-
-const TONS_DO_MOVIMENTO: Tons = { sobe: 'movimento', desce: 'movimento' };
-const TONS_DAS_NEGADAS: Tons = { sobe: 'alerta', desce: 'melhora' };
-
-export function compararNumeros(
-  atual: number,
-  referencia: number,
-  tons: Tons,
-  escrever: (diferenca: number) => string = formatarNumero,
-): SeloDoNumero {
-  if (atual === referencia) return { tom: 'neutro', icone: 'igual', texto: 'Igual', leitura: '' };
-  const sentido = atual > referencia ? 'sobe' : 'desce';
-  return {
-    tom: tons[sentido],
-    icone: sentido,
-    texto: escrever(Math.abs(atual - referencia)),
-    leitura: sentido === 'sobe' ? 'a mais' : 'a menos',
-  };
-}
-
-function escreverPorcentagem(diferenca: number, referencia: number): string {
-  const porcentagem = Math.round((diferenca / referencia) * 100);
-  return porcentagem === 0 ? '< 1%' : `${formatarNumero(porcentagem)}%`;
-}
-
-function descreverReferencia(total: number): string {
-  if (total === 0) return 'não houve nenhuma';
-  return `${total === 1 ? 'foi' : 'foram'} ${formatarNumero(total)}`;
-}
-
-function nomearDiasAnteriores(dias: number): string {
-  return dias === 1 ? 'No dia anterior' : `Nos ${dias} dias anteriores`;
+export interface FraseDoNumero {
+  antes: string;
+  destaque: string;
+  depois: string;
+  tom: TomDaFrase;
 }
 
 export interface NumeroDoDashboard {
-  rotulo: string;
-  valor: string;
-  detalhe: string;
-  selo: SeloDoNumero | null;
+  valor: number;
+  frase: FraseDoNumero;
 }
 
-export function resumirPeriodo({
-  entradasPorDia,
-  periodoAnterior: anterior,
-}: Pick<DashboardResponseDTO, 'entradasPorDia' | 'periodoAnterior'>): NumeroDoDashboard {
-  const { visitantes, entregadores, total } = somarEntradas(entradasPorDia);
-  const numero = { rotulo: 'Entradas no período', valor: formatarNumero(total) };
+function escreverFrase(destaque: string, depois = '', tom: TomDaFrase = 'neutro', antes = ''): FraseDoNumero {
+  return { antes, destaque, depois, tom };
+}
+
+function nomearDiasAnteriores(dias: number): string {
+  return dias === 1 ? 'dia anterior' : `${dias} dias anteriores`;
+}
+
+function compararComAntes(dias: number): string {
+  return ` que ${dias === 1 ? 'no' : 'nos'} ${nomearDiasAnteriores(dias)}`;
+}
+
+function igualarComAntes(dias: number): string {
+  return ` ${dias === 1 ? 'ao' : 'aos'} ${nomearDiasAnteriores(dias)}`;
+}
+
+function descreverQuemEntrou(visitantes: number, entregadores: number): string {
+  const deVisitantes = `${formatarNumero(visitantes)} ${visitantes === 1 ? 'visitante' : 'visitantes'}`;
+  return `${deVisitantes} e ${formatarNumero(entregadores)} ${entregadores === 1 ? 'entregador' : 'entregadores'}`;
+}
+
+export function resumirPeriodo(
+  {
+    entradasPorDia,
+    periodoAnterior: anterior,
+  }: Pick<DashboardResponseDTO, 'entradasPorDia' | 'periodoAnterior'>,
+  hoje: string,
+): NumeroDoDashboard {
+  const { visitantes, entregadores, total: valor } = somarEntradas(entradasPorDia);
+  const dias = entradasPorDia.length;
   if (!anterior) {
-    const detalhe = `${formatarNumero(visitantes)} visitantes e ${formatarNumero(entregadores)} entregadores`;
-    return { ...numero, detalhe, selo: null };
+    const media = resumirDias(entradasPorDia, hoje)?.media;
+    if (!media) return { valor, frase: escreverFrase('', descreverQuemEntrou(visitantes, entregadores)) };
+    return { valor, frase: escreverFrase(`${formatarNumero(media)} por dia`, '', 'neutro', 'Cerca de ') };
   }
   const { entradas } = anterior;
+  if (entradas === 0) {
+    return { valor, frase: escreverFrase('Nenhuma', ` ${dias === 1 ? 'no' : 'nos'} ${nomearDiasAnteriores(dias)}`) };
+  }
+  if (valor === entradas) return { valor, frase: escreverFrase('Igual', igualarComAntes(dias)) };
+  const porcentagem = Math.round((Math.abs(valor - entradas) / entradas) * 100);
+  if (porcentagem === 0) return { valor, frase: escreverFrase('Quase igual', igualarComAntes(dias)) };
+  const sentido = valor > entradas ? 'a mais' : 'a menos';
   return {
-    ...numero,
-    detalhe: `${nomearDiasAnteriores(entradasPorDia.length)} ${descreverReferencia(entradas)}`,
-    selo: entradas
-      ? compararNumeros(total, entradas, TONS_DO_MOVIMENTO, (diferenca) => escreverPorcentagem(diferenca, entradas))
-      : null,
+    valor,
+    frase: escreverFrase(`${formatarNumero(porcentagem)}% ${sentido}`, compararComAntes(dias), 'movimento'),
   };
 }
 
-export function resumirHoje(
-  { entradasDeHoje, normalAteEstaHora }: Pick<DashboardResponseDTO, 'entradasDeHoje' | 'normalAteEstaHora'>,
-  agora: string,
-): NumeroDoDashboard {
+export function resumirHoje({
+  entradasDeHoje: valor,
+  normalAteEstaHora: normal,
+}: Pick<DashboardResponseDTO, 'entradasDeHoje' | 'normalAteEstaHora'>): NumeroDoDashboard {
+  if (valor === normal) return { valor, frase: escreverFrase('Igual', ' ao normal para este horário') };
+  const sentido = valor > normal ? 'a mais' : 'a menos';
   return {
-    rotulo: 'Entradas hoje',
-    valor: formatarNumero(entradasDeHoje),
-    detalhe: `O normal até ${formatarHora(agora)} é ${formatarNumero(normalAteEstaHora)}`,
-    selo: compararNumeros(entradasDeHoje, normalAteEstaHora, TONS_DO_MOVIMENTO),
+    valor,
+    frase: escreverFrase(
+      `${formatarNumero(Math.abs(valor - normal))} ${sentido}`,
+      ' que o normal para este horário',
+      'movimento',
+    ),
   };
 }
 
@@ -139,42 +132,61 @@ export function contarParadas(encomendas: readonly { diasParada: number }[]): nu
 }
 
 export function resumirPendentes(encomendas: readonly { diasParada: number }[]): NumeroDoDashboard {
+  const valor = encomendas.length;
   const paradas = contarParadas(encomendas);
-  const prazo = `há ${DIAS_PARA_DESTACAR_ENCOMENDA} dias ou mais`;
+  const prazo = ` há ${DIAS_PARA_DESTACAR_ENCOMENDA} dias ou mais`;
+  if (valor === 0) return { valor, frase: escreverFrase('Tudo entregue', '', 'melhora') };
+  if (paradas === 0) return { valor, frase: escreverFrase('Nenhuma', ` espera${prazo}`) };
   return {
-    rotulo: 'Encomendas pendentes',
-    valor: formatarNumero(encomendas.length),
-    detalhe: paradas ? `${paradas === 1 ? 'Parada' : 'Paradas'} ${prazo}` : `Nenhuma ${prazo}`,
-    selo: paradas
-      ? {
-          tom: 'atencao',
-          icone: 'relogio',
-          texto: `${formatarNumero(paradas)} ${paradas === 1 ? 'parada' : 'paradas'}`,
-          leitura: '',
-        }
-      : null,
+    valor,
+    frase: escreverFrase(`${formatarNumero(paradas)} ${paradas === 1 ? 'espera' : 'esperam'}`, prazo, 'atencao'),
   };
+}
+
+function descreverRitmo(total: number, dias: number): string {
+  if (total >= dias) return `${formatarNumero(Math.round(total / dias))} por dia`;
+  const intervalo = Math.round(dias / total);
+  return intervalo === 1 ? '1 por dia' : `1 a cada ${intervalo} dias`;
+}
+
+function descreverDiaDaUltima(dataHora: string, agora: string): string {
+  const atras = diasEntre(dataHora, agora);
+  if (atras === 0) return 'hoje';
+  return atras === 1 ? 'ontem' : `em ${formatarDiaMes(dataHora)}`;
 }
 
 export function resumirNegadas(
   {
     entradasPorDia,
-    entradasNegadas,
-    negadasDeHoje,
+    negadasEm,
     periodoAnterior: anterior,
-  }: Pick<DashboardResponseDTO, 'entradasPorDia' | 'entradasNegadas' | 'negadasDeHoje' | 'periodoAnterior'>,
+  }: Pick<DashboardResponseDTO, 'entradasPorDia' | 'negadasEm' | 'periodoAnterior'>,
   agora: string,
 ): NumeroDoDashboard {
-  const incluiHoje = entradasPorDia.at(-1)?.dia === agora.slice(0, 10);
-  const numero = { rotulo: 'Entradas negadas', valor: formatarNumero(entradasNegadas) };
-  if (!anterior) {
-    const detalhe = incluiHoje ? descreverNegadasDeHoje(negadasDeHoje) : 'No período escolhido';
-    return { ...numero, detalhe, selo: null };
+  const valor = negadasEm.length;
+  const dias = entradasPorDia.length;
+  if (anterior) {
+    if (valor === anterior.negadas) return { valor, frase: escreverFrase('Igual', igualarComAntes(dias)) };
+    const subiu = valor > anterior.negadas;
+    const diferenca = formatarNumero(Math.abs(valor - anterior.negadas));
+    return {
+      valor,
+      frase: escreverFrase(
+        `${diferenca} ${subiu ? 'a mais' : 'a menos'}`,
+        compararComAntes(dias),
+        subiu ? 'alerta' : 'melhora',
+      ),
+    };
   }
-  const deHoje = incluiHoje ? `. Hoje, ${negadasDeHoje.total || 'nenhuma'}` : '';
+  const [ultima] = negadasEm;
+  if (!ultima) return { valor, frase: escreverFrase('Nenhuma', ' no período', 'melhora') };
   return {
-    ...numero,
-    detalhe: `No período anterior ${descreverReferencia(anterior.negadas)}${deHoje}`,
-    selo: compararNumeros(entradasNegadas, anterior.negadas, TONS_DAS_NEGADAS),
+    valor,
+    frase: escreverFrase(
+      descreverRitmo(valor, dias),
+      `. A última foi ${descreverDiaDaUltima(ultima, agora)}`,
+      'neutro',
+      'Cerca de ',
+    ),
   };
 }

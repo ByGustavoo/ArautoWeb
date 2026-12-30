@@ -44,6 +44,8 @@ interface TresPerguntasProps {
   aoRegistrarOutra: () => void;
 }
 
+export const PERGUNTAS = ['Quem é?', 'Para onde vai?', 'Quem liberou?'] as const;
+
 const EMPRESAS = ['iFood', 'Rappi', 'Mercado Livre', 'Amazon', 'Correios'];
 const ORDEM_DOS_CAMPOS = ['nome', 'placa', 'documento', 'unidade'] as const;
 
@@ -124,7 +126,7 @@ export function TresPerguntas({
       <Passo
         ref={travarDepoisDeRegistrar}
         numero={1}
-        titulo="Quem é?"
+        titulo={PERGUNTAS[0]}
         dica={pessoa ? contarHistorico(pessoa) : 'Quem já veio tem os dados preenchidos'}
         encerrado={encerrado}
       >
@@ -194,7 +196,7 @@ export function TresPerguntas({
       <Passo
         ref={travarDepoisDeRegistrar}
         numero={2}
-        titulo="Para onde vai?"
+        titulo={PERGUNTAS[1]}
         dica={
           autorizacao
             ? 'A unidade da autorização já vem preenchida'
@@ -231,7 +233,7 @@ export function TresPerguntas({
       <Passo
         ref={passoDeQuemLiberou}
         numero={3}
-        titulo={registro ? 'Registro feito' : negando ? 'Entrada negada' : 'Quem liberou?'}
+        titulo={registro ? 'Registro feito' : negando ? 'Entrada negada' : PERGUNTAS[2]}
         dica={
           registro
             ? 'Já está no histórico'
@@ -260,7 +262,7 @@ export function TresPerguntas({
           <>
             {destino ? (
               <EscolhaDePessoa
-                rotulo="Quem liberou?"
+                rotulo={PERGUNTAS[2]}
                 rotuloDaOutra="Nome de quem liberou"
                 pessoas={destino.moradores.map(({ nome, titular }) => ({
                   nome,
@@ -274,7 +276,7 @@ export function TresPerguntas({
               <p className={styles.dica}>Os moradores aparecem aqui depois de escolher a unidade.</p>
             )}
             <AvisoDeFalha falha={falha} />
-            <div className={styles.botoes}>
+            <div className={styles.botoes} data-revela>
               <Botao tamanho="lg" larguraTotal icone={LogIn} carregando={enviando || conferindo} onClick={confirmar}>
                 Registrar entrada
               </Botao>

@@ -49,7 +49,9 @@ export function EscolhaDePeriodo({ periodo, agora, aoMudar }: EscolhaDePeriodoPr
         aria-expanded={aberto}
         onClick={alternar}
       >
-        {datas}
+        <span key={datas} className={styles.texto}>
+          {datas}
+        </span>
       </Botao>
       {aberto ? (
         <CalendarioDoPeriodo

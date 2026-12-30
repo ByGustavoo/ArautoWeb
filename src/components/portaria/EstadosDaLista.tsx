@@ -10,16 +10,3 @@ export function AvisoDaLista({ titulo, texto, acao }: { titulo: string; texto: s
     </div>
   );
 }
-
-export function ListaCarregando({ linhas }: { linhas: number }) {
-  return (
-    <div className={styles.carregando} role="status">
-      <span className="visually-hidden">Carregando…</span>
-      {Array.from({ length: linhas }, (_, indice) => (
-        <div key={indice} className={styles.linha}>
-          <span className={styles.barra} style={{ width: `${30 + ((indice * 17) % 25)}%` }} />
-        </div>
-      ))}
-    </div>
-  );
-}

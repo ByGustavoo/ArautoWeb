@@ -16,7 +16,6 @@
   flex: 1;
   grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
   gap: var(--space-4);
-  animation: chegar 220ms var(--ease-out);
 }
 
 .cartao {
@@ -52,6 +51,11 @@
   color: var(--text-muted);
 }
 
+.nomeCarregando {
+  position: absolute;
+  margin-left: 15px;
+}
+
 .botoes {
   display: flex;
   flex-wrap: wrap;
@@ -73,13 +77,6 @@
   font-weight: 500;
   color: var(--text);
   overflow-wrap: anywhere;
-}
-
-@keyframes chegar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @media (max-width: 1599px) {

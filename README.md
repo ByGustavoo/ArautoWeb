@@ -181,13 +181,14 @@
 
 🔹 **Dashboard**
 
-* **Números:** entradas no período e de hoje, encomendas pendentes e entradas negadas, comparadas com os dias anteriores ou com o normal até aquela hora. Cada cartão abre a tela com os detalhes.
+* **Números:** entradas no período e de hoje, encomendas pendentes e entradas negadas. Cada cartão tem uma frase curta que explica o número e um desenho: a linha do período, a barra de hoje com a marca do normal, um quadradinho por encomenda e um risco por entrada negada. O cartão abre a tela com os detalhes.
 
 * **Cores:** azul é movimento, amarelo pede atenção, vermelho é alerta e verde é melhora.
 
 * **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, com o primeiro e o último dia em dois cliques. Fica guardado no endereço da tela.
 
-* **Entradas por dia:** gráfico com visitantes e entregadores, com os números do dia num balão ao passar o mouse, tocar ou usar as setas do teclado, e os mesmos números em tabela para leitores de tela. No alto ficam a média por dia, sem contar o dia de hoje, e os dias mais cheio e mais calmo.
+* **Movimento:** ao abrir, inclusive vindo do Login, a tela aparece primeiro com o formato dela em cinza; quando os dados chegam, os números sobem do zero e as barras crescem; ao trocar o período, os números contam do valor antigo até o novo, as barras se transformam e as unidades deslizam para a nova posição. Quem pede menos movimento no sistema vê tudo já pronto.
+* **Entradas por dia:** gráfico com visitantes e entregadores, com os números do dia num balão ao passar o mouse, tocar ou usar as setas do teclado, e os mesmos números em tabela para leitores de tela. No alto, em letra grande e com palavras do dia a dia, ficam quantas entradas há em um dia comum (a média, sem contar o dia de hoje), o dia mais movimentado e o mais tranquilo; passar o mouse num desses dias destaca a barra dele. Acima de 45 dias, o gráfico mostra uma barra por semana, de segunda a domingo, com o total em cima de cada uma.
 
 * **Rankings:** as cinco unidades com mais visitas e com mais encomendas, com o nome do titular, somadas dos mesmos registros que aparecem na página de cada unidade.
 
@@ -207,7 +208,7 @@
 
 * **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, como no Dashboard.
 
-* **Entradas por dia:** o mesmo gráfico do Dashboard, com os números de cada dia.
+* **Entradas por dia:** o mesmo gráfico do Dashboard, com os números de cada dia ou, acima de 45 dias, de cada semana.
 
 * **Rankings:** as seis unidades que mais recebem visitas e encomendas, com o total de todas as unidades no canto. Só números, sem classificar morador.
 
@@ -248,6 +249,12 @@
 * **Uma tela só:** quando uma tela quebra, o menu e o cabeçalho continuam funcionando. No lugar dela aparece um quadro de chaves, com a chave que caiu e as outras telas a um clique, e dá para tentar de novo sem recarregar.
 
 * **Falha geral:** quando o sistema inteiro quebra, a tela orienta a recarregar e, se acontecer de novo, a anotar as entradas no papel e avisar o síndico.
+
+🔹 **Carregamento**
+
+* **Todas as telas:** enquanto os dados não chegam, a tela já aparece com o formato dela. Títulos, filtros e campos ficam prontos, e só o que vem do sistema fica em cinza.
+
+* **Troca de tela:** a tela antiga sai e a nova entra, com as linhas aparecendo uma depois da outra. Quem pede menos movimento no sistema não vê essas animações.
 
 🔹 **Menu e cabeçalho**
 

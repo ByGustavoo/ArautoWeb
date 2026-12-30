@@ -1,15 +1,18 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { PainelDaImportacao } from '@/components/registroDeAcoes/PainelDaImportacao';
 import { PeriodoDoRegistro } from '@/components/registroDeAcoes/PeriodoDoRegistro';
-import { TabelaDeAcoes } from '@/components/registroDeAcoes/TabelaDeAcoes';
+import { AcoesCarregando, TabelaDeAcoes } from '@/components/registroDeAcoes/TabelaDeAcoes';
 import { UsuarioDoRegistro } from '@/components/registroDeAcoes/UsuarioDoRegistro';
 import { Botao } from '@/components/ui/Botao';
 import { CampoBusca } from '@/components/ui/CampoBusca';
+import { Esqueleto } from '@/components/ui/Esqueleto';
 import { Ficha } from '@/components/ui/Ficha';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
+import { useDadosVisiveis } from '@/hooks/useDadosVisiveis';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useUsuario } from '@/providers/ProvedorSessao';
@@ -17,7 +20,6 @@ import { escreverPeriodo, lerPeriodo } from '@/regras/movimentoNoPeriodo';
 import { PERIODOS_DO_REGISTRO, PERIODO_PADRAO_DO_REGISTRO, filtrarAcoes } from '@/regras/registroDeAcoes';
 import type { FiltroDeAcoes } from '@/regras/registroDeAcoes';
 import { buscarRegistroDeAcoes } from '@/services/registroDeAcoesService';
-import type { RegistroDeAcoesResponseDTO } from '@/types/dto/registroDeAcoes';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './PaginaRegistroDeAcoes.module.css';
 
@@ -39,7 +41,7 @@ export function PaginaRegistroDeAcoes() {
     [parametros],
   );
   const buscar = useCallback(() => buscarRegistroDeAcoes(periodo, usuarioAtual), [periodo, usuarioAtual]);
-  const { dados, falhou, tentarDeNovo } = useDados(buscar);
+  const { dados, falhou, tentarDeNovo } = useDados(buscar, { comEsqueleto: true });
 
   const [filtro, setFiltro] = useState<FiltroDeAcoes>('TUDO');
   const [usuario, setUsuario] = useState<string | null>(null);
@@ -47,9 +49,8 @@ export function PaginaRegistroDeAcoes() {
   const [idAberta, setIdAberta] = useState<string | null>(null);
   const empilhada = useConsultaMidia('(max-width: 1239px)');
 
-  const anteriores = useRef<RegistroDeAcoesResponseDTO | null>(null);
-  if (dados) anteriores.current = dados;
-  const recebidos = dados ?? (falhou ? null : anteriores.current);
+  const recebidos = useDadosVisiveis(dados, falhou);
+  const colunas = useRevelacao<HTMLDivElement>(recebidos !== null);
 
   const acoes = useMemo(
     () => filtrarAcoes(recebidos?.acoes ?? [], { filtro, usuario, busca }),
@@ -89,6 +90,7 @@ export function PaginaRegistroDeAcoes() {
         </div>
       </header>
       <div
+        ref={colunas}
         className={juntarClasses(
           styles.colunas,
           aberta && styles.comPainel,
@@ -116,7 +118,9 @@ export function PaginaRegistroDeAcoes() {
               }
             />
           ) : !recebidos ? (
-            <ListaCarregando linhas={8} />
+            <Esqueleto className={styles.rolagem}>
+              <AcoesCarregando />
+            </Esqueleto>
           ) : acoes.length > 0 ? (
             <div
               key={`${filtro} ${usuario} ${busca} ${periodo.inicio} ${periodo.fim}`}

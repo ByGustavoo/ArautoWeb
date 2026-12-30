@@ -1,12 +1,14 @@
 import { useCallback, useMemo } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Botao } from '@/components/ui/Botao';
 import { Cartao } from '@/components/ui/Cartao';
-import { CartaoDaMoradia } from '@/components/unidades/CartaoDaMoradia';
-import { MovimentoDaUnidade } from '@/components/unidades/MovimentoDaUnidade';
+import { Esqueleto } from '@/components/ui/Esqueleto';
+import { CartaoDaMoradia, MoradiaCarregando } from '@/components/unidades/CartaoDaMoradia';
+import { MovimentoCarregando, MovimentoDaUnidade } from '@/components/unidades/MovimentoDaUnidade';
 import { useDados } from '@/hooks/useDados';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useSessao } from '@/providers/ProvedorSessao';
 import { montarMovimento } from '@/regras/movimentoDaUnidade';
@@ -20,8 +22,9 @@ export function PaginaDaUnidade() {
   const navegar = useNavigate();
   const { usuario } = useSessao();
   const buscar = useCallback(async () => ({ pagina: await buscarPaginaDaUnidade(chave) }), [chave]);
-  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar);
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar, { comEsqueleto: true });
   const pagina = dados?.pagina ?? null;
+  const tela = useRevelacao<HTMLDivElement>(pagina !== null);
   const itens = useMemo(() => (pagina ? montarMovimento(pagina) : []), [pagina]);
   useTituloDaAba(pagina ? formatarUnidade(pagina.unidade.unidade) : 'Unidade');
 
@@ -39,7 +42,6 @@ export function PaginaDaUnidade() {
         />
       );
     }
-    if (!dados) return <ListaCarregando linhas={8} />;
     return (
       <AvisoDaLista
         titulo="Unidade não encontrada"
@@ -54,7 +56,7 @@ export function PaginaDaUnidade() {
   };
 
   return (
-    <div className={styles.tela}>
+    <div ref={tela} className={styles.tela}>
       <Link className={styles.voltar} to={caminhos.unidades}>
         <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
         Unidades e moradores
@@ -64,6 +66,11 @@ export function PaginaDaUnidade() {
           <CartaoDaMoradia key={chave} pagina={pagina} usuario={usuario} aoAtualizar={atualizar} />
           <MovimentoDaUnidade key={`movimento-${chave}`} itens={itens} />
         </div>
+      ) : !dados && !falhou ? (
+        <Esqueleto className={styles.conteudo}>
+          <MoradiaCarregando podeEditar={usuario?.perfil === 'SINDICO'} />
+          <MovimentoCarregando />
+        </Esqueleto>
       ) : (
         <>
           <h1 className="visually-hidden">Unidades e moradores</h1>

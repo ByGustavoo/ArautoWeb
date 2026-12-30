@@ -1,12 +1,14 @@
 import { Undo2 } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { CaixaDeMarcar } from '@/components/ui/CaixaDeMarcar';
+import { Osso } from '@/components/ui/Esqueleto';
 import { ROTULO_DA_CATEGORIA } from '@/constants/recados';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import type { RecadoResolvidoResponseDTO } from '@/types/dto/passagemDeTurno';
 import type { RecadoResponseDTO } from '@/types/dto/portaria';
 import { formatarMomento } from '@/utils/datas';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { variar } from '@/utils/variar';
 import styles from './Passagem.module.css';
 
 export type RecadoDaLista = RecadoResponseDTO | RecadoResolvidoResponseDTO;
@@ -14,6 +16,8 @@ export type RecadoDaLista = RecadoResponseDTO | RecadoResolvidoResponseDTO;
 export const idDaCaixa = (idRecado: number) => `recado-${idRecado}`;
 
 export const estaResolvido = (recado: RecadoDaLista): recado is RecadoResolvidoResponseDTO => 'resolucao' in recado;
+
+const RECADOS_CARREGANDO = 3;
 
 interface ListaDeRecadosProps {
   rotulo: string;
@@ -75,6 +79,27 @@ export function ListaDeRecados({
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+export function RecadosCarregando() {
+  return (
+    <ul className={styles.recados}>
+      {Array.from({ length: RECADOS_CARREGANDO }, (_, linha) => (
+        <li key={linha}>
+          <Osso largura={26} altura={26} />
+          <div className={styles.recado}>
+            <p className={styles.texto}>
+              <Osso largura={`${variar(linha, 66, 88)}%`} />
+            </p>
+            <p className={styles.detalhe}>
+              <Osso largura={82} altura={22} />
+              <Osso largura={variar(linha, 164, 196)} />
+            </p>
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }

@@ -2,11 +2,13 @@ import type { ReactNode } from 'react';
 import { Crown, Pencil, Trash2, UserMinus, UserPlus } from 'lucide-react';
 import { PlacaDesenhada } from '@/components/comum/Placa';
 import { Botao } from '@/components/ui/Botao';
+import { Osso } from '@/components/ui/Esqueleto';
 import { MenuDeAcoes } from '@/components/ui/MenuDeAcoes';
 import { descreverVagas, descreverVeiculo } from '@/regras/moradia';
 import type { MoradorResponseDTO, UnidadeResponseDTO, VeiculoResponseDTO } from '@/types/dto/consulta';
 import { juntarClasses } from '@/utils/juntarClasses';
 import { normalizarTexto } from '@/utils/normalizarTexto';
+import { variar } from '@/utils/variar';
 import styles from './PaginaDaUnidade.module.css';
 
 const emId = (texto: string) => normalizarTexto(texto).replace(/[^a-z0-9]+/g, '-');
@@ -160,11 +162,53 @@ export function ListaDaMoradia({
   );
 }
 
+const MORADORES_CARREGANDO = 3;
+
+export function MoradoresCarregando({ podeEditar }: { podeEditar: boolean }) {
+  const aoAdicionar = podeEditar ? () => undefined : null;
+  return (
+    <>
+      <Secao titulo="Moradores" aoAdicionar={aoAdicionar} />
+      <ul className={styles.lista}>
+        {Array.from({ length: MORADORES_CARREGANDO }, (_, linha) => (
+          <li key={linha} className={styles.item}>
+            <div className={styles.nome}>
+              <strong>
+                <Osso largura={variar(linha, 78, 112)} />
+              </strong>
+              <span>
+                <Osso largura={52} />
+              </span>
+            </div>
+            <span className={styles.telefone}>
+              <Osso largura={124} />
+            </span>
+            {podeEditar ? <Osso largura={34} altura={34} /> : null}
+          </li>
+        ))}
+      </ul>
+      <Secao titulo="Veículos" aoAdicionar={aoAdicionar} />
+      <div className={styles.item}>
+        <div className={styles.nome}>
+          <strong>
+            <Osso largura={124} />
+          </strong>
+          <span>
+            <Osso largura={82} />
+          </span>
+        </div>
+        <Osso largura={122} altura={48} />
+        {podeEditar ? <Osso largura={34} altura={34} /> : null}
+      </div>
+    </>
+  );
+}
+
 interface SecaoProps {
   titulo: string;
   detalhe?: string;
-  idDoBotao: string;
-  rotuloDoBotao: string;
+  idDoBotao?: string;
+  rotuloDoBotao?: string;
   aoAdicionar: (() => void) | null;
 }
 

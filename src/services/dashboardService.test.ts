@@ -16,13 +16,12 @@ it('traz os números combinados dos últimos 30 dias', async () => {
   expect(somarEntradas(dados.entradasPorDia)).toEqual({ visitantes: 700, entregadores: 488, total: 1188 });
   expect(dados.entradasPorDia).toHaveLength(30);
   expect(dados).toMatchObject({
-    entradasNegadas: 7,
     entradasDeHoje: 23,
     normalAteEstaHora: 17,
-    ultimaNegadaEm: '2026-12-26T11:36',
     periodoAnterior: { entradas: 1164, negadas: 4 },
-    negadasDeHoje: { total: 1, ultimaEm: '2026-12-26T11:36' },
   });
+  expect(dados.negadasEm).toHaveLength(7);
+  expect(dados.negadasEm[0]).toBe('2026-12-26T11:36');
   expect(resumir(dados.visitasPorUnidade)).toEqual([
     'b-304: 31',
     'a-503: 28',
@@ -72,7 +71,7 @@ it('muda com o período e tem movimento nos 90 dias', async () => {
   expect(semana.entradasPorDia).toHaveLength(7);
   expect(trimestre.entradasPorDia).toHaveLength(90);
   expect(trimestre.entradasPorDia.every(({ visitantes, entregadores }) => visitantes > 0 && entregadores > 0)).toBe(true);
-  expect(trimestre.entradasNegadas).toBe(15);
+  expect(trimestre.negadasEm).toHaveLength(15);
   expect(trimestre.periodoAnterior).toBeNull();
   expect(semana.periodoAnterior?.entradas).toBeGreaterThan(200);
 });
@@ -82,10 +81,8 @@ it('conta a entrada negada agora e não abre para o porteiro', async () => {
     { nome: 'Leandro Pires', tipo: 'VISITANTE', empresa: null, placa: null, documento: null, unidade: null, motivo: null },
     'Marcos Ribeiro',
   );
-  const { negadasDeHoje, entradasNegadas } = await buscarDashboard(periodoAteHoje(30, HOJE), helena);
-  expect({ negadasDeHoje, entradasNegadas }).toEqual({
-    negadasDeHoje: { total: 2, ultimaEm: '2026-12-26T14:32' },
-    entradasNegadas: 8,
-  });
+  const { negadasEm } = await buscarDashboard(periodoAteHoje(30, HOJE), helena);
+  expect(negadasEm).toHaveLength(8);
+  expect(negadasEm.slice(0, 2)).toEqual(['2026-12-26T14:32', '2026-12-26T11:36']);
   await expect(buscarDashboard(periodoAteHoje(30, HOJE), { perfil: 'PORTEIRO' })).rejects.toThrow('Só o síndico');
 });

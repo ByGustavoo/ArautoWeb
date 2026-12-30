@@ -307,6 +307,10 @@
   color: var(--accent);
 }
 
+.iconeCarregando {
+  border-radius: 50%;
+}
+
 .negada {
   background-color: var(--negative-soft);
   color: var(--negative);

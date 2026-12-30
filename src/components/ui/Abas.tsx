@@ -1,11 +1,11 @@
 import { useRef } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import styles from './Abas.module.css';
 
 interface Aba<T extends string> {
   valor: T;
   rotulo: string;
-  total?: number;
+  total?: ReactNode;
 }
 
 interface AbasProps<T extends string> {

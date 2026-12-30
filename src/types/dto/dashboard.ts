@@ -25,11 +25,9 @@ export interface RelatorioResponseDTO {
 }
 
 export interface DashboardResponseDTO extends RelatorioResponseDTO {
-  entradasNegadas: number;
   entradasDeHoje: number;
   normalAteEstaHora: number;
-  ultimaNegadaEm: string | null;
-  negadasDeHoje: { total: number; ultimaEm: string | null };
+  negadasEm: string[];
   periodoAnterior: { entradas: number; negadas: number } | null;
   encomendasPendentes: EncomendaPendenteResponseDTO[];
 }

@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { PackageCheck } from 'lucide-react';
 import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
 import { Botao } from '@/components/ui/Botao';
-import { EscolhaDePessoa } from '@/components/ui/EscolhaDePessoa';
+import { Osso } from '@/components/ui/Esqueleto';
+import { EscolhaDePessoa, PessoasCarregando } from '@/components/ui/EscolhaDePessoa';
 import { useEnvio } from '@/hooks/useEnvio';
 import { useSessao } from '@/providers/ProvedorSessao';
 import {
@@ -18,9 +19,12 @@ import type { RetiradaResponseDTO } from '@/types/dto/encomendas';
 import type { EncomendaPendenteResponseDTO } from '@/types/dto/portaria';
 import { capitalizarNome } from '@/utils/capitalizarNome';
 import { formatarUnidade } from '@/utils/formatarUnidade';
-import { CicloDaEncomenda } from './CicloDaEncomenda';
+import { CicloCarregando, CicloDaEncomenda } from './CicloDaEncomenda';
 import { SeloDeDias } from './SeloDeDias';
 import styles from './Encomendas.module.css';
+
+const PERGUNTA = 'Quem está retirando?';
+const PESSOAS_CARREGANDO = 4;
 
 interface PainelEntregarProps {
   encomenda: EncomendaPendenteResponseDTO;
@@ -72,11 +76,11 @@ export function PainelEntregar({ encomenda, moradores, aoEntregar }: PainelEntre
       </header>
       <p className={styles.conteudo}>{descreverEncomenda(encomenda)}</p>
       <CicloDaEncomenda encomenda={encomenda} dias={diasParada}>
-        <h3 className={styles.pergunta}>Quem está retirando?</h3>
+        <h3 className={styles.pergunta}>{PERGUNTA}</h3>
       </CicloDaEncomenda>
       <div ref={area}>
         <EscolhaDePessoa
-          rotulo="Quem está retirando?"
+          rotulo={PERGUNTA}
           rotuloDaOutra="Nome de quem está retirando"
           pessoas={pessoas}
           escolha={escolha}
@@ -95,6 +99,32 @@ export function PainelEntregar({ encomenda, moradores, aoEntregar }: PainelEntre
       >
         Confirmar retirada
       </Botao>
+    </>
+  );
+}
+
+export function PainelEntregarCarregando() {
+  return (
+    <>
+      <header className={styles.identificacao}>
+        <div>
+          <h2>
+            <Osso largura={146} />
+          </h2>
+          <p>
+            <Osso largura={84} />
+          </p>
+        </div>
+        <Osso largura={128} altura={24} />
+      </header>
+      <p className={styles.conteudo}>
+        <Osso largura={156} />
+      </p>
+      <CicloCarregando>
+        <h3 className={styles.pergunta}>{PERGUNTA}</h3>
+      </CicloCarregando>
+      <PessoasCarregando quantas={PESSOAS_CARREGANDO} />
+      <Osso className={styles.confirmar} largura="100%" altura={52} />
     </>
   );
 }

@@ -1,11 +1,16 @@
 import { ChevronDown } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
+import { Osso } from '@/components/ui/Esqueleto';
 import { Iniciais } from '@/components/ui/Iniciais';
 import { useListaAosPoucos } from '@/hooks/useListaAosPoucos';
 import { NOME_DO_TIPO, contarMudancas, descreverQuando } from '@/regras/registroDeAcoes';
 import type { AcaoResponseDTO } from '@/types/dto/registroDeAcoes';
 import { formatarUnidade } from '@/utils/formatarUnidade';
+import { variar } from '@/utils/variar';
 import styles from './Registro.module.css';
+
+const COLUNAS = ['Quando', 'Usuário', 'O que fez', 'Unidade', 'Tipo'];
+const LINHAS_CARREGANDO = 11;
 
 interface TabelaDeAcoesProps {
   acoes: AcaoResponseDTO[];
@@ -27,12 +32,12 @@ export function TabelaDeAcoes({ acoes, agora, idAberta, parada, aoAbrir }: Tabel
         aria-rowcount={acoes.length + 1}
         data-com-painel={idAberta !== null || undefined}
       >
-        <div className={styles.cabecalho} role="row">
-          <span role="columnheader">Quando</span>
-          <span role="columnheader">Usuário</span>
-          <span role="columnheader">O que fez</span>
-          <span role="columnheader">Unidade</span>
-          <span role="columnheader">Tipo</span>
+        <div className={styles.cabecalho} role="row" data-fixo>
+          {COLUNAS.map((coluna) => (
+            <span key={coluna} role="columnheader">
+              {coluna}
+            </span>
+          ))}
         </div>
         {acoes.slice(0, mostrados).map((acao) => (
           <LinhaDaAcao key={acao.id} acao={acao} agora={agora} aberta={acao.id === idAberta} aoAbrir={aoAbrir} />
@@ -94,6 +99,38 @@ function LinhaDaAcao({ acao, agora, aberta, aoAbrir }: LinhaDaAcaoProps) {
           </Botao>
         </span>
       ) : null}
+    </div>
+  );
+}
+
+export function AcoesCarregando() {
+  return (
+    <div className={styles.tabela}>
+      <div className={styles.cabecalho}>
+        {COLUNAS.map((coluna) => (
+          <span key={coluna}>{coluna}</span>
+        ))}
+      </div>
+      {Array.from({ length: LINHAS_CARREGANDO }, (_, linha) => (
+        <div key={linha} className={styles.linha}>
+          <span className={styles.quando}>
+            <Osso largura={92} />
+          </span>
+          <span className={styles.quem}>
+            <Osso className={styles.retrato} largura={34} altura={34} />
+            <Osso largura={variar(linha, 82, 108)} />
+          </span>
+          <span className={styles.fez}>
+            <Osso largura={variar(linha + 2, 210, 330)} />
+          </span>
+          <span className={styles.unidade}>
+            <Osso largura={56} />
+          </span>
+          <span className={styles.tipo}>
+            <Osso largura={variar(linha, 58, 82)} altura={22} />
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

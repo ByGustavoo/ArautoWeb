@@ -3,7 +3,7 @@ import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './Cartao.module.css';
 
 interface CartaoProps {
-  titulo: string;
+  titulo: ReactNode;
   etiqueta?: ReactNode;
   complemento?: ReactNode;
   className?: string;

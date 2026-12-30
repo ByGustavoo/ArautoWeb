@@ -1,5 +1,5 @@
 .grafico {
-  --altura-do-grafico: clamp(188px, 100dvh - 715px, 260px);
+  --altura-do-grafico: clamp(158px, 100dvh - 745px, 260px);
 
   display: grid;
 }

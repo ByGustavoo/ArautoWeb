@@ -88,6 +88,14 @@
   text-align: left;
 }
 
+.nenhumaCarregando {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-inline: 20px;
+  border-top: 1px solid var(--border);
+}
+
 @media (hover: hover) {
   .pessoa:not([aria-current]):hover {
     background-color: var(--surface-muted);

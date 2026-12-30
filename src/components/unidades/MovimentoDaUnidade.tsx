@@ -3,6 +3,7 @@ import { Ban, LogIn, PackageCheck, PackagePlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Botao } from '@/components/ui/Botao';
+import { Osso } from '@/components/ui/Esqueleto';
 import { Ficha } from '@/components/ui/Ficha';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { filtrarMovimento, nomearDiaDoMovimento } from '@/regras/movimentoDaUnidade';
@@ -10,6 +11,7 @@ import type { FiltroDoMovimento, ItemDoMovimento } from '@/regras/movimentoDaUni
 import { caminhoDasEncomendas } from '@/routes/caminhos';
 import { formatarHora } from '@/utils/datas';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { variar } from '@/utils/variar';
 import styles from './PaginaDaUnidade.module.css';
 
 const FILTROS: { valor: FiltroDoMovimento; rotulo: string }[] = [
@@ -17,6 +19,9 @@ const FILTROS: { valor: FiltroDoMovimento; rotulo: string }[] = [
   { valor: 'ENTRADAS', rotulo: 'Entradas' },
   { valor: 'ENCOMENDAS', rotulo: 'Encomendas' },
 ];
+
+const TITULO = 'Movimento da unidade';
+const LINHAS_CARREGANDO = 9;
 
 const ICONES = { ENTRADA: LogIn, NEGADA: Ban, CHEGADA: PackagePlus, RETIRADA: PackageCheck };
 
@@ -26,6 +31,46 @@ const VAZIO: Record<FiltroDoMovimento, { titulo: string; texto: string }> = {
   ENCOMENDAS: { titulo: 'Nenhuma encomenda ainda', texto: 'O que chegar para esta unidade aparece aqui.' },
 };
 
+export function MovimentoCarregando() {
+  return (
+    <section className={styles.cartao}>
+      <header className={styles.topoDoMovimento}>
+        <h2>{TITULO}</h2>
+        <div className={styles.fichas}>
+          {FILTROS.map(({ valor, rotulo }) => (
+            <Ficha key={valor} rotulo={rotulo} marcada={valor === 'TUDO'} aoClicar={() => undefined} />
+          ))}
+        </div>
+      </header>
+      <div className={styles.rolagem}>
+        <ol className={styles.lista}>
+          {Array.from({ length: LINHAS_CARREGANDO }, (_, linha) => (
+            <li key={linha} className={styles.acontecimento}>
+              <time>
+                <strong>
+                  <Osso largura={variar(linha, 34, 46)} />
+                </strong>
+                <span>
+                  <Osso largura={38} />
+                </span>
+              </time>
+              <Osso className={styles.iconeCarregando} largura={38} altura={38} />
+              <div className={styles.fato}>
+                <strong>
+                  <Osso largura={variar(linha, 112, 188)} />
+                </strong>
+                <span>
+                  <Osso largura={variar(linha + 3, 90, 330)} />
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 export function MovimentoDaUnidade({ itens }: { itens: ItemDoMovimento[] }) {
   const navegar = useNavigate();
   const [filtro, setFiltro] = useState<FiltroDoMovimento>('TUDO');
@@ -34,7 +79,7 @@ export function MovimentoDaUnidade({ itens }: { itens: ItemDoMovimento[] }) {
   return (
     <section className={styles.cartao} aria-labelledby="titulo-do-movimento">
       <header className={styles.topoDoMovimento}>
-        <h2 id="titulo-do-movimento">Movimento da unidade</h2>
+        <h2 id="titulo-do-movimento">{TITULO}</h2>
         <div className={styles.fichas} role="group" aria-label="Mostrar">
           {FILTROS.map(({ valor, rotulo }) => (
             <Ficha key={valor} rotulo={rotulo} marcada={filtro === valor} aoClicar={() => setFiltro(valor)} />

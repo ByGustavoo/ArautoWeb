@@ -2,13 +2,16 @@ import { useCallback, useState } from 'react';
 import { Bike, User } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Cracha } from '@/components/consulta/Cracha';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
+import { PerguntasCarregando } from '@/components/registro/PerguntasCarregando';
 import { TresPerguntas } from '@/components/registro/TresPerguntas';
 import { Alternador } from '@/components/ui/Alternador';
 import { Botao } from '@/components/ui/Botao';
 import { Cartao } from '@/components/ui/Cartao';
+import { Esqueleto } from '@/components/ui/Esqueleto';
 import { useDados } from '@/hooks/useDados';
 import { useReconhecimento } from '@/hooks/useReconhecimento';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { ENTRADA_VAZIA, preencherComPessoa } from '@/regras/preenchimentoDaEntrada';
 import { caminhoDoRegistro } from '@/routes/caminhos';
@@ -23,13 +26,12 @@ const TIPOS = [
   { valor: 'ENTREGADOR' as const, rotulo: 'Entregador', icone: Bike },
 ];
 
-export function PaginaRegistrarEntrada() {
-  useTituloDaAba('Registrar entrada');
-  const { key } = useLocation();
-  return <Carregamento key={key} />;
-}
+const TITULO = 'Registrar entrada';
+const QUEM_ENTRA = 'Quem está entrando';
 
-function Carregamento() {
+export function PaginaRegistrarEntrada() {
+  useTituloDaAba(TITULO);
+  const { key } = useLocation();
   const [parametros] = useSearchParams();
   const idAutorizacao = Number(parametros.get('autorizacao'));
   const tipoPedido: TipoPessoa = parametros.get('tipo') === 'entregador' ? 'ENTREGADOR' : 'VISITANTE';
@@ -40,28 +42,37 @@ function Carregamento() {
       ),
     [idAutorizacao],
   );
-  const { dados, falhou, tentarDeNovo } = useDados(buscar);
+  const { dados, falhou, tentarDeNovo } = useDados(buscar, { comEsqueleto: true });
 
-  if (dados) return <Registro {...dados} tipoPedido={tipoPedido} />;
+  if (dados) return <Registro key={key} {...dados} tipoPedido={tipoPedido} />;
+  if (!falhou) {
+    return (
+      <Esqueleto className={styles.tela}>
+        <header className={styles.topo}>
+          <h1>{TITULO}</h1>
+          <Alternador rotulo={QUEM_ENTRA} opcoes={TIPOS} valor={tipoPedido} aoMudar={() => undefined} />
+        </header>
+        <div className={styles.passos}>
+          <PerguntasCarregando tipo={tipoPedido} />
+        </div>
+      </Esqueleto>
+    );
+  }
   return (
     <div className={styles.tela}>
       <header className={styles.topo}>
-        <h1>Registrar entrada</h1>
+        <h1>{TITULO}</h1>
       </header>
-      <Cartao titulo={falhou ? 'Registro indisponível' : 'Carregando as unidades'}>
-        {falhou ? (
-          <AvisoDaLista
-            titulo="Não foi possível carregar as unidades"
-            texto="Sem elas não dá para registrar a entrada. Tente de novo."
-            acao={
-              <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
-                Tentar de novo
-              </Botao>
-            }
-          />
-        ) : (
-          <ListaCarregando linhas={3} />
-        )}
+      <Cartao titulo="Registro indisponível">
+        <AvisoDaLista
+          titulo="Não foi possível carregar as unidades"
+          texto="Sem elas não dá para registrar a entrada. Tente de novo."
+          acao={
+            <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+              Tentar de novo
+            </Botao>
+          }
+        />
       </Cartao>
     </div>
   );
@@ -75,6 +86,7 @@ interface RegistroProps {
 
 function Registro({ unidades, autorizada, tipoPedido }: RegistroProps) {
   const navegar = useNavigate();
+  const tela = useRevelacao<HTMLDivElement>();
   const [tipo, setTipo] = useState<TipoPessoa>(autorizada?.tipo === 'ENTREGADOR' ? 'ENTREGADOR' : tipoPedido);
   const [estado, setEstado] = useState(() =>
     autorizada
@@ -102,9 +114,9 @@ function Registro({ unidades, autorizada, tipoPedido }: RegistroProps) {
   };
 
   return (
-    <div className={styles.tela}>
+    <div ref={tela} className={styles.tela}>
       <header className={styles.topo}>
-        <h1>Registrar entrada</h1>
+        <h1>{TITULO}</h1>
         {bloqueada ? (
           registro ? null : (
             <Botao variante="secondary" onClick={dizerQueNaoEhEssaPessoa}>
@@ -112,7 +124,7 @@ function Registro({ unidades, autorizada, tipoPedido }: RegistroProps) {
             </Botao>
           )
         ) : registro ? null : (
-          <Alternador rotulo="Quem está entrando" opcoes={TIPOS} valor={tipo} aoMudar={setTipo} />
+          <Alternador rotulo={QUEM_ENTRA} opcoes={TIPOS} valor={tipo} aoMudar={setTipo} />
         )}
       </header>
       {bloqueada ? (

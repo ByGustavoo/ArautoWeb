@@ -1,0 +1,16 @@
+.palco {
+  position: relative;
+}
+
+.saida {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.saida,
+.saida * {
+  animation: none !important;
+  transition: none !important;
+}

@@ -1,5 +1,8 @@
+import { Osso } from '@/components/ui/Esqueleto';
 import type { NumerosDoTurnoResponseDTO } from '@/types/dto/passagemDeTurno';
 import styles from './Passagem.module.css';
+
+const ROTULOS_CARREGANDO = [72, 124, 172, 178];
 
 export function NumerosDoTurno({
   entradas,
@@ -19,6 +22,21 @@ export function NumerosDoTurno({
       {numeros.map(({ total, rotulo }) => (
         <li key={rotulo}>
           <strong>{total}</strong> {rotulo}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function NumerosDoTurnoCarregando() {
+  return (
+    <ul className={styles.numeros}>
+      {ROTULOS_CARREGANDO.map((largura) => (
+        <li key={largura}>
+          <strong>
+            <Osso largura="1.1ch" />
+          </strong>
+          <Osso largura={largura} />
         </li>
       ))}
     </ul>

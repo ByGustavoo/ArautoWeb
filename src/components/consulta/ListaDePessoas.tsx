@@ -1,9 +1,13 @@
 import type { PessoaConsultadaResponseDTO } from '@/types/dto/consulta';
+import { Osso } from '@/components/ui/Esqueleto';
 import { ehBuscaPorPlaca } from '@/regras/buscaDePessoas';
 import { formatarUnidade } from '@/utils/formatarUnidade';
+import { variar } from '@/utils/variar';
 import { NOME_PENDENTE } from './pessoaNova';
 import { SeloDeStatus } from './SeloDeStatus';
 import styles from './ListaDePessoas.module.css';
+
+const LINHAS_CARREGANDO = 3;
 
 interface ListaDePessoasProps {
   busca: string;
@@ -66,6 +70,39 @@ export function ListaDePessoas({
           Não é nenhuma dessas pessoas
         </button>
       ) : null}
+    </section>
+  );
+}
+
+export function PessoasDaBuscaCarregando({ busca }: { busca: string }) {
+  return (
+    <section className={styles.cartao}>
+      <header className={styles.topo}>
+        <h2>Procurando “{busca}”</h2>
+        <p>
+          <Osso largura={170} />
+        </p>
+      </header>
+      <ul className={styles.lista}>
+        {Array.from({ length: LINHAS_CARREGANDO }, (_, linha) => (
+          <li key={linha}>
+            <div className={styles.pessoa}>
+              <span className={styles.texto}>
+                <span className={styles.nome}>
+                  <Osso largura={variar(linha, 78, 118)} />
+                </span>
+                <span className={styles.detalhe}>
+                  <Osso largura={variar(linha + 2, 48, 116)} />
+                </span>
+              </span>
+              <Osso largura={variar(linha, 92, 118)} altura={28} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className={styles.nenhumaCarregando}>
+        <Osso largura={190} />
+      </p>
     </section>
   );
 }

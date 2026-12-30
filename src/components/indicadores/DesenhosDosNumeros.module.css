@@ -1,68 +1,162 @@
-.dias {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 34px;
+.curva {
+  width: 100%;
+  height: 44px;
+  overflow: visible;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.27), #000000 45%);
 }
 
-.dias i {
-  width: 6px;
-  border-radius: 2px 2px 0 0;
-  background-color: color-mix(in srgb, var(--chart-visitantes) 42%, transparent);
+.traco {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
-.dias i:last-child {
-  background-color: var(--chart-visitantes);
+.curva {
+  animation: abrir 1200ms var(--ease-out) 150ms backwards;
 }
 
-.duas {
+.sombra {
+  animation: surgir 600ms var(--ease-out) 700ms backwards;
+}
+
+.trilho,
+.tempo {
   display: grid;
-  gap: 4px;
-  width: 104px;
+  gap: 5px;
+  font-size: var(--fs-sm);
+  line-height: 16px;
+  color: var(--text-muted);
 }
 
-.duas i {
-  height: 8px;
-  border-radius: 0 4px 4px 0;
+.pista {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background-color: var(--neutral-soft);
+}
+
+.pista i {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 var(--falta) 0 0 round 6px);
+  background-color: var(--accent);
+  transition: clip-path 700ms var(--ease-out);
+  animation: esticar 1100ms var(--ease-out) 200ms backwards;
+}
+
+.pista b {
+  position: absolute;
+  inset-block: -4px;
+  left: var(--lugar);
+  width: 3px;
+  border-radius: 2px;
+  background-color: var(--text);
+  box-shadow: 0 0 0 2px var(--surface);
+  translate: -50% 0;
+  transition: left 700ms var(--ease-out);
+  animation: surgir 300ms var(--ease-out) 1050ms backwards;
+}
+
+.normal {
+  position: relative;
+  height: 16px;
+}
+
+.normal span {
+  position: absolute;
+  left: clamp(34px, var(--lugar), 100% - 34px);
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: surgir 300ms var(--ease-out) 1050ms backwards;
+}
+
+.quadrados {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  max-width: 168px;
+  margin-left: auto;
+}
+
+.quadrados i {
+  height: 17px;
+  border-radius: 4px;
   background-color: var(--border-strong);
+  animation: brotar 340ms var(--ease-out) calc(250ms + var(--ordem) * 560ms) backwards;
 }
 
-.duas .atual {
-  background-color: var(--chart-visitantes);
-}
-
-.duas .alerta {
-  background-color: var(--negative);
-}
-
-.duas .melhora {
-  background-color: var(--positive);
+.quadrados .parada,
+.parte i {
+  background-color: var(--warning-graphic);
 }
 
 .parte {
-  display: flex;
-  gap: 2px;
-  width: 104px;
-}
-
-.parte i {
-  flex-basis: 0;
-  height: 8px;
+  display: block;
+  overflow: hidden;
+  height: 12px;
+  border-radius: 6px;
   background-color: var(--border-strong);
 }
 
-.parte i:first-child {
-  border-radius: 4px 0 0 4px;
+.parte i {
+  display: block;
+  height: 100%;
+  clip-path: inset(0 var(--falta) 0 0);
+  animation: esticar 1100ms var(--ease-out) 200ms backwards;
 }
 
-.parte i:last-child {
-  border-radius: 0 4px 4px 0;
+.riscos {
+  position: relative;
+  height: 20px;
+  border-bottom: 2px solid var(--border-strong);
 }
 
-.parte i:only-child {
-  border-radius: 4px;
+.riscos i {
+  position: absolute;
+  bottom: 3px;
+  left: var(--lugar);
+  width: 5px;
+  height: 15px;
+  border-radius: 3px;
+  background-color: var(--negative);
+  translate: -50% 0;
+  transform-origin: bottom;
+  animation: brotar 340ms var(--ease-out) calc(250ms + var(--ordem) * 600ms) backwards;
 }
 
-.parte .destacada {
-  background-color: var(--warning-graphic);
+.pontas {
+  display: flex;
+  justify-content: space-between;
+}
+
+@keyframes abrir {
+  from {
+    clip-path: inset(-6px 100% -6px 0);
+  }
+
+  to {
+    clip-path: inset(-6px -6px -6px 0);
+  }
+}
+
+@keyframes esticar {
+  from {
+    clip-path: inset(0 100% 0 0 round 6px);
+  }
+}
+
+@keyframes brotar {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
 }

@@ -1,13 +1,16 @@
 import { CalendarX2 } from 'lucide-react';
 import { Cartao } from '@/components/ui/Cartao';
+import { Osso } from '@/components/ui/Esqueleto';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import type { PessoaConsultadaResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
 import { formatarDiaDaVisita, formatarHora } from '@/utils/datas';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
+import { variar } from '@/utils/variar';
 import styles from './HistoricoDeVisitas.module.css';
 
 const VISITAS_DA_UNIDADE = 10;
+const LINHAS_CARREGANDO = 8;
 
 function contarVisitas(visitas: VisitaResponseDTO[]): string {
   const negadas = visitas.filter(({ negada }) => negada).length;
@@ -60,6 +63,35 @@ export function HistoricoDeVisitas({ pessoa, className }: { pessoa: PessoaConsul
           ))}
         </ul>
       )}
+    </Cartao>
+  );
+}
+
+export function HistoricoCarregando({ className }: { className?: string }) {
+  return (
+    <Cartao className={className} titulo={<Osso largura={186} />}>
+      <ul className={styles.lista}>
+        {Array.from({ length: LINHAS_CARREGANDO }, (_, linha) => (
+          <li key={linha} className={styles.linha}>
+            <div className={styles.quando}>
+              <strong>
+                <Osso largura={variar(linha, 34, 70)} />
+              </strong>
+              <span>
+                <Osso largura={34} />
+              </span>
+            </div>
+            <div className={styles.oQue}>
+              <strong>
+                <Osso largura={variar(linha + 2, 92, 176)} />
+              </strong>
+              <span>
+                <Osso largura={variar(linha, 118, 146)} />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </Cartao>
   );
 }

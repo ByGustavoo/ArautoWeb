@@ -2,7 +2,7 @@ import type { EntradasPorDiaResponseDTO, PeriodoRequestDTO, TotalDaUnidadeRespon
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { Unidade } from '@/types/unidade';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
-import { diasEntre, formatarData, formatarDiaMes, formatarDiaPorExtenso, formatarHora, somarDias } from '@/utils/datas';
+import { diasEntre, formatarData, formatarDiaMes, somarDias } from '@/utils/datas';
 import { limitarDia } from './calendario';
 import { ordenarUnidades } from './unidades';
 
@@ -92,10 +92,19 @@ export function descreverPeriodo(periodo: PeriodoRequestDTO, hoje: string): stri
   return `${periodo.inicio === periodo.fim ? 'em' : 'de'} ${descreverDatas(periodo)}`;
 }
 
-export function descreverEntradasDoDia({ dia, visitantes, entregadores }: EntradasPorDiaResponseDTO): string {
+type Contagem = Pick<EntradasPorDiaResponseDTO, 'visitantes' | 'entregadores'>;
+
+export function descreverContagem(quando: string, { visitantes, entregadores }: Contagem): string {
   const deVisitantes = `${visitantes} ${visitantes === 1 ? 'visitante' : 'visitantes'}`;
   const deEntregadores = `${entregadores} ${entregadores === 1 ? 'entregador' : 'entregadores'}`;
-  return `${formatarDiaPorExtenso(dia)}: ${deVisitantes} e ${deEntregadores}, ${visitantes + entregadores} no total`;
+  return `${quando}: ${deVisitantes} e ${deEntregadores}, ${visitantes + entregadores} no total`;
+}
+
+export function alturaDeOndeSai(anteriores: readonly number[], posicao: number, total: number): number {
+  const ponto = (total > 1 ? posicao / (total - 1) : 1) * Math.max(0, anteriores.length - 1);
+  const antes = anteriores[Math.floor(ponto)] ?? 0;
+  const depois = anteriores[Math.ceil(ponto)] ?? 0;
+  return antes + (depois - antes) * (ponto % 1);
 }
 
 export function estaNoPeriodo(dataHora: string, { inicio, fim }: PeriodoRequestDTO): boolean {
@@ -161,10 +170,4 @@ export function posicoesComData(total: number): number[] {
   return [...regulares.filter((posicao) => posicao === 0 || ultima - posicao > passo / 2), ultima].filter(
     (posicao, indice, todas) => todas.indexOf(posicao) === indice,
   );
-}
-
-export function descreverNegadasDeHoje({ total, ultimaEm }: { total: number; ultimaEm: string | null }): string {
-  if (total === 0 || !ultimaEm) return 'Nenhuma hoje';
-  const hora = `às ${formatarHora(ultimaEm)}`;
-  return total === 1 ? `1 hoje, ${hora}` : `${total} hoje, a última ${hora}`;
 }

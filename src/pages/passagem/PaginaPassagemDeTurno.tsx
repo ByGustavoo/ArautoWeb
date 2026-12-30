@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
 import { FormularioDeRecado } from '@/components/passagem/FormularioDeRecado';
-import { ListaDeRecados, estaResolvido, idDaCaixa } from '@/components/passagem/ListaDeRecados';
+import { ListaDeRecados, RecadosCarregando, estaResolvido, idDaCaixa } from '@/components/passagem/ListaDeRecados';
 import type { RecadoDaLista } from '@/components/passagem/ListaDeRecados';
-import { NumerosDoTurno } from '@/components/passagem/NumerosDoTurno';
-import { ProximoTurno } from '@/components/passagem/ProximoTurno';
-import { AvisoDaLista, ListaCarregando } from '@/components/portaria/EstadosDaLista';
+import { NumerosDoTurno, NumerosDoTurnoCarregando } from '@/components/passagem/NumerosDoTurno';
+import { ProximoTurno, ProximoTurnoCarregando } from '@/components/passagem/ProximoTurno';
+import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Botao } from '@/components/ui/Botao';
 import { Cartao } from '@/components/ui/Cartao';
+import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
 import { useDados } from '@/hooks/useDados';
+import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
 import { useSessao, useUsuario } from '@/providers/ProvedorSessao';
@@ -25,29 +27,68 @@ import {
 import type { EscreverRecadoRequestDTO, PassagemDeTurnoResponseDTO } from '@/types/dto/passagemDeTurno';
 import styles from './PaginaPassagemDeTurno.module.css';
 
+const TITULO = 'Passagem de turno';
+
 export function PaginaPassagemDeTurno() {
-  useTituloDaAba('Passagem de turno');
+  useTituloDaAba(TITULO);
   const usuario = useUsuario();
   const buscar = useCallback(() => buscarPassagemDeTurno(usuario), [usuario]);
-  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar);
+  const { dados, falhou, tentarDeNovo, atualizar } = useDados(buscar, { comEsqueleto: true });
 
   if (dados) return <Passagem passagem={dados} aoAtualizar={atualizar} />;
+  if (!falhou) return <PassagemCarregando />;
   return (
-    <Cartao titulo="Passagem de turno">
-      {falhou ? (
-        <AvisoDaLista
-          titulo="Não foi possível carregar o turno"
-          texto="Tente de novo antes de passar o turno."
-          acao={
-            <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
-              Tentar de novo
-            </Botao>
-          }
-        />
-      ) : (
-        <ListaCarregando linhas={6} />
-      )}
+    <Cartao titulo={TITULO}>
+      <AvisoDaLista
+        titulo="Não foi possível carregar o turno"
+        texto="Tente de novo antes de passar o turno."
+        acao={
+          <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
+            Tentar de novo
+          </Botao>
+        }
+      />
     </Cartao>
+  );
+}
+
+const naoMudar = () => undefined;
+
+function PassagemCarregando() {
+  return (
+    <Esqueleto className={styles.tela}>
+      <header>
+        <h1>{TITULO}</h1>
+        <p className={styles.subtitulo}>
+          <Osso largura={344} />
+        </p>
+      </header>
+      <NumerosDoTurnoCarregando />
+      <div className={styles.colunas}>
+        <section className={styles.cartao}>
+          <header className={styles.topo}>
+            <h2>
+              Em aberto <Osso largura="1ch" />
+            </h2>
+            <button type="button" className={styles.verResolvidos}>
+              Ver resolvidos
+            </button>
+          </header>
+          <div className={styles.rolagem}>
+            <RecadosCarregando />
+          </div>
+          <FormularioDeRecado
+            campo={{ current: null }}
+            rascunho={RASCUNHO_VAZIO}
+            erros={{}}
+            aoMudar={naoMudar}
+            aoValidar={naoMudar}
+            aoEnviar={async () => undefined}
+          />
+        </section>
+        <ProximoTurnoCarregando />
+      </div>
+    </Esqueleto>
   );
 }
 
@@ -62,6 +103,7 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
   const { atualizar: atualizarResumo } = useEstadoDoResumo();
   const { turno, numeros, emAberto, resolvidos } = passagem;
 
+  const tela = useRevelacao<HTMLDivElement>();
   const campoDoRecado = useRef<HTMLInputElement>(null);
   const rolagem = useRef<HTMLDivElement>(null);
   const tituloDosResolvidos = useRef<HTMLHeadingElement>(null);
@@ -132,9 +174,9 @@ function Passagem({ passagem, aoAtualizar }: PassagemProps) {
   };
 
   return (
-    <div className={styles.tela}>
+    <div ref={tela} className={styles.tela}>
       <header>
-        <h1>Passagem de turno</h1>
+        <h1>{TITULO}</h1>
         <p className={styles.subtitulo}>{descreverTurno(turno)}</p>
       </header>
       <NumerosDoTurno {...numeros} />

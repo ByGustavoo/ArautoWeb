@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowRight, Building2, DoorOpen, LayoutDashboard } from 'lucide-react';
 import { MarcaDoMenu } from '@/components/layout/MarcaDoMenu';
 import styles from './PreviaDoNome.module.css';
@@ -10,7 +11,7 @@ const ITENS = [
 ];
 
 interface PreviaDoNomeProps {
-  nome: string;
+  nome: ReactNode;
   aoMedir: (cabeNoMenu: boolean) => void;
 }
 

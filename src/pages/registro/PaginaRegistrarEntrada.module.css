@@ -21,15 +21,11 @@
   gap: var(--space-4);
 }
 
-.passos,
-.bloqueio {
-  animation: chegar 220ms var(--ease-out);
-}
-
 .bloqueio {
   display: flex;
   flex: 1;
   flex-direction: column;
+  animation: chegar 220ms var(--ease-out);
 }
 
 .bloqueio > section {

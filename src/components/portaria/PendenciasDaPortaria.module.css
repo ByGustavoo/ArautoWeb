@@ -4,7 +4,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
   margin-top: 10px;
-  animation: chegar 240ms var(--ease-out);
 }
 
 .bloco {
@@ -119,13 +118,6 @@
   padding-top: 13px;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
-}
-
-@keyframes chegar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @media (hover: hover) {

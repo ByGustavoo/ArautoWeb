@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { PlacaDesenhada } from '@/components/comum/Placa';
+import { Osso } from '@/components/ui/Esqueleto';
 import { STATUS_DA_CONSULTA } from '@/constants/statusConsulta';
 import type { PessoaConsultadaResponseDTO, UnidadeResponseDTO, VisitaResponseDTO } from '@/types/dto/consulta';
 import { formatarUnidade } from '@/utils/formatarUnidade';
@@ -19,6 +20,8 @@ interface CrachaProps {
   registro: VisitaResponseDTO | null;
   aoRegistrar: (visita: VisitaResponseDTO) => void;
 }
+
+const DADOS_CARREGANDO = [52, 44, 114];
 
 function descreverStatus({ status, destino, visitas }: PessoaConsultadaResponseDTO): string {
   const unidade = destino ? formatarUnidade(destino.unidade) : '';
@@ -66,7 +69,7 @@ export const Cracha = forwardRef<HTMLElement, CrachaProps>(function Cracha(
           <p className={styles.frase}>{frase}</p>
         </div>
       </div>
-      <div className={styles.corpo}>
+      <div className={styles.corpo} data-revela-dentro>
         <header className={styles.identificacao}>
           <div>
             <h1>{pessoa.nome}</h1>
@@ -91,3 +94,56 @@ export const Cracha = forwardRef<HTMLElement, CrachaProps>(function Cracha(
     </section>
   );
 });
+
+export function CrachaCarregando() {
+  return (
+    <section className={juntarClasses(styles.cracha, styles.carregando)}>
+      <div className={styles.faixa}>
+        <Osso largura={48} altura={48} />
+        <div>
+          <p className={styles.status}>
+            <Osso largura={210} />
+          </p>
+          <p className={styles.frase}>
+            <Osso largura={320} />
+          </p>
+        </div>
+      </div>
+      <div className={styles.corpo}>
+        <header className={styles.identificacao}>
+          <div>
+            <h1>
+              <Osso largura={214} />
+            </h1>
+            <p className={styles.papel}>
+              <Osso largura={150} />
+            </p>
+          </div>
+          <Osso largura={230} altura={84} />
+        </header>
+        <div className={styles.acao}>
+          <h2>
+            <Osso largura={148} />
+          </h2>
+          <Osso largura="100%" altura={92} />
+          <dl className={styles.dados}>
+            {DADOS_CARREGANDO.map((largura) => (
+              <div key={largura}>
+                <dt>
+                  <Osso largura={largura} />
+                </dt>
+                <dd>
+                  <Osso largura={largura + 70} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className={styles.botoes}>
+            <Osso largura={228} altura={52} />
+            <Osso largura={248} altura={52} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

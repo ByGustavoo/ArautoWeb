@@ -2,7 +2,9 @@ import { useId } from 'react';
 import { Check, CircleAlert } from 'lucide-react';
 import type { EscolhaDePessoa as Escolha } from '@/regras/escolhaDePessoa';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
+import { variar } from '@/utils/variar';
 import { CampoTexto } from './CampoTexto';
+import { Osso } from './Esqueleto';
 import styles from './EscolhaDePessoa.module.css';
 
 interface EscolhaDePessoaProps {
@@ -90,5 +92,23 @@ function Opcao({ grupo, rotulo, detalhe, marcada, aoMarcar }: OpcaoProps) {
       <span className={styles.nome}>{rotulo}</span>
       {detalhe ? <span className={styles.detalhe}>{detalhe}</span> : null}
     </label>
+  );
+}
+
+export function PessoasCarregando({ quantas }: { quantas: number }) {
+  return (
+    <div className={styles.opcoes}>
+      {Array.from({ length: quantas }, (_, linha) => (
+        <div key={linha} className={styles.opcao}>
+          <span className={styles.circulo} />
+          <span className={styles.nome}>
+            <Osso largura={variar(linha, 86, 132)} />
+          </span>
+          <span className={styles.detalhe}>
+            <Osso largura={104} />
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
