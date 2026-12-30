@@ -1,5 +1,4 @@
-import type { EntradasPorDiaResponseDTO, PeriodoRequestDTO } from '@/types/dto/dashboard';
-import { diasEntre } from '@/utils/datas';
+import type { EntradasPorDiaResponseDTO } from '@/types/dto/dashboard';
 
 const PONTOS_DA_CURVA = 15;
 const FOLGA_ABAIXO = 0.82;
@@ -8,7 +7,6 @@ const ENCOMENDAS_POR_LINHA = 7;
 const MAXIMO_DE_LINHAS = 2;
 const MAXIMO_DE_COLUNAS = 14;
 const FOLGA_DO_TRILHO = 1.2;
-const MINUTOS_POR_DIA = 1440;
 
 export function agruparMovimento(dias: readonly EntradasPorDiaResponseDTO[], hoje: string): number[] {
   const totais = dias
@@ -56,9 +54,4 @@ export function arrumarQuadrados(total: number): { colunas: number; linhas: numb
   const colunas = total <= ENCOMENDAS_POR_LINHA * MAXIMO_DE_LINHAS ? ENCOMENDAS_POR_LINHA : MAXIMO_DE_COLUNAS;
   const linhas = Math.ceil(total / colunas);
   return linhas > MAXIMO_DE_LINHAS ? null : { colunas, linhas };
-}
-
-export function posicionarNoPeriodo(dataHora: string, { inicio, fim }: PeriodoRequestDTO): number {
-  const minutos = Number(dataHora.slice(11, 13)) * 60 + Number(dataHora.slice(14, 16));
-  return ((diasEntre(inicio, dataHora) + minutos / MINUTOS_POR_DIA) / (diasEntre(inicio, fim) + 1)) * 100;
 }

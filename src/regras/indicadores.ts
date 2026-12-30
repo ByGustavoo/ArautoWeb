@@ -1,4 +1,9 @@
-import type { DashboardResponseDTO, EntradasPorDiaResponseDTO, PeriodoRequestDTO } from '@/types/dto/dashboard';
+import type {
+  DashboardResponseDTO,
+  EntradasPorDiaResponseDTO,
+  PeriodoRequestDTO,
+  UltimaNegadaResponseDTO,
+} from '@/types/dto/dashboard';
 import { diasEntre, formatarDiaMes, formatarDiaPorExtenso, formatarHora, somarDias } from '@/utils/datas';
 import { formatarNumero } from '@/utils/formatarNumero';
 import { DIAS_PARA_DESTACAR_ENCOMENDA } from './encomendas';
@@ -149,21 +154,17 @@ function descreverRitmo(total: number, dias: number): string {
   return intervalo === 1 ? '1 por dia' : `1 a cada ${intervalo} dias`;
 }
 
-function descreverDiaDaUltima(dataHora: string, agora: string): string {
+export function descreverUltimaNegada({ dataHora }: Pick<UltimaNegadaResponseDTO, 'dataHora'>, agora: string): string {
   const atras = diasEntre(dataHora, agora);
-  if (atras === 0) return 'hoje';
-  return atras === 1 ? 'ontem' : `em ${formatarDiaMes(dataHora)}`;
+  const dia = atras === 0 ? 'hoje' : atras === 1 ? 'ontem' : `em ${formatarDiaMes(dataHora)}`;
+  return `última, ${dia} às ${formatarHora(dataHora)}`;
 }
 
-export function resumirNegadas(
-  {
-    entradasPorDia,
-    negadasEm,
-    periodoAnterior: anterior,
-  }: Pick<DashboardResponseDTO, 'entradasPorDia' | 'negadasEm' | 'periodoAnterior'>,
-  agora: string,
-): NumeroDoDashboard {
-  const valor = negadasEm.length;
+export function resumirNegadas({
+  entradasPorDia,
+  entradasNegadas: valor,
+  periodoAnterior: anterior,
+}: Pick<DashboardResponseDTO, 'entradasPorDia' | 'entradasNegadas' | 'periodoAnterior'>): NumeroDoDashboard {
   const dias = entradasPorDia.length;
   if (anterior) {
     if (valor === anterior.negadas) return { valor, frase: escreverFrase('Igual', igualarComAntes(dias)) };
@@ -178,15 +179,6 @@ export function resumirNegadas(
       ),
     };
   }
-  const [ultima] = negadasEm;
-  if (!ultima) return { valor, frase: escreverFrase('Nenhuma', ' no período', 'melhora') };
-  return {
-    valor,
-    frase: escreverFrase(
-      descreverRitmo(valor, dias),
-      `. A última foi ${descreverDiaDaUltima(ultima, agora)}`,
-      'neutro',
-      'Cerca de ',
-    ),
-  };
+  if (valor === 0) return { valor, frase: escreverFrase('Nenhuma', ' no período', 'melhora') };
+  return { valor, frase: escreverFrase(descreverRitmo(valor, dias), '', 'neutro', 'Cerca de ') };
 }

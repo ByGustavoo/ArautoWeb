@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   calcularNormalAteEstaHora,
+  descreverUltimaNegada,
   periodoAnterior,
   resumirDias,
   resumirHoje,
@@ -104,14 +105,11 @@ it('avisa quantas encomendas estão paradas', () => {
 
 it('deixa a alta de negadas em alerta e a queda como melhora', () => {
   const comparar = (negadas: number) =>
-    resumirNegadas(
-      {
-        entradasPorDia: [dia('2026-12-25', 1), dia('2026-12-26', 1)],
-        negadasEm: ['2026-12-26T11:36', '2026-12-25T09:00'],
-        periodoAnterior: { entradas: 10, negadas },
-      },
-      AGORA,
-    );
+    resumirNegadas({
+      entradasPorDia: [dia('2026-12-25', 1), dia('2026-12-26', 1)],
+      entradasNegadas: 2,
+      periodoAnterior: { entradas: 10, negadas },
+    });
   expect(comparar(1)).toMatchObject({ valor: 2, frase: { destaque: '1 a mais', tom: 'alerta' } });
   expect(comparar(4)).toMatchObject({ frase: { destaque: '2 a menos', tom: 'melhora' } });
   expect(ler(comparar(4))).toBe('2 a menos que nos 2 dias anteriores');
@@ -119,16 +117,23 @@ it('deixa a alta de negadas em alerta e a queda como melhora', () => {
 });
 
 it('sem histórico para comparar, diz de quanto em quanto tempo houve uma negada', () => {
-  const descrever = (dias: number, negadasEm: string[]) =>
+  const descrever = (dias: number, entradasNegadas: number) =>
     ler(
-      resumirNegadas(
-        { entradasPorDia: Array.from({ length: dias }, () => dia('2026-12-26', 1)), negadasEm, periodoAnterior: null },
-        AGORA,
-      ),
+      resumirNegadas({
+        entradasPorDia: Array.from({ length: dias }, () => dia('2026-12-26', 1)),
+        entradasNegadas,
+        periodoAnterior: null,
+      }),
     );
-  const vezes = (quantas: number, dataHora: string) => Array.from({ length: quantas }, () => dataHora);
-  expect(descrever(90, vezes(15, '2026-12-26T11:36'))).toBe('Cerca de 1 a cada 6 dias. A última foi hoje');
-  expect(descrever(90, vezes(70, '2026-12-25T11:36'))).toBe('Cerca de 1 por dia. A última foi ontem');
-  expect(descrever(90, vezes(180, '2026-12-12T11:36'))).toBe('Cerca de 2 por dia. A última foi em 12/12');
-  expect(descrever(90, [])).toBe('Nenhuma no período');
+  expect(descrever(90, 15)).toBe('Cerca de 1 a cada 6 dias');
+  expect(descrever(90, 70)).toBe('Cerca de 1 por dia');
+  expect(descrever(90, 180)).toBe('Cerca de 2 por dia');
+  expect(descrever(90, 0)).toBe('Nenhuma no período');
+});
+
+it('diz quando foi a última negada', () => {
+  const descrever = (dataHora: string) => descreverUltimaNegada({ dataHora }, AGORA);
+  expect(descrever('2026-12-26T11:36')).toBe('última, hoje às 11:36');
+  expect(descrever('2026-12-25T19:42')).toBe('última, ontem às 19:42');
+  expect(descrever('2026-12-12T09:05')).toBe('última, em 12/12 às 09:05');
 });

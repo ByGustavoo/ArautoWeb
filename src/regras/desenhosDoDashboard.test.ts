@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { somarDias } from '@/utils/datas';
-import { agruparMovimento, arrumarQuadrados, medirTrilho, posicionarNoPeriodo, tracarCurva } from './desenhosDoDashboard';
+import { agruparMovimento, arrumarQuadrados, medirTrilho, tracarCurva } from './desenhosDoDashboard';
 
 const HOJE = '2026-12-26';
 const dias = (quantos: number, total: number) =>
@@ -42,11 +42,4 @@ it('mostra um quadrado por encomenda enquanto couber em duas linhas', () => {
   expect(arrumarQuadrados(14)).toEqual({ colunas: 7, linhas: 2 });
   expect(arrumarQuadrados(28)).toEqual({ colunas: 14, linhas: 2 });
   expect(arrumarQuadrados(29)).toBeNull();
-});
-
-it('coloca cada negada no lugar dela dentro do período', () => {
-  const periodo = { inicio: '2026-12-17', fim: HOJE };
-  expect(posicionarNoPeriodo('2026-12-17T00:00', periodo)).toBe(0);
-  expect(posicionarNoPeriodo('2026-12-22T00:00', periodo)).toBe(50);
-  expect(posicionarNoPeriodo('2026-12-26T12:00', periodo)).toBe(95);
 });

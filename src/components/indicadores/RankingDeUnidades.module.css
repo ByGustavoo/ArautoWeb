@@ -13,7 +13,7 @@
   align-items: center;
   gap: var(--space-3);
   font-size: 0.9375rem;
-  animation: surgir 420ms var(--ease-out) calc(var(--ordem) * 60ms) backwards;
+  animation: entrar 380ms var(--ease-out) calc(var(--ordem) * 70ms) backwards;
 }
 
 .unidade,
@@ -36,14 +36,34 @@
   display: block;
   height: 12px;
   clip-path: inset(0 var(--falta) 0 0 round 0 4px 4px 0);
-  transition: clip-path 700ms var(--ease-out);
-  animation: esticar 800ms var(--ease-out) calc(200ms + var(--ordem) * 70ms) backwards;
+  animation: esticar 680ms var(--ease-out) calc(60ms + var(--ordem) * 70ms) backwards;
   background-color: var(--chart-visitantes);
 }
 
-@keyframes surgir {
+.saindo li {
+  animation: sair 180ms ease-in calc(60ms + var(--ordem) * 20ms) forwards;
+}
+
+.saindo .medida i {
+  animation: recolher 200ms var(--ease-in) calc(var(--ordem) * 20ms) forwards;
+}
+
+@keyframes entrar {
   from {
     opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes sair {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes recolher {
+  to {
+    clip-path: inset(0 100% 0 0);
   }
 }
 

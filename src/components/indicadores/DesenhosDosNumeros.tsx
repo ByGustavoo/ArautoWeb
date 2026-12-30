@@ -4,11 +4,10 @@ import {
   agruparMovimento,
   arrumarQuadrados,
   medirTrilho,
-  posicionarNoPeriodo,
   tracarCurva,
 } from '@/regras/desenhosDoDashboard';
-import type { EntradasPorDiaResponseDTO, PeriodoRequestDTO } from '@/types/dto/dashboard';
-import { formatarDiaMes } from '@/utils/datas';
+import { descreverUltimaNegada } from '@/regras/indicadores';
+import type { EntradasPorDiaResponseDTO, UltimaNegadaResponseDTO } from '@/types/dto/dashboard';
 import { formatarNumero } from '@/utils/formatarNumero';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './DesenhosDosNumeros.module.css';
@@ -26,7 +25,7 @@ export function CurvaDoPeriodo({ dias, hoje }: { dias: EntradasPorDiaResponseDTO
   const curva = tracarCurva(agruparMovimento(dias, hoje), LARGURA, ALTURA_DA_CURVA);
   if (!curva) return null;
   return (
-    <svg key={curva} className={styles.curva} viewBox={`0 0 ${LARGURA} ${ALTURA}`} preserveAspectRatio="none">
+    <svg key={curva} className={styles.curva} viewBox={`0 0 ${LARGURA} ${ALTURA}`} preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id={degrade} x1="0" x2="0" y1="0" y2="1">
           <stop stopColor="var(--accent)" stopOpacity="0.38" />
@@ -42,13 +41,13 @@ export function CurvaDoPeriodo({ dias, hoje }: { dias: EntradasPorDiaResponseDTO
 export function TrilhoDeHoje({ atual, normal }: { atual: number; normal: number }) {
   const medidas = medirTrilho(atual, normal);
   return (
-    <span className={styles.trilho} style={noLugar(medidas.normal)}>
+    <span className={styles.trilho} style={noLugar(medidas.normal)} aria-hidden="true">
       <span className={styles.pista}>
         <i style={{ '--falta': `${100 - medidas.atual}%` } as CSSProperties} />
         <b />
       </span>
       <span className={styles.normal}>
-        <span>normal: {formatarNumero(normal)}</span>
+        <span>Normal: {formatarNumero(normal)}</span>
       </span>
     </span>
   );
@@ -59,13 +58,17 @@ export function QuadradosDasPendentes({ paradas, total }: { paradas: number; tot
   const arranjo = arrumarQuadrados(total);
   if (!arranjo) {
     return (
-      <span className={styles.parte}>
+      <span className={styles.parte} aria-hidden="true">
         <i style={{ '--falta': `${(1 - paradas / total) * 100}%` } as CSSProperties} />
       </span>
     );
   }
   return (
-    <span className={styles.quadrados} style={{ '--colunas': arranjo.colunas } as CSSProperties}>
+    <span
+      className={styles.quadrados}
+      style={{ '--colunas': arranjo.colunas } as CSSProperties}
+      aria-hidden="true"
+    >
       {Array.from({ length: total }, (_, ordem) => (
         <i
           key={ordem}
@@ -77,29 +80,11 @@ export function QuadradosDasPendentes({ paradas, total }: { paradas: number; tot
   );
 }
 
-interface LinhaDasNegadasProps {
-  negadasEm: string[];
-  periodo: PeriodoRequestDTO;
-  hoje: string;
-}
-
-export function LinhaDasNegadas({ negadasEm, periodo, hoje }: LinhaDasNegadasProps) {
-  const { inicio, fim } = periodo;
-  const nomeDoFim = fim === hoje ? 'hoje' : formatarDiaMes(fim);
+export function QuemFoiNegado({ ultima, agora }: { ultima: UltimaNegadaResponseDTO; agora: string }) {
   return (
-    <span className={styles.tempo}>
-      <span key={`${inicio}-${fim}`} className={styles.riscos}>
-        {negadasEm.map((dataHora, indice) => (
-          <i
-            key={`${dataHora}-${negadasEm.length - indice}`}
-            style={{ ...noLugar(posicionarNoPeriodo(dataHora, periodo)), '--ordem': posicionarNoPeriodo(dataHora, periodo) / 100 } as CSSProperties}
-          />
-        ))}
-      </span>
-      <span className={styles.pontas}>
-        <span>{inicio === fim ? nomeDoFim : formatarDiaMes(inicio)}</span>
-        {inicio === fim ? null : <span>{nomeDoFim}</span>}
-      </span>
+    <span key={`${ultima.nome}${ultima.dataHora}`} className={styles.quem}>
+      <b>{ultima.nome}</b>
+      <span>{descreverUltimaNegada(ultima, agora)}</span>
     </span>
   );
 }

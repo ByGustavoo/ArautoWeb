@@ -25,10 +25,13 @@ export async function buscarDashboard(
   const anterior = periodoAnterior(periodo, AGORA_FICTICIO);
   const contarNoAnterior = (entradas: typeof movimento) =>
     anterior ? entradas.filter(({ dataHora }) => estaNoPeriodo(dataHora, anterior)).length : 0;
+  const negadasNoPeriodo = negadas.filter(({ dataHora }) => estaNoPeriodo(dataHora, periodo));
+  const [ultima] = negadasNoPeriodo;
 
   return {
     ...resumirMovimento(periodo),
-    negadasEm: negadas.map(({ dataHora }) => dataHora).filter((dataHora) => estaNoPeriodo(dataHora, periodo)),
+    entradasNegadas: negadasNoPeriodo.length,
+    ultimaNegada: ultima ? { nome: ultima.nome, dataHora: ultima.dataHora } : null,
     entradasDeHoje: registradas.filter(ehDeHoje).length,
     normalAteEstaHora: calcularNormalAteEstaHora(registradas, AGORA_FICTICIO),
     periodoAnterior: anterior

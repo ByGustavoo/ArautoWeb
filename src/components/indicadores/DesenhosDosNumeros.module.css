@@ -21,8 +21,7 @@
   animation: surgir 600ms var(--ease-out) 700ms backwards;
 }
 
-.trilho,
-.tempo {
+.trilho {
   display: grid;
   gap: 5px;
   font-size: var(--fs-sm);
@@ -108,28 +107,29 @@
   animation: esticar 1100ms var(--ease-out) 200ms backwards;
 }
 
-.riscos {
-  position: relative;
-  height: 20px;
-  border-bottom: 2px solid var(--border-strong);
+.quem {
+  display: grid;
+  gap: 2px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border-strong);
+  line-height: 20px;
+  animation: surgir 420ms var(--ease-out) backwards;
 }
 
-.riscos i {
-  position: absolute;
-  bottom: 3px;
-  left: var(--lugar);
-  width: 5px;
-  height: 15px;
-  border-radius: 3px;
-  background-color: var(--negative);
-  translate: -50% 0;
-  transform-origin: bottom;
-  animation: brotar 340ms var(--ease-out) calc(250ms + var(--ordem) * 600ms) backwards;
+.quem > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pontas {
-  display: flex;
-  justify-content: space-between;
+.quem b {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.quem span {
+  font-size: var(--fs-base);
+  color: var(--text-muted);
 }
 
 @keyframes abrir {

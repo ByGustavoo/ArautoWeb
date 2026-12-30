@@ -181,13 +181,13 @@
 
 🔹 **Dashboard**
 
-* **Números:** entradas no período e de hoje, encomendas pendentes e entradas negadas. Cada cartão tem uma frase curta que explica o número e um desenho: a linha do período, a barra de hoje com a marca do normal, um quadradinho por encomenda e um risco por entrada negada. O cartão abre a tela com os detalhes.
+* **Números:** entradas no período e de hoje, encomendas pendentes e entradas negadas. Cada cartão tem uma frase curta que explica o número e um desenho: a linha do período, a barra de hoje com a marca do normal, um quadradinho por encomenda e, nas negadas, o nome e a hora da última pessoa barrada. O cartão abre a tela com os detalhes.
 
 * **Cores:** azul é movimento, amarelo pede atenção, vermelho é alerta e verde é melhora.
 
 * **Período:** 7, 30 ou 90 dias, ou as datas escolhidas no calendário, com o primeiro e o último dia em dois cliques. Fica guardado no endereço da tela.
 
-* **Movimento:** ao abrir, inclusive vindo do Login, a tela aparece primeiro com o formato dela em cinza; quando os dados chegam, os números sobem do zero e as barras crescem; ao trocar o período, os números contam do valor antigo até o novo, as barras se transformam e as unidades deslizam para a nova posição. Quem pede menos movimento no sistema vê tudo já pronto.
+* **Movimento:** ao abrir, inclusive vindo do Login, a tela aparece primeiro com o formato dela em cinza; quando os dados chegam, os números sobem do zero e as barras crescem; ao trocar o período, os números contam do valor antigo até o novo, as barras do gráfico se transformam e, nos rankings, as barras recolhem e a lista nova entra linha por linha, de cima para baixo. Quem pede menos movimento no sistema vê tudo já pronto.
 * **Entradas por dia:** gráfico com visitantes e entregadores, com os números do dia num balão ao passar o mouse, tocar ou usar as setas do teclado, e os mesmos números em tabela para leitores de tela. No alto, em letra grande e com palavras do dia a dia, ficam quantas entradas há em um dia comum (a média, sem contar o dia de hoje), o dia mais movimentado e o mais tranquilo; passar o mouse num desses dias destaca a barra dele. Acima de 45 dias, o gráfico mostra uma barra por semana, de segunda a domingo, com o total em cima de cada uma.
 
 * **Rankings:** as cinco unidades com mais visitas e com mais encomendas, com o nome do titular, somadas dos mesmos registros que aparecem na página de cada unidade.

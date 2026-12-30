@@ -3,7 +3,7 @@
   display: inline-block;
   line-height: round(1.12em, 1px);
   font-variant-numeric: tabular-nums;
-  clip-path: inset(0 -3ch 0 0);
+  overflow-y: clip;
 }
 
 .lugar {

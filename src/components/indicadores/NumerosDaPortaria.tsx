@@ -85,9 +85,7 @@ function Conteudo({ nome, valor, desenho, frase }: ConteudoProps) {
       </span>
       <span className={styles.medida}>
         <strong className={styles.valor}>{valor}</strong>
-        <span className={styles.desenho} aria-hidden="true">
-          {desenho}
-        </span>
+        <span className={styles.desenho}>{desenho}</span>
       </span>
       <span className={styles.frase}>{frase}</span>
     </>

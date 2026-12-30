@@ -17,8 +17,9 @@ export function NumeroEmContagem({ valor, atraso = 0 }: NumeroEmContagemProps) {
   if (!trecho.contando) return <span className={styles.janela}>{texto}</span>;
 
   const quadros = quadrosDaContagem(trecho.de, trecho.ate);
+  const encurtando = formatarNumero(trecho.de).length > texto.length;
   return (
-    <span className={styles.janela}>
+    <span className={styles.janela} data-encurtando={encurtando || undefined}>
       <span className="visually-hidden">{texto}</span>
       <span className={styles.lugar} aria-hidden="true">
         {texto}

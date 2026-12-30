@@ -92,6 +92,10 @@
   min-width: 0;
 }
 
+.medida:has([data-encurtando]) .desenho {
+  animation: esperar 460ms var(--ease-out) 640ms backwards;
+}
+
 .frase {
   font-size: 0.9375rem;
   line-height: 20px;
@@ -123,6 +127,12 @@
 
 .texto .melhora {
   color: var(--positive);
+}
+
+@keyframes esperar {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes trocar {

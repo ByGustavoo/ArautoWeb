@@ -20,8 +20,8 @@ it('traz os números combinados dos últimos 30 dias', async () => {
     normalAteEstaHora: 17,
     periodoAnterior: { entradas: 1164, negadas: 4 },
   });
-  expect(dados.negadasEm).toHaveLength(7);
-  expect(dados.negadasEm[0]).toBe('2026-12-26T11:36');
+  expect(dados.entradasNegadas).toBe(7);
+  expect(dados.ultimaNegada).toEqual({ nome: 'Edson Falcão', dataHora: '2026-12-26T11:36' });
   expect(resumir(dados.visitasPorUnidade)).toEqual([
     'b-304: 31',
     'a-503: 28',
@@ -71,7 +71,7 @@ it('muda com o período e tem movimento nos 90 dias', async () => {
   expect(semana.entradasPorDia).toHaveLength(7);
   expect(trimestre.entradasPorDia).toHaveLength(90);
   expect(trimestre.entradasPorDia.every(({ visitantes, entregadores }) => visitantes > 0 && entregadores > 0)).toBe(true);
-  expect(trimestre.negadasEm).toHaveLength(15);
+  expect(trimestre.entradasNegadas).toBe(15);
   expect(trimestre.periodoAnterior).toBeNull();
   expect(semana.periodoAnterior?.entradas).toBeGreaterThan(200);
 });
@@ -81,8 +81,8 @@ it('conta a entrada negada agora e não abre para o porteiro', async () => {
     { nome: 'Leandro Pires', tipo: 'VISITANTE', empresa: null, placa: null, documento: null, unidade: null, motivo: null },
     'Marcos Ribeiro',
   );
-  const { negadasEm } = await buscarDashboard(periodoAteHoje(30, HOJE), helena);
-  expect(negadasEm).toHaveLength(8);
-  expect(negadasEm.slice(0, 2)).toEqual(['2026-12-26T14:32', '2026-12-26T11:36']);
+  const { entradasNegadas, ultimaNegada } = await buscarDashboard(periodoAteHoje(30, HOJE), helena);
+  expect(entradasNegadas).toBe(8);
+  expect(ultimaNegada?.dataHora).toBe('2026-12-26T14:32');
   await expect(buscarDashboard(periodoAteHoje(30, HOJE), { perfil: 'PORTEIRO' })).rejects.toThrow('Só o síndico');
 });

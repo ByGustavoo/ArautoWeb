@@ -24,10 +24,16 @@ export interface RelatorioResponseDTO {
   encomendasPorUnidade: TotalDaUnidadeResponseDTO[];
 }
 
+export interface UltimaNegadaResponseDTO {
+  nome: string;
+  dataHora: string;
+}
+
 export interface DashboardResponseDTO extends RelatorioResponseDTO {
   entradasDeHoje: number;
   normalAteEstaHora: number;
-  negadasEm: string[];
+  entradasNegadas: number;
+  ultimaNegada: UltimaNegadaResponseDTO | null;
   periodoAnterior: { entradas: number; negadas: number } | null;
   encomendasPendentes: EncomendaPendenteResponseDTO[];
 }

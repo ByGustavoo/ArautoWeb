@@ -1,7 +1,7 @@
 import {
   CurvaDoPeriodo,
-  LinhaDasNegadas,
   QuadradosDasPendentes,
+  QuemFoiNegado,
   TrilhoDeHoje,
 } from '@/components/indicadores/DesenhosDosNumeros';
 import { EncomendasCarregando, EncomendasMaisAntigas } from '@/components/indicadores/EncomendasMaisAntigas';
@@ -53,7 +53,7 @@ function IndicadoresCarregando({ dias }: { dias: number }) {
 }
 
 function Indicadores(dados: DashboardResponseDTO) {
-  const { entradasPorDia, entradasDeHoje, normalAteEstaHora, negadasEm, encomendasPendentes } = dados;
+  const { entradasPorDia, entradasDeHoje, normalAteEstaHora, ultimaNegada, encomendasPendentes } = dados;
   const inicio = entradasPorDia[0]?.dia ?? HOJE;
   const fim = entradasPorDia.at(-1)?.dia ?? HOJE;
 
@@ -79,9 +79,9 @@ function Indicadores(dados: DashboardResponseDTO) {
             ),
           },
           negadas: {
-            ...resumirNegadas(dados, AGORA_FICTICIO),
-            destino: caminhoDasNegadas((negadasEm[0] ?? fim).slice(0, 10)),
-            desenho: <LinhaDasNegadas negadasEm={negadasEm} periodo={{ inicio, fim }} hoje={HOJE} />,
+            ...resumirNegadas(dados),
+            destino: caminhoDasNegadas((ultimaNegada?.dataHora ?? fim).slice(0, 10)),
+            desenho: ultimaNegada ? <QuemFoiNegado ultima={ultimaNegada} agora={AGORA_FICTICIO} /> : null,
           },
         }}
       />
