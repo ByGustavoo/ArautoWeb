@@ -282,10 +282,10 @@
 
 ```bash
 # Baixa o projeto
-$ git clone https://github.com/ByGustavoo/VestaWeb.git
+$ git clone https://github.com/ByGustavoo/ArautoWeb.git
 
 # Entra na pasta
-$ cd VestaWeb
+$ cd ArautoWeb
 
 # Instala as dependências do projeto
 $ npm install
