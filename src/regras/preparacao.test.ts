@@ -18,6 +18,12 @@ it('não aceita o mesmo nome duas vezes, nem o de um síndico entre os porteiros
   expect(validarNomes(['Helena Prado'], ['helena prado', ''])).toEqual(['Este nome já foi colocado.']);
 });
 
+it('recusa número e sinal no nome das pessoas, mas não no do condomínio', () => {
+  expect(validarNomes(['5s4ee54456re Prado', 'Marcos Ribeiro'], [])).toEqual(['Use só letras no nome.', null]);
+  expect(conferirPreparacao({ ...DADOS, porteiros: ['Marcos R1beiro'] })).toBe('Use só letras no nome.');
+  expect(conferirPreparacao({ ...DADOS, condominio: 'Residencial 21 de Abril' })).toBeNull();
+});
+
 it('arruma os nomes antes de guardar', () => {
   expect(montarPreparacao({ condominio: '  vila   Nova ', sindicos: [' helena prado ', ''], porteiros: ['', 'JOSÉ DA SILVA'] })).toEqual({
     condominio: 'Vila Nova',

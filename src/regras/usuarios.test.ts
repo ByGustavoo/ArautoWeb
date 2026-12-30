@@ -37,6 +37,16 @@ describe('validarUsuario', () => {
     expect(erros({ nome: 'Tiago' }).nome).toBe('Informe também o sobrenome.');
   });
 
+  it('só aceita letras no nome, com acento, hífen, apóstrofo e ponto', () => {
+    for (const nome of ['5s4ee54456re Tyuufty', 'Tiago M0reira', 'Tiago @Moreira', 'Tiago_Moreira Lima']) {
+      expect(erros({ nome }).nome).toBe('Use só letras no nome.');
+    }
+    for (const nome of ['José Antônio', "Ana-Clara D'Ávila", 'Luiz D’Ávila', 'Tiago M. Moreira Jr.']) {
+      expect(erros({ nome })).toEqual({});
+    }
+    expect(erros({ nome: 'Tiago -' }).nome).toBe('Informe também o sobrenome.');
+  });
+
   it('não repete nome, atual ou antigo, mas aceita o da própria pessoa', () => {
     expect(erros({ nome: 'joana melo' }).nome).toBe('Já existe alguém com este nome.');
     expect(erros({ nome: 'Joana Prates' }).nome).toBe('Já existe alguém com este nome.');

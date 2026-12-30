@@ -101,9 +101,13 @@ export interface UsuarioConhecido extends Pick<UsuarioDoSistemaResponseDTO, 'id'
   nomesAnteriores?: string[];
 }
 
+const LETRAS_DE_UM_NOME = /^[\p{L}\p{M}\s.'’-]+$/u;
+const temLetra = (palavra: string) => /\p{L}/u.test(palavra);
+
 export function validarNomeDaPessoa(nome: string): string | null {
   if (!nome.trim()) return 'Informe o nome completo.';
-  if (nome.trim().split(/\s+/).length < 2) return 'Informe também o sobrenome.';
+  if (!LETRAS_DE_UM_NOME.test(nome)) return 'Use só letras no nome.';
+  if (nome.split(/\s+/).filter(temLetra).length < 2) return 'Informe também o sobrenome.';
   return null;
 }
 
