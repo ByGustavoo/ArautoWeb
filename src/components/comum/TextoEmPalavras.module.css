@@ -12,7 +12,7 @@
 }
 
 [data-momento='chegando'] .interna {
-  animation: palavra-subir 820ms var(--ease-out) calc(var(--inicio-das-palavras, 340ms) + var(--i) * 90ms) backwards;
+  animation: palavra-subir 820ms var(--ease-out) calc(var(--inicio-das-palavras, 920ms) + var(--i) * 90ms) backwards;
 }
 
 [data-momento='saindo'] .interna {

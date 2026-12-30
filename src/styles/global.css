@@ -189,6 +189,30 @@ table {
   animation: sistema-entrar 640ms var(--ease-out) 200ms both;
 }
 
+.trocando-tema::view-transition-old(root) {
+  animation: none;
+}
+
+.trocando-tema::view-transition-new(root) {
+  animation: tema-espalhar 560ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.trocando-tema *,
+.trocando-tema *::before,
+.trocando-tema *::after {
+  transition: none !important;
+}
+
+@keyframes tema-espalhar {
+  from {
+    clip-path: circle(0 at var(--tema-x) var(--tema-y));
+  }
+
+  to {
+    clip-path: circle(var(--tema-raio) at var(--tema-x) var(--tema-y));
+  }
+}
+
 @keyframes login-sair {
   to {
     opacity: 0;

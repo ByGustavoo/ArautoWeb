@@ -12,6 +12,7 @@ import type { SituacaoDaVisita } from './maquete/roteiro';
 import styles from './MaqueteCondominio.module.css';
 
 const INSTANTE_PARADO = 7.4;
+const PASSO_MAXIMO_S = 0.1;
 const DURACAO_DA_MONTAGEM = 1.2;
 const MARGEM = 24;
 const RESPIRO_DA_LINHA = 48;
@@ -97,10 +98,14 @@ export function MaqueteCondominio({ className }: { className?: string }) {
       return;
     }
 
-    const inicio = performance.now();
+    let anterior = performance.now();
+    let decorrido = -DURACAO_DA_MONTAGEM;
     let pedido = 0;
     const avancar = () => {
-      if (svg.clientWidth > 0) atualizar(Math.max(0, (performance.now() - inicio) / 1000 - DURACAO_DA_MONTAGEM));
+      const agora = performance.now();
+      decorrido += Math.min((agora - anterior) / 1000, PASSO_MAXIMO_S);
+      anterior = agora;
+      if (svg.clientWidth > 0) atualizar(Math.max(0, decorrido));
       pedido = requestAnimationFrame(avancar);
     };
     avancar();

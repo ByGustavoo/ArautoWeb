@@ -54,46 +54,46 @@
 }
 
 [data-momento='chegando'] .marca {
-  --inicio-marca: 100ms;
+  --inicio-marca: 60ms;
 }
 
 [data-momento='chegando'] .simbolo {
   animation:
-    logo-surgir 900ms var(--ease-spring) calc(var(--inicio-marca) + 80ms) backwards,
-    logo-pulsar 560ms var(--ease-out) calc(var(--inicio-marca) + 1100ms);
+    logo-surgir 700ms var(--ease-spring) calc(var(--inicio-marca) + 80ms) backwards,
+    logo-pulsar 560ms var(--ease-out) calc(var(--inicio-marca) + 640ms);
 }
 
 [data-momento='chegando'] .simbolo::after {
-  animation: onda 1.3s var(--ease-out) calc(var(--inicio-marca) + 1200ms);
+  animation: onda 1.3s var(--ease-out) calc(var(--inicio-marca) + 680ms);
 }
 
 [data-momento='chegando'] .simbolo path {
-  animation: face-encaixar 700ms var(--ease-spring) backwards;
+  animation: face-encaixar 560ms var(--ease-spring) backwards;
 }
 
 [data-momento='chegando'] .simbolo path:nth-child(1) {
-  animation-delay: calc(var(--inicio-marca) + 260ms);
+  animation-delay: calc(var(--inicio-marca) + 120ms);
 }
 
 [data-momento='chegando'] .simbolo path:nth-child(2) {
-  animation-delay: calc(var(--inicio-marca) + 320ms);
+  animation-delay: calc(var(--inicio-marca) + 180ms);
 }
 
 [data-momento='chegando'] .simbolo path:nth-child(3) {
-  animation-delay: calc(var(--inicio-marca) + 380ms);
+  animation-delay: calc(var(--inicio-marca) + 240ms);
 }
 
 [data-momento='chegando'] .simbolo path:nth-child(4) {
-  animation-delay: calc(var(--inicio-marca) + 440ms);
+  animation-delay: calc(var(--inicio-marca) + 300ms);
 }
 
 [data-momento='chegando'] .letra {
-  animation: letra-emergir 480ms var(--ease-out)
-    calc(var(--inicio-marca) + 1300ms + var(--i) * 120ms) backwards;
+  animation: letra-emergir 440ms var(--ease-out)
+    calc(var(--inicio-marca) + 620ms + var(--i) * 60ms) backwards;
 }
 
 [data-momento='chegando'] .slogan {
-  --inicio-das-palavras: calc(var(--inicio-marca) + 1560ms);
+  --inicio-das-palavras: calc(var(--inicio-marca) + 840ms);
 }
 
 [data-momento='saindo'] .letra {

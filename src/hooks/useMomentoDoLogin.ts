@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { transicionarParaOSistema } from '@/components/login/transicaoDoLogin';
 
-const DURACAO_DA_ENTRADA_MS = 2700;
+const DURACAO_DA_ENTRADA_MS = 2200;
 const DURACAO_DA_DESPEDIDA_MS = 760;
 
 type Momento = 'chegando' | 'saindo';

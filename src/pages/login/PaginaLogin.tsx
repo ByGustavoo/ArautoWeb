@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowRight, CircleCheck, Clock } from 'lucide-react';
@@ -8,11 +8,13 @@ import { BotaoTema } from '@/components/comum/BotaoTema';
 import { MarcaAplicacao } from '@/components/comum/MarcaAplicacao';
 import { TextoEmPalavras } from '@/components/comum/TextoEmPalavras';
 import { MaqueteCondominio } from '@/components/login/MaqueteCondominio';
+import { espalharTema } from '@/components/login/transicaoDoTema';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoSenha } from '@/components/ui/CampoSenha';
 import { CampoTexto } from '@/components/ui/CampoTexto';
 import { useMomentoDoLogin } from '@/hooks/useMomentoDoLogin';
+import { usePecasQueDeslizam } from '@/hooks/usePecasQueDeslizam';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useNomeDoCondominio } from '@/providers/ProvedorCondominio';
 import { useSessao } from '@/providers/ProvedorSessao';
@@ -42,8 +44,15 @@ export function PaginaLogin() {
   const [entrando, setEntrando] = useState(false);
   const [novato, setNovato] = useState<UsuarioResponseDTO | null>(null);
   const { momento, despedir } = useMomentoDoLogin(novato ? 'senha' : pedindoSenha ? 'pedido' : 'login');
+  const painel = usePecasQueDeslizam<HTMLElement>(momento === 'saindo');
   const campoUsuario = useRef<HTMLInputElement>(null);
   const campoSenha = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!pedindoSenha) return;
+    setErros({});
+    setRecusa(null);
+  }, [pedindoSenha]);
 
   const alterar = (campo: keyof LoginRequestDTO, valor: string) => {
     const proximos = { ...dados, [campo]: valor };
@@ -87,7 +96,7 @@ export function PaginaLogin() {
 
   return (
     <div className={styles.tela} data-momento={momento ?? undefined} aria-busy={momento === 'saindo' || undefined}>
-      <main className={styles.painel}>
+      <main ref={painel} className={styles.painel}>
         {novato ? (
           <FormularioDeSenha usuario={novato} senhaProvisoria={dados.senha} aoAbrir={despedir} />
         ) : pedindoSenha ? (
@@ -123,6 +132,7 @@ export function PaginaLogin() {
             ) : null}
             <CampoTexto
               ref={campoUsuario}
+              className={recusa?.credenciais ? styles.recusado : undefined}
               rotulo="Usuário"
               name="usuario"
               tamanho="lg"
@@ -140,6 +150,7 @@ export function PaginaLogin() {
             />
             <CampoSenha
               ref={campoSenha}
+              className={recusa?.credenciais ? styles.recusado : undefined}
               rotulo="Senha"
               name="senha"
               tamanho="lg"
@@ -169,7 +180,7 @@ export function PaginaLogin() {
       </main>
 
       <MaqueteCondominio className={styles.cena} />
-      <BotaoTema className={styles.tema} />
+      <BotaoTema className={styles.tema} aoTrocar={espalharTema} />
     </div>
   );
 }
