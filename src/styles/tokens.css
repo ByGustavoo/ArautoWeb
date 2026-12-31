@@ -134,6 +134,18 @@
   --chart-grid: #e6e8ec;
   --chart-visitantes: #2b4ee6;
   --chart-entregadores: #1a93b5;
+
+  --delivery: #137a96;
+  --delivery-soft: #dbeff4;
+  --badge-text: #ffffff;
+  --badge-visitor: #2b4ee6;
+  --badge-delivery: #137a96;
+  --badge-denied: #c92a12;
+  --badge-void: #5a5e68;
+  --badge-waiting: #f6bb42;
+  --badge-waiting-text: #2a1c00;
+  --badge-done: #007a45;
+  --waiting-dot: #e39a12;
 }
 
 [data-theme='dark'] {
@@ -193,4 +205,11 @@
   --chart-grid: #2b2c31;
   --chart-visitantes: #5877f2;
   --chart-entregadores: #1f9db8;
+
+  --delivery: #4dc3dd;
+  --delivery-soft: #12323a;
+  --badge-visitor: #3d5be0;
+  --badge-delivery: #14748f;
+  --badge-denied: #c2311f;
+  --badge-void: #4c4f58;
 }

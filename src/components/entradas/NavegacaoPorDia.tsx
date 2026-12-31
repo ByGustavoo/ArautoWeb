@@ -1,8 +1,7 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Botao } from '@/components/ui/Botao';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Calendario } from '@/components/ui/Calendario';
 import { usePainelFlutuante } from '@/hooks/usePainelFlutuante';
-import { nomearDiaDasEntradas } from '@/regras/entradas';
+import { separarDiaDasEntradas } from '@/regras/entradas';
 import { formatarDiaMes, somarDias } from '@/utils/datas';
 import styles from './NavegacaoPorDia.module.css';
 
@@ -15,6 +14,7 @@ interface NavegacaoPorDiaProps {
 
 export function NavegacaoPorDia({ dia, hoje, primeiroDia, aoMudar }: NavegacaoPorDiaProps) {
   const { aberto, area, botao, painel, aoSairDoFoco, alternar, fechar } = usePainelFlutuante();
+  const { relativo, semana, data } = separarDiaDasEntradas(dia, hoje);
 
   const mudar = (novo: string) => {
     fechar();
@@ -23,33 +23,48 @@ export function NavegacaoPorDia({ dia, hoje, primeiroDia, aoMudar }: NavegacaoPo
 
   return (
     <div ref={area} className={styles.dias} role="group" aria-label="Dia das entradas" onBlur={aoSairDoFoco}>
-      <Botao
+      <button
+        type="button"
         className={styles.seta}
-        variante="secondary"
-        icone={ChevronLeft}
         aria-label="Dia anterior"
         disabled={primeiroDia !== null && dia <= primeiroDia}
         onClick={() => mudar(somarDias(dia, -1))}
-      />
-      <Botao
+      >
+        <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <button
         ref={botao}
+        type="button"
         className={styles.dia}
-        variante="secondary"
-        icone={CalendarDays}
         aria-haspopup="dialog"
         aria-expanded={aberto}
         onClick={alternar}
       >
-        {nomearDiaDasEntradas(dia, hoje)}
-      </Botao>
-      <Botao
+        <CalendarDays size={18} strokeWidth={2} aria-hidden="true" />
+        {relativo ? (
+          <>
+            <strong>{relativo}</strong>{' '}
+            <span>
+              <span className={styles.semana}>{semana}, </span>
+              {data}
+            </span>
+          </>
+        ) : (
+          <strong>
+            {semana}, {data}
+          </strong>
+        )}
+        <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
         className={styles.seta}
-        variante="secondary"
-        icone={ChevronRight}
         aria-label="Dia seguinte"
         disabled={dia >= hoje}
         onClick={() => mudar(somarDias(dia, 1))}
-      />
+      >
+        <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+      </button>
       {aberto ? (
         <Calendario
           painel={painel}

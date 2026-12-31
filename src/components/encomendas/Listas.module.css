@@ -1,0 +1,105 @@
+.pendentes,
+.retiradas {
+  --largura-da-marca: 132px;
+  --tamanho-da-marca: 1.25rem;
+}
+
+.retiradas {
+  --largura-da-marca: 140px;
+}
+
+.pendentes .caixa {
+  grid-template-columns: 104px minmax(0, 1fr) 150px 92px;
+}
+
+.retiradas .caixa {
+  grid-template-columns: 104px minmax(0, 1fr) minmax(0, 0.85fr);
+}
+
+.unidade {
+  font-family: var(--font-figure);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chegada {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.espera {
+  justify-self: end;
+}
+
+.espera > span {
+  border-radius: var(--radius-pill);
+}
+
+.retirou {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.retirou > div {
+  min-width: 0;
+}
+
+.retirou svg {
+  flex-shrink: 0;
+  color: var(--positive);
+}
+
+.retirou strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.retirou p {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+@container (max-width: 859px) {
+  .pendentes .caixa {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+  }
+
+  .retiradas .caixa {
+    grid-template-columns: 92px minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+
+  .unidade {
+    font-size: 1.125rem;
+  }
+
+  .chegada {
+    display: none;
+  }
+}
+
+@container (max-width: 599px) {
+  .retiradas .caixa {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .retirou {
+    grid-column: 2;
+  }
+}
+
+@container (max-width: 419px) {
+  .pendentes .caixa {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .retiradas .caixa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .retirou {
+    grid-column: 1;
+  }
+}

@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { juntarClasses } from '@/utils/juntarClasses';
 import campo from './Campo.module.css';
 import styles from './Contador.module.css';
 
@@ -8,14 +9,15 @@ interface ContadorProps {
   valor: number;
   minimo: number;
   maximo: number;
+  emLinha?: boolean;
   aoMudar: (valor: number) => void;
 }
 
-export function Contador({ rotulo, valor, minimo, maximo, aoMudar }: ContadorProps) {
+export function Contador({ rotulo, valor, minimo, maximo, emLinha = false, aoMudar }: ContadorProps) {
   const idRotulo = useId();
 
   return (
-    <div className={campo.campo} role="group" aria-labelledby={idRotulo}>
+    <div className={juntarClasses(campo.campo, emLinha && styles.emLinha)} role="group" aria-labelledby={idRotulo}>
       <span className={campo.rotulo} id={idRotulo}>
         {rotulo}
       </span>

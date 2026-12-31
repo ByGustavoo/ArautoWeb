@@ -1,0 +1,36 @@
+.dias {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.selo {
+  flex-shrink: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.selo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background-color: var(--warning-soft);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--warning);
+}
+
+.tranquila {
+  background-color: var(--positive-soft);
+  color: var(--positive);
+}
+
+.alerta {
+  background-color: var(--negative-soft);
+  color: var(--negative);
+}

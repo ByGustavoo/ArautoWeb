@@ -1,0 +1,112 @@
+.cracha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: var(--space-4);
+  text-align: center;
+}
+
+.faixa,
+.cracha .faixaCarregando {
+  align-self: stretch;
+  height: 106px;
+  margin-inline: calc(var(--space-4) * -1);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+}
+
+.cracha .faixaCarregando {
+  max-width: none;
+}
+
+.faixa {
+  padding: 14px var(--space-4) 0;
+  background-color: var(--tom-do-cracha);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--badge-text);
+}
+
+.faixa::before {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 9px;
+  margin: 0 auto 11px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+}
+
+.faixa > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cracha .retrato {
+  margin-top: -49px;
+  border: 5px solid var(--surface);
+  border-radius: 50%;
+  box-sizing: content-box;
+}
+
+.recente {
+  margin-top: 8px;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-soft);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--accent);
+}
+
+.recente:has([data-osso]) {
+  background-color: transparent;
+}
+
+.cracha h2 {
+  margin-top: 8px;
+  font-size: 1.625rem;
+  overflow-wrap: anywhere;
+}
+
+.cracha .momento {
+  margin-top: 4px;
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+}
+
+.momento + * {
+  margin-top: 14px;
+}
+
+.cracha .nomeRiscado {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.confirmacao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.escolhas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.escolhas button {
+  padding-inline: var(--space-2);
+}
+
+.rodape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: auto;
+}

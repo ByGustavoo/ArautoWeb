@@ -1,0 +1,36 @@
+.campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.campos > div {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-muted);
+}
+
+.campos svg {
+  display: block;
+  color: var(--accent);
+}
+
+.campos dt {
+  margin-top: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.campos dd {
+  margin: 0;
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  overflow-wrap: anywhere;
+}
+
+.campos small {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}

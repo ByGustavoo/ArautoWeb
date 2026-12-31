@@ -1,29 +1,32 @@
 import { useRef } from 'react';
-import { Ban, History, Undo2 } from 'lucide-react';
+import { Ban, Building2, CalendarCheck, History, Package, ShieldCheck, Undo2, UserRound, UserRoundCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { PlacaDesenhada } from '@/components/comum/Placa';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
+import { CamposCarregando, CamposDoDetalhe } from '@/components/ui/CamposDoDetalhe';
+import type { CampoDoDetalhe } from '@/components/ui/CamposDoDetalhe';
 import { Osso } from '@/components/ui/Esqueleto';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useSessao } from '@/providers/ProvedorSessao';
-import { descreverQuandoAnulou, situacaoDaAnulacao } from '@/regras/entradas';
+import { descreverQuandoAnulou, descreverTipo, situacaoDaAnulacao, tomDaEntrada } from '@/regras/entradas';
 import { caminhoDaConsulta } from '@/routes/caminhos';
 import { anularEntrada } from '@/services/entradasService';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
-import { formatarHora } from '@/utils/datas';
+import { escreverMomento } from '@/utils/datas';
 import { descreverValidade } from '@/utils/descreverValidade';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
-import { variar } from '@/utils/variar';
 import { AnularEntrada } from './AnularEntrada';
-import styles from './Entradas.module.css';
+import { IconeDaEntrada } from './IconeDaEntrada';
+import { PlacaDaEntrada } from './PlacaDaEntrada';
+import styles from './DetalheDaEntrada.module.css';
+import tons from './Tons.module.css';
 
 const CAMPOS_CARREGANDO = 4;
 
-function descreverMomento({ tipo, empresa, dataHora, situacao }: RegistroDeEntradaResponseDTO): string {
-  const papel = tipo === 'VISITANTE' ? 'Visitante' : ['Entregador', empresa].filter(Boolean).join(', ');
-  return `${papel}, ${situacao === 'NEGADA' ? 'tentou entrar' : 'entrou'} às\u00a0${formatarHora(dataHora)}`;
+function descreverMomento({ dataHora, situacao }: RegistroDeEntradaResponseDTO): string {
+  const verbo = situacao === 'NEGADA' ? 'Tentou entrar' : 'Entrou';
+  return `${verbo} ${escreverMomento(dataHora, AGORA_FICTICIO)}`;
 }
 
 function descreverAutorizacao({ autorizacao }: RegistroDeEntradaResponseDTO): string {
@@ -34,24 +37,26 @@ function descreverAutorizacao({ autorizacao }: RegistroDeEntradaResponseDTO): st
 
 interface DetalheDaEntradaProps {
   entrada: RegistroDeEntradaResponseDTO;
+  aviso: string | null;
+  aoEscolher: () => void;
   aoAnular: () => Promise<void>;
 }
 
-export function DetalheDaEntrada({ entrada, aoAnular }: DetalheDaEntradaProps) {
+export function DetalheDaEntrada({ entrada, aviso, aoEscolher, aoAnular }: DetalheDaEntradaProps) {
   const { usuario } = useSessao();
   const navegar = useNavigate();
   const avisoDeAnulada = useRef<HTMLDivElement>(null);
   const { id, nome, placa, unidade, liberadoPor, porteiro, situacao, motivo, anulacao } = entrada;
   const negada = situacao === 'NEGADA';
-  const campos = [
-    ['Unidade', unidade ? formatarUnidade(unidade) : 'Não informada'],
-    ...(negada
-      ? []
-      : [
-          ['Quem deixou entrar', liberadoPor ?? 'Não informado'],
-          ['Autorização', descreverAutorizacao(entrada)],
-        ]),
-    ['Porteiro que registrou', porteiro],
+  const IconeDoTipo = entrada.tipo === 'VISITANTE' ? UserRound : Package;
+  const quemLiberou: CampoDoDetalhe[] = [
+    { icone: CalendarCheck, rotulo: 'Autorização', valor: descreverAutorizacao(entrada) },
+    { icone: UserRoundCheck, rotulo: 'Quem deixou entrar', valor: liberadoPor ?? 'Não informado' },
+  ];
+  const campos: CampoDoDetalhe[] = [
+    { icone: Building2, rotulo: 'Unidade', valor: unidade ? formatarUnidade(unidade) : 'Não informada' },
+    ...(negada ? [] : quemLiberou),
+    { icone: ShieldCheck, rotulo: 'Porteiro que registrou', valor: porteiro },
   ];
 
   const anular = async () => {
@@ -66,12 +71,18 @@ export function DetalheDaEntrada({ entrada, aoAnular }: DetalheDaEntradaProps) {
 
   return (
     <>
-      <header className={styles.identificacao}>
-        <div>
-          <h2 className={juntarClasses(situacao === 'ANULADA' && styles.nomeRiscado)}>{nome}</h2>
-          <p>{descreverMomento(entrada)}</p>
-        </div>
-        {placa ? <PlacaDesenhada pequena>{placa}</PlacaDesenhada> : null}
+      <header className={styles.cracha}>
+        <p className={juntarClasses(styles.faixa, tons[tomDaEntrada(entrada)])}>
+          <span>
+            <IconeDoTipo size={17} strokeWidth={2} aria-hidden="true" />
+            {descreverTipo(entrada)}
+          </span>
+        </p>
+        <IconeDaEntrada entrada={entrada} grande className={styles.retrato} />
+        {aviso ? <p className={styles.recente}>{aviso}</p> : null}
+        <h2 className={juntarClasses(situacao === 'ANULADA' && styles.nomeRiscado)}>{nome}</h2>
+        <p className={styles.momento}>{descreverMomento(entrada)}</p>
+        {placa ? <PlacaDaEntrada grande>{placa}</PlacaDaEntrada> : null}
       </header>
       {negada ? (
         <Aviso tom="negativo" compacto icone={Ban} titulo="Não entrou">
@@ -89,17 +100,14 @@ export function DetalheDaEntrada({ entrada, aoAnular }: DetalheDaEntradaProps) {
           {anulacao.por} anulou. Não conta nos totais do dia.
         </Aviso>
       ) : null}
-      <dl className={styles.campos}>
-        {campos.map(([rotulo, valor]) => (
-          <div key={rotulo}>
-            <dt>{rotulo}</dt>
-            <dd>{valor}</dd>
-          </div>
-        ))}
-      </dl>
+      <CamposDoDetalhe campos={campos} />
       {situacao === 'REGISTRADA' ? (
         usuario ? (
-          <AnularEntrada situacao={situacaoDaAnulacao(entrada, usuario, AGORA_FICTICIO)} aoAnular={anular} />
+          <AnularEntrada
+            situacao={situacaoDaAnulacao(entrada, usuario, AGORA_FICTICIO)}
+            aoPerguntar={aoEscolher}
+            aoAnular={anular}
+          />
         ) : null
       ) : (
         <div className={styles.rodape}>
@@ -121,29 +129,21 @@ export function DetalheDaEntrada({ entrada, aoAnular }: DetalheDaEntradaProps) {
 export function DetalheCarregando() {
   return (
     <>
-      <header className={styles.identificacao}>
-        <div>
-          <h2>
-            <Osso largura={172} />
-          </h2>
-          <p>
-            <Osso largura={150} />
-          </p>
-        </div>
-        <Osso largura={118} altura={48} />
+      <header className={styles.cracha}>
+        <Osso className={styles.faixaCarregando} />
+        <Osso largura={88} altura={88} className={styles.retrato} />
+        <p className={styles.recente}>
+          <Osso largura={150} />
+        </p>
+        <h2>
+          <Osso largura={184} />
+        </h2>
+        <p className={styles.momento}>
+          <Osso largura={150} />
+        </p>
+        <Osso largura={132} altura={22} />
       </header>
-      <dl className={styles.campos}>
-        {Array.from({ length: CAMPOS_CARREGANDO }, (_, linha) => (
-          <div key={linha}>
-            <dt>
-              <Osso largura={variar(linha, 56, 92)} />
-            </dt>
-            <dd>
-              <Osso largura={variar(linha + 2, 60, 116)} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <CamposCarregando quantos={CAMPOS_CARREGANDO} />
       <div className={styles.rodape}>
         <Osso largura="100%" altura={52} />
       </div>

@@ -1,0 +1,28 @@
+.placa {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-figure);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.placa svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.grande {
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+}
+
+.grande svg {
+  color: var(--accent);
+}

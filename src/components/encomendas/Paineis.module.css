@@ -1,0 +1,42 @@
+.destino {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.destino :not(p) > svg:last-child {
+  padding-inline: 8px 12px;
+}
+
+.destino [role='listbox'] {
+  right: auto;
+  width: calc(200% + 10px);
+}
+
+.destino > :last-child [role='listbox'] {
+  right: 0;
+  left: auto;
+}
+
+.pergunta {
+  margin-bottom: 9px;
+  font-size: var(--fs-md);
+}
+
+.confirmar.confirmar {
+  max-width: none;
+  margin-top: auto;
+}
+
+@media (max-width: 359px) {
+  .destino {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .destino [role='listbox'] {
+    right: 0;
+    width: auto;
+  }
+}

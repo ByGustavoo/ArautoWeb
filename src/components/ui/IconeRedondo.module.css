@@ -1,0 +1,15 @@
+.icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--tom-suave);
+  color: var(--tom);
+}
+
+.grande {
+  width: 88px;
+  height: 88px;
+}

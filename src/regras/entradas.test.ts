@@ -1,6 +1,16 @@
 import { expect, it } from 'vitest';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
-import { descreverQuandoAnulou, filtrarEntradas, nomearDiaDasEntradas, nomearEntradasDoDia, resumirEntradas, situacaoDaAnulacao } from './entradas';
+import {
+  agruparPorHora,
+  descreverQuandoAnulou,
+  descreverSemEscolha,
+  filtrarEntradas,
+  nomearEntradasDoDia,
+  resumirEntradas,
+  separarDiaDasEntradas,
+  situacaoDaAnulacao,
+  tomDaEntrada,
+} from './entradas';
 
 const AGORA = '2026-12-26T14:32';
 const criar = (dados: Partial<RegistroDeEntradaResponseDTO>) =>
@@ -40,11 +50,38 @@ it('resume o dia no título', () => {
 });
 
 it('nomeia o dia escolhido', () => {
-  expect(['2026-12-26', '2026-12-25', '2026-12-24'].map((dia) => nomearDiaDasEntradas(dia, AGORA))).toEqual([
-    'Hoje, 26/12',
-    'Ontem, 25/12',
-    'Qui., 24/12',
+  expect(['2026-12-26', '2026-12-25', '2026-12-24'].map((dia) => separarDiaDasEntradas(dia, AGORA))).toEqual([
+    { relativo: 'Hoje', semana: 'sábado', data: '26 de dezembro' },
+    { relativo: 'Ontem', semana: 'sexta', data: '25 de dezembro' },
+    { relativo: null, semana: 'Quinta', data: '24 de dezembro' },
   ]);
+});
+
+it('junta as entradas da mesma hora, na ordem da lista', () => {
+  const horarios = ['14:21', '14:08', '13:52', '09:40', '09:05'];
+  const grupos = agruparPorHora(horarios.map((horario) => criar({ dataHora: `2026-12-26T${horario}` })));
+  expect(grupos.map(({ hora, entradas }) => [hora, entradas.length])).toEqual([
+    ['14h', 2],
+    ['13h', 1],
+    ['9h', 2],
+  ]);
+  expect(agruparPorHora([])).toEqual([]);
+});
+
+it('explica quem aparece quando ninguém foi escolhido', () => {
+  const negada = criar({ id: 3, situacao: 'NEGADA' });
+  const ultima = criar({ id: 2 });
+  const anterior = criar({ id: 1 });
+  const dia = [negada, ultima, anterior];
+  expect(dia.map((entrada) => descreverSemEscolha(entrada, dia))).toEqual([
+    'Mais recente da lista',
+    'Última entrada do dia',
+    'Mais recente da lista',
+  ]);
+});
+
+it('dá a cor pelo que aconteceu e, para quem entrou, pelo tipo', () => {
+  expect(ENTRADAS.map(tomDaEntrada)).toEqual(['visitante', 'entregador', 'negada', 'anulada']);
 });
 
 it('diz quando anulou, com o dia só quando é outro', () => {

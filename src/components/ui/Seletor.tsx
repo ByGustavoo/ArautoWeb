@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { juntarClasses } from '@/utils/juntarClasses';
 import { normalizarTexto } from '@/utils/normalizarTexto';
 import campo from './Campo.module.css';
@@ -11,6 +12,7 @@ import lista from './SeletorDeUnidade.module.css';
 interface OpcaoDoSeletor {
   valor: string;
   rotulo: string;
+  detalhe?: string;
 }
 
 interface SeletorProps {
@@ -22,6 +24,7 @@ interface SeletorProps {
   aoMudar: (valor: string) => void;
   erro?: string;
   desabilitado?: boolean;
+  icone?: LucideIcon;
 }
 
 export function Seletor({
@@ -33,6 +36,7 @@ export function Seletor({
   aoMudar,
   erro,
   desabilitado = false,
+  icone: Icone,
 }: SeletorProps) {
   const [aberto, setAberto] = useState(false);
   const [ativa, setAtiva] = useState(0);
@@ -103,6 +107,7 @@ export function Seletor({
           onKeyDown={aoTeclar}
           onBlur={() => setAberto(false)}
         >
+          {Icone ? <Icone className={styles.icone} size={17} strokeWidth={2} aria-hidden="true" /> : null}
           <span className={juntarClasses(styles.texto, !escolhida && styles.vazio)}>
             {escolhida?.rotulo ?? textoVazio}
           </span>
@@ -134,6 +139,7 @@ export function Seletor({
                 onClick={() => escolher(opcao)}
               >
                 <span>{opcao.rotulo}</span>
+                {opcao.detalhe ? <small>{opcao.detalhe}</small> : null}
                 {opcao === escolhida ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : null}
               </li>
             ))}

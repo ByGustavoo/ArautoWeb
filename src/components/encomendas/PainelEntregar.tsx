@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react';
-import { PackageCheck } from 'lucide-react';
+import { CalendarCheck, Clock, PackageCheck } from 'lucide-react';
 import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
 import { Botao } from '@/components/ui/Botao';
+import { CamposCarregando, CamposDoDetalhe } from '@/components/ui/CamposDoDetalhe';
 import { Osso } from '@/components/ui/Esqueleto';
 import { EscolhaDePessoa, PessoasCarregando } from '@/components/ui/EscolhaDePessoa';
 import { useEnvio } from '@/hooks/useEnvio';
+import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useSessao } from '@/providers/ProvedorSessao';
 import {
-  DIAS_PARA_DESTACAR_ENCOMENDA,
   descreverEncomenda,
-  descreverEspera,
+  descreverSituacaoNaPortaria,
+  tomDaEspera,
   validarQuemRetirou,
 } from '@/regras/encomendas';
 import { NINGUEM_ESCOLHIDO, pessoaEscolhida } from '@/regras/escolhaDePessoa';
@@ -18,10 +20,12 @@ import type { MoradorResponseDTO } from '@/types/dto/consulta';
 import type { RetiradaResponseDTO } from '@/types/dto/encomendas';
 import type { EncomendaPendenteResponseDTO } from '@/types/dto/portaria';
 import { capitalizarNome } from '@/utils/capitalizarNome';
+import { comMaiuscula } from '@/utils/comMaiuscula';
+import { escreverMomento } from '@/utils/datas';
 import { formatarUnidade } from '@/utils/formatarUnidade';
-import { CicloCarregando, CicloDaEncomenda } from './CicloDaEncomenda';
-import { SeloDeDias } from './SeloDeDias';
-import styles from './Encomendas.module.css';
+import { Etiqueta, EtiquetaCarregando } from './Etiqueta';
+import { iconeDaEncomenda } from './icones';
+import styles from './Paineis.module.css';
 
 const PERGUNTA = 'Quem está retirando?';
 const PESSOAS_CARREGANDO = 4;
@@ -29,21 +33,18 @@ const PESSOAS_CARREGANDO = 4;
 interface PainelEntregarProps {
   encomenda: EncomendaPendenteResponseDTO;
   moradores: MoradorResponseDTO[];
+  aviso: string | null;
+  aoEscolher: () => void;
   aoEntregar: (retirada: RetiradaResponseDTO) => void;
 }
 
-function escreverEspera(dias: number): string {
-  if (dias >= DIAS_PARA_DESTACAR_ENCOMENDA) return `Parada há ${dias} dias`;
-  return dias <= 0 ? 'Chegou hoje' : `Há ${descreverEspera(dias)}`;
-}
-
-export function PainelEntregar({ encomenda, moradores, aoEntregar }: PainelEntregarProps) {
+export function PainelEntregar({ encomenda, moradores, aviso, aoEscolher, aoEntregar }: PainelEntregarProps) {
   const { usuario } = useSessao();
   const area = useRef<HTMLDivElement>(null);
   const [escolha, setEscolha] = useState(NINGUEM_ESCOLHIDO);
   const [conferiu, setConferiu] = useState(false);
   const { enviando, falhou, enviar } = useEnvio();
-  const { id, unidade, ramal, destinatario, diasParada } = encomenda;
+  const { id, unidade, ramal, destinatario, descricao, volumes, chegada, diasParada } = encomenda;
   const pessoas = [...moradores]
     .sort((a, b) => Number(b.nome === destinatario) - Number(a.nome === destinatario))
     .map(({ nome }) => ({ nome, detalhe: nome === destinatario ? 'Nome na encomenda' : 'Mora na unidade' }));
@@ -67,24 +68,36 @@ export function PainelEntregar({ encomenda, moradores, aoEntregar }: PainelEntre
 
   return (
     <>
-      <header className={styles.identificacao}>
-        <div>
-          <h2>{formatarUnidade(unidade)}</h2>
-          <p>Ramal {ramal}</p>
-        </div>
-        <SeloDeDias dias={diasParada}>{escreverEspera(diasParada)}</SeloDeDias>
-      </header>
-      <p className={styles.conteudo}>{descreverEncomenda(encomenda)}</p>
-      <CicloDaEncomenda encomenda={encomenda} dias={diasParada}>
-        <h3 className={styles.pergunta}>{PERGUNTA}</h3>
-      </CicloDaEncomenda>
+      <Etiqueta
+        tom={tomDaEspera(diasParada)}
+        icone={iconeDaEncomenda(descricao)}
+        titulo={formatarUnidade(unidade)}
+        iconeDoAviso={Clock}
+        aviso={aviso ?? descreverSituacaoNaPortaria(diasParada)}
+        pessoa={{ nome: destinatario, ramal }}
+      />
+      <CamposDoDetalhe
+        campos={[
+          { icone: iconeDaEncomenda(descricao), rotulo: 'O que é', valor: descreverEncomenda(encomenda) },
+          {
+            icone: CalendarCheck,
+            rotulo: volumes === 1 ? 'Chegou' : 'Chegaram',
+            valor: comMaiuscula(escreverMomento(chegada, AGORA_FICTICIO)),
+          },
+        ]}
+      />
       <div ref={area}>
+        <h3 className={styles.pergunta}>{PERGUNTA}</h3>
         <EscolhaDePessoa
           rotulo={PERGUNTA}
           rotuloDaOutra="Nome de quem está retirando"
+          compacta
           pessoas={pessoas}
           escolha={escolha}
-          aoMudar={setEscolha}
+          aoMudar={(nova) => {
+            setEscolha(nova);
+            aoEscolher();
+          }}
           erro={conferiu ? validarQuemRetirou(escolha) : null}
         />
       </div>
@@ -92,7 +105,6 @@ export function PainelEntregar({ encomenda, moradores, aoEntregar }: PainelEntre
       <Botao
         className={styles.confirmar}
         tamanho="lg"
-        larguraTotal
         icone={PackageCheck}
         carregando={enviando}
         onClick={confirmar}
@@ -106,25 +118,13 @@ export function PainelEntregar({ encomenda, moradores, aoEntregar }: PainelEntre
 export function PainelEntregarCarregando() {
   return (
     <>
-      <header className={styles.identificacao}>
-        <div>
-          <h2>
-            <Osso largura={146} />
-          </h2>
-          <p>
-            <Osso largura={84} />
-          </p>
-        </div>
-        <Osso largura={128} altura={24} />
-      </header>
-      <p className={styles.conteudo}>
-        <Osso largura={156} />
-      </p>
-      <CicloCarregando>
+      <EtiquetaCarregando />
+      <CamposCarregando quantos={2} />
+      <div>
         <h3 className={styles.pergunta}>{PERGUNTA}</h3>
-      </CicloCarregando>
-      <PessoasCarregando quantas={PESSOAS_CARREGANDO} />
-      <Osso className={styles.confirmar} largura="100%" altura={52} />
+        <PessoasCarregando quantas={PESSOAS_CARREGANDO} compacta />
+      </div>
+      <Osso className={styles.confirmar} altura={50} />
     </>
   );
 }

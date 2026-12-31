@@ -1,15 +1,86 @@
 .dias {
   position: relative;
   display: flex;
-  gap: var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
 }
 
-.dias .seta {
-  width: 51px;
+.seta,
+.dia {
+  display: flex;
+  align-items: center;
+  height: max(46px, var(--tap-size));
+  padding: 0;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
-.dias .dia {
-  min-width: 140px;
+.seta {
+  justify-content: center;
+  width: 46px;
+}
+
+.seta:first-child {
+  border-radius: 11px 0 0 11px;
+}
+
+.seta:nth-child(3) {
+  border-radius: 0 11px 11px 0;
+}
+
+.seta:disabled {
+  color: var(--text-subtle);
+  cursor: not-allowed;
+}
+
+.seta:disabled svg {
+  opacity: 0.5;
+}
+
+.dia {
+  gap: 10px;
+  min-width: 334px;
+  padding-inline: var(--space-4);
+  border-inline: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.dia svg {
+  flex-shrink: 0;
+}
+
+.dia svg:first-child {
+  color: var(--accent);
+}
+
+.dia svg:last-child {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.dia strong {
+  font-weight: 600;
+}
+
+.dia span {
+  color: var(--text-muted);
+}
+
+.seta:focus-visible,
+.dia:focus-visible {
+  z-index: 1;
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (hover: hover) {
+  .seta:not(:disabled):hover,
+  .dia:hover {
+    background-color: var(--surface-muted);
+    color: var(--accent);
+  }
 }
 
 @media (max-width: 599px) {
@@ -17,7 +88,23 @@
     width: 100%;
   }
 
-  .dias .dia {
+  .dia {
     flex: 1;
+    min-width: 0;
+    padding-inline: var(--space-3);
+  }
+
+  .dia .semana {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .dia {
+    justify-content: center;
+  }
+
+  .dia svg {
+    display: none;
   }
 }

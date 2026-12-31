@@ -1,0 +1,67 @@
+.caixa {
+  grid-template-columns: 58px minmax(0, 1.3fr) 126px minmax(0, 1fr) 92px;
+}
+
+.caixa time {
+  font-family: var(--font-figure);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.liberou {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.unidade {
+  font-family: var(--font-figure);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.placaJunto,
+.seloJunto {
+  display: none;
+  margin-top: 4px;
+}
+
+.anulada button {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+@container (max-width: 859px) {
+  .caixa {
+    grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  }
+
+  .placa {
+    display: none;
+  }
+
+  .placaJunto {
+    display: block;
+  }
+}
+
+@container (max-width: 599px) {
+  .caixa {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+  }
+
+  .liberou {
+    display: none;
+  }
+
+  .seloJunto {
+    display: block;
+  }
+}
+
+@container (max-width: 419px) {
+  .caixa {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

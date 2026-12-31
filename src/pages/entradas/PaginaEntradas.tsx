@@ -2,14 +2,17 @@ import { useCallback, useRef, useState } from 'react';
 import { MousePointerClick } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { DetalheCarregando, DetalheDaEntrada } from '@/components/entradas/DetalheDaEntrada';
+import { LinhaDoTempo, LinhaDoTempoCarregando } from '@/components/entradas/LinhaDoTempo';
 import { NavegacaoPorDia } from '@/components/entradas/NavegacaoPorDia';
-import { TabelaCarregando, TabelaDeEntradas } from '@/components/entradas/TabelaDeEntradas';
+import tons from '@/components/entradas/Tons.module.css';
 import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoBusca } from '@/components/ui/CampoBusca';
 import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
-import { Ficha } from '@/components/ui/Ficha';
+import { FichasDeFiltro } from '@/components/ui/FichasDeFiltro';
+import type { OpcaoDeFiltro } from '@/components/ui/FichasDeFiltro';
+import styles from '@/components/ui/TelaComDetalhe.module.css';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
 import { useDadosVisiveis } from '@/hooks/useDadosVisiveis';
@@ -17,23 +20,22 @@ import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { lerDiaDoEndereco } from '@/regras/calendario';
-import { filtrarEntradas, nomearEntradasDoDia, resumirEntradas } from '@/regras/entradas';
+import { descreverSemEscolha, filtrarEntradas, nomearEntradasDoDia, resumirEntradas } from '@/regras/entradas';
 import type { FiltroDeEntradas } from '@/regras/entradas';
 import { FILTRO_DAS_OUTRAS } from '@/routes/caminhos';
 import { buscarEntradasDoDia } from '@/services/entradasService';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import { juntarClasses } from '@/utils/juntarClasses';
-import styles from './PaginaEntradas.module.css';
 
 const HOJE = AGORA_FICTICIO.slice(0, 10);
 
-const BUSCA = 'Procurar nesta lista';
+const BUSCA = 'Procurar por nome ou placa';
 
-const FILTROS: { valor: FiltroDeEntradas; rotulo: string }[] = [
+const FILTROS: OpcaoDeFiltro<FiltroDeEntradas>[] = [
   { valor: 'TODAS', rotulo: 'Todas' },
-  { valor: 'VISITANTES', rotulo: 'Visitantes' },
-  { valor: 'ENTREGADORES', rotulo: 'Entregadores' },
-  { valor: 'OUTRAS', rotulo: 'Não entraram' },
+  { valor: 'VISITANTES', rotulo: 'Visitantes', tom: tons.visitante },
+  { valor: 'ENTREGADORES', rotulo: 'Entregadores', tom: tons.entregador },
+  { valor: 'OUTRAS', rotulo: 'Não entraram', tom: tons.negada },
 ];
 
 export function PaginaEntradas() {
@@ -89,24 +91,11 @@ function EntradasCarregando({ filtro }: { filtro: FiltroDeEntradas }) {
     <Esqueleto className={styles.colunas}>
       <section className={styles.cartao}>
         <div className={styles.filtros}>
-          <div className={styles.fichas}>
-            {FILTROS.map(({ valor, rotulo }) => (
-              <Ficha
-                key={valor}
-                rotulo={
-                  <>
-                    {rotulo} <Osso largura="1.8ch" />
-                  </>
-                }
-                marcada={filtro === valor}
-                aoClicar={() => undefined}
-              />
-            ))}
-          </div>
+          <FichasDeFiltro opcoes={FILTROS} filtro={filtro} contar={() => <Osso largura="1.8ch" />} aoMudar={() => undefined} />
           <CampoBusca className={styles.busca} rotulo={BUSCA} valor="" aoMudar={() => undefined} />
         </div>
         <div className={styles.rolagem}>
-          <TabelaCarregando />
+          <LinhaDoTempoCarregando />
         </div>
       </section>
       <section className={juntarClasses(styles.cartao, styles.detalhe)}>
@@ -125,20 +114,22 @@ interface EntradasDoDiaProps {
 function EntradasDoDia({ entradas, filtroInicial, aoAtualizar }: EntradasDoDiaProps) {
   const [filtro, setFiltro] = useState<FiltroDeEntradas>(filtroInicial);
   const [busca, setBusca] = useState('');
-  const [idEscolhida, setIdEscolhida] = useState(entradas[0]?.id ?? null);
+  const [idEscolhida, setIdEscolhida] = useState<number | null>(null);
   const colunas = useRevelacao<HTMLDivElement>();
   const detalhe = useRef<HTMLElement>(null);
   const empilhada = useConsultaMidia('(max-width: 1239px)');
 
   const visiveis = filtrarEntradas(entradas, filtro, busca);
-  const escolhida = visiveis.find(({ id }) => id === idEscolhida) ?? visiveis[0] ?? null;
+  const escolhida = visiveis.find(({ id }) => id === idEscolhida) ?? null;
+  const mostrada = escolhida ?? visiveis[0] ?? null;
 
   const escolher = (id: number) => {
     setIdEscolhida(id);
     if (empilhada) requestAnimationFrame(() => detalhe.current?.scrollIntoView({ block: 'start' }));
   };
 
-  const mostrarAnulada = async () => {
+  const mostrarAnulada = async (id: number) => {
+    setIdEscolhida(id);
     await aoAtualizar();
     if (filtro !== 'OUTRAS') setFiltro('TODAS');
   };
@@ -147,21 +138,17 @@ function EntradasDoDia({ entradas, filtroInicial, aoAtualizar }: EntradasDoDiaPr
     <div ref={colunas} className={styles.colunas}>
       <section className={styles.cartao} aria-label="Lista de entradas">
         <div className={styles.filtros}>
-          <div className={styles.fichas} role="group" aria-label="Mostrar">
-            {FILTROS.map(({ valor, rotulo }) => (
-              <Ficha
-                key={valor}
-                rotulo={`${rotulo} ${filtrarEntradas(entradas, valor).length}`}
-                marcada={filtro === valor}
-                aoClicar={() => setFiltro(valor)}
-              />
-            ))}
-          </div>
-          <CampoBusca className={styles.busca} rotulo={BUSCA} valor={busca} aoMudar={setBusca} />
+          <FichasDeFiltro
+            opcoes={FILTROS}
+            filtro={filtro}
+            contar={(valor) => filtrarEntradas(entradas, valor).length}
+            aoMudar={setFiltro}
+          />
+          <CampoBusca className={styles.busca} rotulo={BUSCA} valor={busca} limpavel aoMudar={setBusca} />
         </div>
         <div className={styles.rolagem}>
           {visiveis.length > 0 ? (
-            <TabelaDeEntradas entradas={visiveis} idEscolhida={escolhida?.id ?? null} aoEscolher={escolher} />
+            <LinhaDoTempo entradas={visiveis} idEscolhida={escolhida?.id ?? null} aoEscolher={escolher} />
           ) : busca.trim() ? (
             <AvisoDaLista
               titulo={`Nenhuma entrada com “${busca.trim()}”`}
@@ -173,8 +160,14 @@ function EntradasDoDia({ entradas, filtroInicial, aoAtualizar }: EntradasDoDiaPr
         </div>
       </section>
       <section ref={detalhe} className={juntarClasses(styles.cartao, styles.detalhe)} aria-label="Detalhes da entrada" data-revela-dentro>
-        {escolhida ? (
-          <DetalheDaEntrada key={escolhida.id} entrada={escolhida} aoAnular={mostrarAnulada} />
+        {mostrada ? (
+          <DetalheDaEntrada
+            key={mostrada.id}
+            entrada={mostrada}
+            aviso={escolhida ? null : descreverSemEscolha(mostrada, entradas)}
+            aoEscolher={() => setIdEscolhida(mostrada.id)}
+            aoAnular={() => mostrarAnulada(mostrada.id)}
+          />
         ) : (
           <Aviso tom="neutro" icone={MousePointerClick} titulo="Nenhuma entrada para mostrar" />
         )}

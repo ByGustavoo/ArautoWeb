@@ -4,15 +4,23 @@ import type { EncomendaPendenteResponseDTO } from '@/types/dto/portaria';
 import {
   CHEGADA_VAZIA,
   agruparPorDia,
+  agruparPorEspera,
   descreverEncomenda,
   descreverEspera,
+  descreverMaisAntiga,
   descreverPermanencia,
+  descreverQuemRetirou,
+  descreverSituacaoNaPortaria,
   descreverVolumes,
   encomendaCombina,
   estaParada,
-  listarQuemPodiaRetirar,
   nivelDaEspera,
+  resumirPendentes,
+  resumirRetiradas,
   retiradaCombina,
+  retiradaNoFiltro,
+  tipoDoVolume,
+  tomDaEspera,
   validarChegada,
   validarQuemRetirou,
 } from './encomendas';
@@ -47,9 +55,9 @@ it('conta os pacotes pelo tipo, ou mostra a descrição ao lado', () => {
 
 it('diz quanto tempo a encomenda ficou na portaria', () => {
   expect([0, 1, 11].map(descreverPermanencia)).toEqual([
-    'Menos de 1 dia na portaria',
-    '1 dia na portaria',
-    '11 dias na portaria',
+    'Menos de 1 dia',
+    '1 dia',
+    '11 dias',
   ]);
 });
 
@@ -87,25 +95,93 @@ it('separa as retiradas por dia', () => {
   expect(dias.map(({ titulo, itens }) => [titulo, itens.length])).toEqual([
     ['Hoje', 2],
     ['Ontem', 1],
-    ['Quinta, 24 de dezembro', 1],
+    ['Quinta, 24/12', 1],
   ]);
 });
 
-it('marca o morador que retirou, ou acrescenta quem não mora na unidade', () => {
+it('diz se quem retirou mora na unidade', () => {
   const moradores = [
     { nome: 'Nilton Barros', telefone: null, titular: true },
     { nome: 'Célia Barros', telefone: null, titular: false },
   ];
-  const quem = (retiradaPor: string) =>
-    listarQuemPodiaRetirar({ destinatario: 'Célia Barros', retiradaPor }, moradores).map(({ nome, detalhe }) => [
-      nome,
-      detalhe,
-    ]);
-  expect(quem('Nilton Barros')).toEqual([
-    ['Célia Barros', 'Nome na encomenda'],
-    ['Nilton Barros', 'Retirou'],
+  const quem = (retiradaPor: string) => descreverQuemRetirou({ destinatario: 'Célia Barros', retiradaPor }, moradores);
+  expect(['Célia Barros', 'Nilton Barros', 'Sandra Moura'].map(quem)).toEqual([
+    'Nome na encomenda',
+    'Mora na unidade',
+    'Outra pessoa',
   ]);
-  expect(quem('Sandra Moura')[2]).toEqual(['Sandra Moura', 'Outra pessoa, retirou']);
+});
+
+it('separa as pendentes em paradas, últimos dias e hoje, sem grupo vazio', () => {
+  const comDias = (dias: number[]) => agruparPorEspera(dias.map((diasParada) => ({ diasParada })));
+  expect(comDias([11, 7, 6, 1, 0]).map(({ titulo, itens }) => [titulo, itens.length])).toEqual([
+    ['Paradas', 2],
+    ['Últimos dias', 2],
+    ['Hoje', 1],
+  ]);
+  expect(comDias([0]).map(({ grupo }) => grupo)).toEqual(['HOJE']);
+});
+
+it('dá a cor e a frase pelo tempo na portaria', () => {
+  expect([0, 1, 6, 7, 14, 15].map(tomDaEspera)).toEqual(['hoje', 'recente', 'recente', 'parada', 'parada', 'atrasada']);
+  expect([0, 1, 6, 7].map(descreverSituacaoNaPortaria)).toEqual([
+    'Chegou hoje',
+    'Há 1 dia na portaria',
+    'Há 6 dias na portaria',
+    'Parada há 7 dias',
+  ]);
+});
+
+it('avisa qual encomenda aparece antes da escolha', () => {
+  const pendentes = [
+    { id: 1, diasParada: 11 },
+    { id: 2, diasParada: 1 },
+    { id: 3, diasParada: 0 },
+  ];
+  expect(pendentes.map((encomenda) => descreverMaisAntiga(encomenda, pendentes))).toEqual([
+    'A que espera há mais tempo: 11 dias',
+    'A mais antiga da lista: 1 dia',
+    'A mais antiga da lista: chegou hoje',
+  ]);
+});
+
+it('resume as encomendas para retirar', () => {
+  const resumo = (dias: number[]) => resumirPendentes(dias.map((diasParada) => ({ diasParada })));
+  expect([[], [0], [9], [9, 0], [9, 8, 0]].map(resumo)).toEqual([
+    'Nenhuma encomenda para retirar',
+    '1 para retirar',
+    '1 para retirar, parada há 7 dias ou mais',
+    '2 para retirar, 1 delas parada há 7 dias ou mais',
+    '3 para retirar, 2 delas paradas há 7 dias ou mais',
+  ]);
+});
+
+it('filtra e resume as retiradas pelo dia', () => {
+  const agora = '2026-12-26T14:32';
+  const em = (...dias: string[]) => dias.map((dia) => ({ retiradaEm: `2026-${dia}T10:00` }));
+  const [hoje, ontem, antes] = em('12-26', '12-25', '12-24');
+  const filtros = ['TODAS', 'HOJE', 'ONTEM', 'ANTERIORES'] as const;
+  expect([hoje, ontem, antes].map((retirada) => filtros.filter((filtro) => retiradaNoFiltro(retirada!, filtro, agora)))).toEqual([
+    ['TODAS', 'HOJE'],
+    ['TODAS', 'ONTEM'],
+    ['TODAS', 'ANTERIORES'],
+  ]);
+  expect([[], em('12-26'), em('12-25'), em('12-26', '12-24')].map((lista) => resumirRetiradas(lista, agora))).toEqual([
+    'Nenhuma retirada ainda',
+    '1 retirada hoje',
+    '1 retirada desde 25/12',
+    '2 retiradas desde 24/12, 1 delas hoje',
+  ]);
+});
+
+it('reconhece o tipo do volume', () => {
+  expect(['Caixa', 'sacolas', ' envelope ', 'rolo', null].map(tipoDoVolume)).toEqual([
+    'caixa',
+    'sacola',
+    'envelope',
+    null,
+    null,
+  ]);
 });
 
 it('busca a retirada também por quem retirou', () => {

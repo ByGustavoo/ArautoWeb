@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { unidadeCombina } from '@/regras/filtroDeUnidades';
 import type { UnidadeResponseDTO } from '@/types/dto/consulta';
 import { chaveDaUnidade } from '@/utils/chaveDaUnidade';
@@ -18,6 +19,7 @@ interface SeletorDeUnidadeProps {
   erro?: string;
   idCampo: string;
   textoVazio?: string;
+  icone?: LucideIcon;
 }
 
 export function SeletorDeUnidade({
@@ -28,6 +30,7 @@ export function SeletorDeUnidade({
   erro,
   idCampo,
   textoVazio = 'Escolha a unidade',
+  icone: Icone,
 }: SeletorDeUnidadeProps) {
   const [aberto, setAberto] = useState(false);
   const [texto, setTexto] = useState<string | null>(null);
@@ -84,6 +87,7 @@ export function SeletorDeUnidade({
       </div>
       <div className={styles.area}>
         <div className={juntarClasses(campo.controle, erro && campo.comErro)} onClick={() => entrada.current?.focus()}>
+          {Icone ? <Icone className={styles.icone} size={17} strokeWidth={2} aria-hidden="true" /> : null}
           <input
             ref={entrada}
             id={idCampo}

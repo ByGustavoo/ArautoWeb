@@ -58,6 +58,11 @@
   flex-shrink: 0;
 }
 
+.total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 599px) {
   .opcao {
     flex-basis: auto;

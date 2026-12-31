@@ -1,0 +1,167 @@
+.etiqueta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: var(--space-4);
+  text-align: center;
+}
+
+.faixa,
+.etiqueta .faixaCarregando {
+  align-self: stretch;
+  max-width: none;
+  height: 108px;
+  margin-inline: calc(var(--space-4) * -1);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+}
+
+.faixa {
+  padding-top: 18px;
+  background-color: var(--tom-do-cracha);
+}
+
+.faixa::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin-inline: auto;
+  border-radius: 50%;
+  background-color: var(--surface);
+}
+
+.etiqueta .retrato {
+  box-sizing: content-box;
+  margin-top: -46px;
+  border: 5px solid var(--surface);
+  border-radius: 50%;
+}
+
+.etiqueta h2 {
+  margin-top: 6px;
+  font-size: 2.125rem;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-figure);
+  overflow-wrap: anywhere;
+}
+
+.etiqueta .aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tom-suave);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--tom);
+  text-wrap: balance;
+}
+
+.aviso svg,
+.pessoa svg {
+  flex-shrink: 0;
+}
+
+.etiqueta .avisoCarregando {
+  margin-top: 9px;
+  border-radius: var(--radius-pill);
+}
+
+.etiqueta .pessoa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 13px;
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+}
+
+.pessoa strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pessoa > span:not([data-osso]) {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-muted);
+}
+
+.pessoa svg {
+  color: var(--accent);
+}
+
+.baixa .faixa {
+  height: 98px;
+  padding-top: 14px;
+}
+
+.baixa .faixa::before {
+  width: 16px;
+  height: 16px;
+}
+
+.baixa .retrato {
+  width: 70px;
+  height: 70px;
+  margin-top: -40px;
+}
+
+.baixa .retrato svg {
+  width: 32px;
+  height: 32px;
+}
+
+.baixa h2 {
+  margin-top: 3px;
+  font-size: 1.75rem;
+}
+
+.baixa .aviso {
+  margin-top: 7px;
+  padding-block: 4px;
+  font-size: var(--fs-base);
+}
+
+.fechar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: max(40px, var(--tap-size));
+  height: max(40px, var(--tap-size));
+  padding: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--badge-text);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.fechar:focus-visible {
+  outline: 2px solid var(--badge-text);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .fechar:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+@media (max-width: 599px) {
+  .etiqueta .aviso {
+    padding-inline: 12px;
+    font-size: var(--fs-sm);
+  }
+}

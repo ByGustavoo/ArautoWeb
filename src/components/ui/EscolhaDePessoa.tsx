@@ -18,6 +18,7 @@ interface EscolhaDePessoaProps {
   aoMudar: (escolha: Escolha) => void;
   erro: string | null;
   grande?: boolean;
+  compacta?: boolean;
 }
 
 export function EscolhaDePessoa({
@@ -28,6 +29,7 @@ export function EscolhaDePessoa({
   aoMudar,
   erro,
   grande = false,
+  compacta = false,
 }: EscolhaDePessoaProps) {
   const grupo = useId();
   const idErro = `${grupo}-erro`;
@@ -37,6 +39,7 @@ export function EscolhaDePessoa({
     <div
       className={juntarClasses(
         styles.opcoes,
+        compacta && styles.compactas,
         grande && styles.grandes,
         grande && pessoas.length > PESSOAS_EM_UMA_COLUNA && styles.emColunas,
       )}
@@ -58,6 +61,7 @@ export function EscolhaDePessoa({
         <Opcao
           grupo={grupo}
           rotulo="Outra pessoa"
+          detalhe={compacta ? 'Digitar o nome' : undefined}
           marcada={escolha.outraPessoa}
           aoMarcar={() => aoMudar({ ...escolha, outraPessoa: true })}
         />
@@ -104,9 +108,9 @@ function Opcao({ grupo, rotulo, detalhe, marcada, aoMarcar }: OpcaoProps) {
   );
 }
 
-export function PessoasCarregando({ quantas }: { quantas: number }) {
+export function PessoasCarregando({ quantas, compacta = false }: { quantas: number; compacta?: boolean }) {
   return (
-    <div className={styles.opcoes}>
+    <div className={juntarClasses(styles.opcoes, compacta && styles.compactas)}>
       {Array.from({ length: quantas }, (_, linha) => (
         <div key={linha} className={styles.opcao}>
           <span className={styles.circulo} />

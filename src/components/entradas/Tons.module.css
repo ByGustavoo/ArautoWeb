@@ -1,0 +1,23 @@
+.visitante {
+  --tom: var(--accent);
+  --tom-suave: var(--accent-soft);
+  --tom-do-cracha: var(--badge-visitor);
+}
+
+.entregador {
+  --tom: var(--delivery);
+  --tom-suave: var(--delivery-soft);
+  --tom-do-cracha: var(--badge-delivery);
+}
+
+.negada {
+  --tom: var(--negative);
+  --tom-suave: var(--negative-soft);
+  --tom-do-cracha: var(--badge-denied);
+}
+
+.anulada {
+  --tom: var(--text-muted);
+  --tom-suave: var(--neutral-soft);
+  --tom-do-cracha: var(--badge-void);
+}

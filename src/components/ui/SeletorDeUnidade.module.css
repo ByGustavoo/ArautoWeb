@@ -2,6 +2,16 @@
   position: relative;
 }
 
+.icone {
+  flex-shrink: 0;
+  margin-left: 12px;
+  color: var(--accent);
+}
+
+.icone + input {
+  padding-left: 8px;
+}
+
 .seta {
   box-sizing: content-box;
   flex-shrink: 0;

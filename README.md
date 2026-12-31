@@ -122,23 +122,25 @@
 
 🔹 **Entradas**
 
-* **Lista do dia:** hora, nome, tipo, placa, unidade e quem deixou entrar, com os totais no título e um calendário para abrir qualquer um dos últimos 30 dias.
+* **Linha do tempo do dia:** as entradas separadas por hora, com quantos registros houve em cada uma. Cada registro mostra hora, nome, tipo, placa, quem deixou entrar e unidade, com ícone e cor próprios para visitante, entregador, quem não entrou e o que foi por engano.
+
+* **Escolha do dia:** um botão com o dia por extenso, setas para o anterior e o seguinte e um calendário para abrir qualquer um dos últimos 30 dias.
 
 * **Filtros e busca:** todas, visitantes, entregadores e quem não entrou, que reúne as pessoas barradas e as entradas registradas por engano, mais a busca por nome ou placa.
 
-* **Ficha da entrada:** placa, unidade, quem deixou entrar, autorização e porteiro que registrou. A de quem não entrou mostra o motivo, e a anulada, quem anulou e quando.
+* **Crachá da entrada:** quem é, quando entrou e a placa, com unidade, autorização, quem deixou entrar e porteiro que registrou, nessa ordem. A faixa tem a cor do tipo. Ao abrir a tela, ninguém fica marcado na lista e o crachá mostra a última entrada do dia. A de quem não entrou mostra o motivo, e a anulada, quem anulou e quando.
 
 * **Anular:** o porteiro tem 10 minutos para anular a própria entrada; depois, só o síndico. A anulada continua na lista, riscada, e sai dos totais.
 
 🔹 **Encomendas**
 
-* **Para retirar:** as mais antigas primeiro, com destaque a partir de 7 dias e busca por unidade, nome ou transportadora.
+* **Para retirar:** linha do tempo em três grupos, paradas há 7 dias ou mais, últimos dias e hoje, cada um com a sua cor e a contagem. Cada encomenda mostra unidade, nome, o que é, quando chegou e há quantos dias espera, com o ícone do volume. Há filtro por grupo e busca por unidade, nome ou loja.
 
-* **Entregar:** o que é, o ciclo da encomenda, com chegada, quem recebeu e dias na portaria, e a marcação de quem está retirando, obrigatória para confirmar.
+* **Etiqueta da encomenda:** a unidade, há quanto tempo está parada, o nome e o ramal, o que é, quando chegou e a marcação de quem está retirando, obrigatória para confirmar. Ao abrir a tela, ninguém fica marcado na lista e a etiqueta mostra a que espera há mais tempo.
 
-* **Encomenda chegou:** unidade, para quem é, transportadora ou loja, quantos pacotes e como é o pacote.
+* **Encomenda chegou:** um botão no alto abre a etiqueta em branco, com unidade, para quem é, transportadora ou loja, como é (caixa, pacote, envelope, sacola ou outro) e quantos volumes.
 
-* **Retiradas:** lista por dia com quem retirou, e ao lado o ciclo completo da encomenda, com o morador que buscou marcado.
+* **Já retiradas:** linha do tempo por dia com quem retirou e a que horas, filtro por hoje, ontem e dias anteriores, e uma etiqueta verde com o tempo na portaria, quem retirou e os porteiros que receberam e entregaram.
 
 * **Contadores:** o menu, o sino e o menu do usuário acompanham cada chegada e cada retirada.
 
@@ -385,7 +387,7 @@ src
 │   ├── consulta      # Lista de pessoas, crachá com o status, ações e histórico
 │   ├── encomendas    # Listas de pendentes e retiradas, ciclo da encomenda e painéis
 │   ├── erro          # Páginas de erro, cancela animada, quadro de chaves e proteção contra falhas
-│   ├── entradas      # Tabela do dia, navegação por dia, ficha e anulação da entrada
+│   ├── entradas      # Linha do tempo, navegação por dia, crachá e anulação da entrada
 │   ├── indicadores   # Números, período, entradas por dia, rankings e encomendas mais antigas
 │   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário
 │   ├── login         # Primeira vez, quem está entrando e maquete animada

@@ -1,0 +1,26 @@
+.atrasada {
+  --tom: var(--negative);
+  --tom-suave: var(--negative-soft);
+  --tom-do-cracha: var(--badge-denied);
+}
+
+.parada {
+  --tom: var(--warning);
+  --tom-suave: var(--warning-soft);
+  --tom-do-cracha: var(--badge-waiting);
+  --texto-do-cracha: var(--badge-waiting-text);
+  --tom-do-ponto: var(--waiting-dot);
+}
+
+.recente {
+  --tom: var(--accent);
+  --tom-suave: var(--accent-soft);
+  --tom-do-cracha: var(--badge-visitor);
+}
+
+.hoje,
+.entregue {
+  --tom: var(--positive);
+  --tom-suave: var(--positive-soft);
+  --tom-do-cracha: var(--badge-done);
+}

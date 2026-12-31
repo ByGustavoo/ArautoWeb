@@ -6,14 +6,15 @@ import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { useEnvio } from '@/hooks/useEnvio';
 import type { SituacaoDaAnulacao } from '@/regras/entradas';
-import styles from './Entradas.module.css';
+import styles from './DetalheDaEntrada.module.css';
 
 interface AnularEntradaProps {
   situacao: SituacaoDaAnulacao;
+  aoPerguntar: () => void;
   aoAnular: () => Promise<void>;
 }
 
-export function AnularEntrada({ situacao, aoAnular }: AnularEntradaProps) {
+export function AnularEntrada({ situacao, aoPerguntar, aoAnular }: AnularEntradaProps) {
   const [perguntando, setPerguntando] = useState(false);
   const { enviando, falhou, enviar } = useEnvio();
   const pergunta = useRef<HTMLDivElement>(null);
@@ -21,6 +22,7 @@ export function AnularEntrada({ situacao, aoAnular }: AnularEntradaProps) {
 
   const perguntar = () => {
     setPerguntando(true);
+    aoPerguntar();
     requestAnimationFrame(() => {
       pergunta.current?.focus({ preventScroll: true });
       pergunta.current?.parentElement?.scrollIntoView({ block: 'nearest' });
@@ -54,19 +56,14 @@ export function AnularEntrada({ situacao, aoAnular }: AnularEntradaProps) {
         Ela continua na lista, riscada, e deixa de contar nos totais do dia. Não dá para desfazer.
       </Aviso>
       <AvisoDeFalha falha={falhou ? { tipo: 'CONEXAO' } : null} />
-      <Botao
-        variante="danger"
-        tamanho="lg"
-        larguraTotal
-        icone={Undo2}
-        carregando={enviando}
-        onClick={() => enviar(aoAnular)}
-      >
-        Sim, anular
-      </Botao>
-      <Botao variante="secondary" tamanho="lg" larguraTotal onClick={voltar}>
-        Voltar
-      </Botao>
+      <div className={styles.escolhas}>
+        <Botao variante="secondary" tamanho="lg" onClick={voltar}>
+          Voltar
+        </Botao>
+        <Botao variante="danger" tamanho="lg" icone={Undo2} carregando={enviando} onClick={() => enviar(aoAnular)}>
+          Sim, anular
+        </Botao>
+      </div>
     </div>
   );
 }

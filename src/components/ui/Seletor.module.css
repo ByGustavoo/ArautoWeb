@@ -16,6 +16,10 @@
   cursor: not-allowed;
 }
 
+.botao:disabled .icone {
+  color: inherit;
+}
+
 .botao:disabled svg {
   cursor: inherit;
   opacity: 0.5;
@@ -30,10 +34,26 @@
   white-space: nowrap;
 }
 
+.icone {
+  flex-shrink: 0;
+  margin-left: 12px;
+  color: var(--accent);
+}
+
+.icone + .texto {
+  padding-left: 8px;
+}
+
 .vazio {
   color: var(--text-subtle);
 }
 
 .opcao span {
   color: var(--text);
+}
+
+.opcao small {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }

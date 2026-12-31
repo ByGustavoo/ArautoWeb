@@ -1,6 +1,6 @@
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
-import { diasEntre, formatarDiaCurto, formatarDiaMes, formatarHora, minutosEntre } from '@/utils/datas';
+import { diasEntre, formatarDiaMes, formatarDiaPorExtenso, formatarHora, minutosEntre } from '@/utils/datas';
 import { nomeCombina, placaCombina } from './buscaDePessoas';
 
 export const MINUTOS_PARA_ANULAR = 10;
@@ -44,9 +44,41 @@ export function descreverTipo({ tipo, empresa }: Pick<RegistroDeEntradaResponseD
   return empresa ? `Entregador, ${empresa}` : 'Entregador';
 }
 
-export function nomearDiaDasEntradas(dia: string, hoje: string): string {
-  const relativo = ['Hoje', 'Ontem'][diasEntre(dia, hoje)];
-  return relativo ? `${relativo}, ${formatarDiaMes(dia)}` : formatarDiaCurto(dia);
+export type TomDaEntrada = 'visitante' | 'entregador' | 'negada' | 'anulada';
+
+export function tomDaEntrada({ tipo, situacao }: Pick<RegistroDeEntradaResponseDTO, 'tipo' | 'situacao'>): TomDaEntrada {
+  if (situacao === 'NEGADA') return 'negada';
+  if (situacao === 'ANULADA') return 'anulada';
+  return tipo === 'VISITANTE' ? 'visitante' : 'entregador';
+}
+
+export interface EntradasDaHora {
+  hora: string;
+  entradas: RegistroDeEntradaResponseDTO[];
+}
+
+export function agruparPorHora(entradas: RegistroDeEntradaResponseDTO[]): EntradasDaHora[] {
+  return entradas.reduce<EntradasDaHora[]>((grupos, entrada) => {
+    const hora = `${Number(entrada.dataHora.slice(11, 13))}h`;
+    const atual = grupos.at(-1);
+    if (atual?.hora === hora) atual.entradas.push(entrada);
+    else grupos.push({ hora, entradas: [entrada] });
+    return grupos;
+  }, []);
+}
+
+export function descreverSemEscolha(
+  { id }: Pick<RegistroDeEntradaResponseDTO, 'id'>,
+  entradasDoDia: Pick<RegistroDeEntradaResponseDTO, 'id' | 'situacao'>[],
+): string {
+  const ultima = entradasDoDia.find(({ situacao }) => situacao === 'REGISTRADA');
+  return ultima?.id === id ? 'Última entrada do dia' : 'Mais recente da lista';
+}
+
+export function separarDiaDasEntradas(dia: string, hoje: string) {
+  const relativo = ['Hoje', 'Ontem'][diasEntre(dia, hoje)] ?? null;
+  const [semana = '', data = ''] = formatarDiaPorExtenso(dia).split(', ');
+  return { relativo, semana: relativo ? semana.toLowerCase() : semana, data };
 }
 
 export function nomearEntradasDoDia(dia: string, hoje: string): string {

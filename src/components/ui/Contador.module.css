@@ -8,6 +8,12 @@
   border-radius: var(--radius-sm);
 }
 
+.emLinha {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .contador output {
   font-family: var(--font-figure);
   font-size: var(--fs-lg);

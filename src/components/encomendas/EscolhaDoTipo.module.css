@@ -1,0 +1,79 @@
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rotulo {
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+.rotulo span {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.tipos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  gap: 7px;
+}
+
+.tipos + div {
+  margin-top: var(--space-2);
+}
+
+.tipo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 62px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.tipo svg {
+  color: var(--text-muted);
+}
+
+.tipo[aria-pressed='true'] {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tipo[aria-pressed='true'] svg {
+  color: inherit;
+}
+
+.tipo:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (hover: hover) {
+  .tipo:hover {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 359px) {
+  .tipos {
+    gap: 5px;
+  }
+
+  .tipo {
+    padding-inline: 3px;
+    font-size: 0.75rem;
+  }
+}

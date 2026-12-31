@@ -1,0 +1,21 @@
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: var(--neutral-soft);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+
+.selo svg {
+  flex-shrink: 0;
+}
+
+.negada {
+  background-color: var(--negative-soft);
+  color: var(--negative);
+}

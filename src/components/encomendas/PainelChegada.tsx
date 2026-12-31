@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { PackagePlus } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Building2, Clock, PackagePlus, UserRound } from 'lucide-react';
 import { AvisoDeFalha } from '@/components/consulta/AvisoDeFalha';
 import { Botao } from '@/components/ui/Botao';
 import { CampoTexto } from '@/components/ui/CampoTexto';
@@ -9,24 +10,29 @@ import { Seletor } from '@/components/ui/Seletor';
 import { SeletorDeUnidade } from '@/components/ui/SeletorDeUnidade';
 import { useEnvio } from '@/hooks/useEnvio';
 import { useSessao } from '@/providers/ProvedorSessao';
-import { CHEGADA_VAZIA, TAMANHO_MAXIMO_DA_DESCRICAO, VOLUMES_MAXIMOS, validarChegada } from '@/regras/encomendas';
+import { CHEGADA_VAZIA, VOLUMES_MAXIMOS, validarChegada } from '@/regras/encomendas';
 import type { FormularioDeChegada } from '@/regras/encomendas';
 import { TAMANHO_MAXIMO_DO_NOME } from '@/regras/validacaoEntrada';
 import { registrarChegada } from '@/services/encomendasService';
 import type { UnidadeResponseDTO } from '@/types/dto/consulta';
 import type { EncomendaResponseDTO } from '@/types/dto/portaria';
 import { capitalizarNome } from '@/utils/capitalizarNome';
-import styles from './Encomendas.module.css';
+import { formatarUnidade } from '@/utils/formatarUnidade';
+import { EscolhaDoTipo } from './EscolhaDoTipo';
+import { Etiqueta } from './Etiqueta';
+import styles from './Paineis.module.css';
 
 const TRANSPORTADORAS = ['Mercado Livre', 'Correios', 'Amazon', 'Shopee', 'Jadlog'];
 const OUTRA_PESSOA = 'outra-pessoa';
 
 interface PainelChegadaProps {
   unidades: UnidadeResponseDTO[];
+  confirmacao?: ReactNode;
   aoChegar: (encomenda: EncomendaResponseDTO) => void;
+  aoFechar: () => void;
 }
 
-export function PainelChegada({ unidades, aoChegar }: PainelChegadaProps) {
+export function PainelChegada({ unidades, confirmacao, aoChegar, aoFechar }: PainelChegadaProps) {
   const prefixo = useId();
   const { usuario } = useSessao();
   const [destino, setDestino] = useState<UnidadeResponseDTO | null>(null);
@@ -72,30 +78,46 @@ export function PainelChegada({ unidades, aoChegar }: PainelChegadaProps) {
 
   return (
     <>
-      <SeletorDeUnidade
-        idCampo={`${prefixo}-unidade`}
-        rotulo="Unidade"
-        unidades={unidades}
-        escolhida={destino}
-        erro={erroDe('unidade')}
-        aoEscolher={escolherUnidade}
+      <Etiqueta
+        tom="recente"
+        baixa
+        icone={PackagePlus}
+        titulo={destino ? formatarUnidade(destino.unidade) : 'Nova encomenda'}
+        iconeDoAviso={Clock}
+        aviso="Chegando agora"
+        aoFechar={aoFechar}
       />
-      <Seletor
-        id={`${prefixo}-destinatario`}
-        rotulo="Para quem é"
-        opcoes={[
-          ...(destino?.moradores ?? []).map(({ nome, titular }) => ({
-            valor: nome,
-            rotulo: titular ? `${nome}, titular` : nome,
-          })),
-          { valor: OUTRA_PESSOA, rotulo: 'Outra pessoa' },
-        ]}
-        valor={outraPessoa ? OUTRA_PESSOA : formulario.destinatario || null}
-        textoVazio={destino ? 'Escolha quem vai receber' : 'Escolha a unidade primeiro'}
-        desabilitado={!destino}
-        erro={destino && !outraPessoa ? erroDe('destinatario') : undefined}
-        aoMudar={escolherDestinatario}
-      />
+      {confirmacao}
+      <div className={styles.destino}>
+        <SeletorDeUnidade
+          idCampo={`${prefixo}-unidade`}
+          rotulo="Unidade"
+          icone={Building2}
+          textoVazio="Escolha"
+          unidades={unidades}
+          escolhida={destino}
+          erro={erroDe('unidade')}
+          aoEscolher={escolherUnidade}
+        />
+        <Seletor
+          id={`${prefixo}-destinatario`}
+          rotulo="Para quem é"
+          icone={UserRound}
+          opcoes={[
+            ...(destino?.moradores ?? []).map(({ nome, titular }) => ({
+              valor: nome,
+              rotulo: nome,
+              detalhe: titular ? 'Titular' : undefined,
+            })),
+            { valor: OUTRA_PESSOA, rotulo: 'Outra pessoa' },
+          ]}
+          valor={outraPessoa ? OUTRA_PESSOA : formulario.destinatario || null}
+          textoVazio={destino ? 'Escolha' : 'Morador'}
+          desabilitado={!destino}
+          erro={destino && !outraPessoa ? erroDe('destinatario') : undefined}
+          aoMudar={escolherDestinatario}
+        />
+      </div>
       {outraPessoa ? (
         <CampoTexto
           id={`${prefixo}-outra`}
@@ -114,27 +136,19 @@ export function PainelChegada({ unidades, aoChegar }: PainelChegadaProps) {
         valor={formulario.transportadora}
         aoMudar={(transportadora) => mudar({ transportadora })}
       />
+      <EscolhaDoTipo valor={formulario.descricao} aoMudar={(descricao) => mudar({ descricao })} />
       <Contador
-        rotulo="Quantos pacotes"
+        rotulo="Quantos volumes"
+        emLinha
         valor={formulario.volumes}
         minimo={1}
         maximo={VOLUMES_MAXIMOS}
         aoMudar={(volumes) => mudar({ volumes })}
       />
-      <CampoTexto
-        rotulo="Como é o pacote"
-        opcional
-        placeholder="Caixa, envelope, cor"
-        maxLength={TAMANHO_MAXIMO_DA_DESCRICAO}
-        autoComplete="off"
-        value={formulario.descricao}
-        onChange={(evento) => mudar({ descricao: evento.target.value })}
-      />
       <AvisoDeFalha falha={falhou ? { tipo: 'CONEXAO' } : null} />
       <Botao
         className={styles.confirmar}
         tamanho="lg"
-        larguraTotal
         icone={PackagePlus}
         carregando={enviando}
         onClick={registrar}

@@ -1,7 +1,7 @@
 import { Clock } from 'lucide-react';
 import { nivelDaEspera } from '@/regras/encomendas';
 import { juntarClasses } from '@/utils/juntarClasses';
-import styles from './Encomendas.module.css';
+import styles from './SeloDeDias.module.css';
 
 interface SeloDeDiasProps {
   dias: number;
