@@ -25,7 +25,7 @@ export function AtalhosDaPortaria() {
     <nav className={styles.atalhos} aria-label="Atalhos da portaria">
       {ATALHOS.map(({ titulo, cena: Cena, destino }) => (
         <Link key={titulo} to={destino} className={styles.atalho}>
-          <span className={styles.palco}>
+          <span className={styles.palco} data-bloco>
             <Cena />
           </span>
           <span className={styles.titulo}>{titulo}</span>

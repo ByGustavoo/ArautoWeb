@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { LimiteDeErro } from '@/components/erro/LimiteDeErro';
 import { TelaQueParou } from '@/components/erro/TelaQueParou';
 import { Cabecalho } from '@/components/layout/Cabecalho';
+import { EntradaDaTela } from '@/components/layout/EntradaDaTela';
 import { MenuLateral } from '@/components/layout/MenuLateral';
 import { TrocaDeTela } from '@/components/layout/TrocaDeTela';
 import { CHAVE_MENU_LATERAL } from '@/constants/aplicacao';
@@ -65,7 +66,9 @@ export function LayoutAplicacao() {
                 visita={visita}
                 alternativa={(falha) => <TelaQueParou perfil={usuario.perfil} {...falha} />}
               >
-                <Outlet />
+                <EntradaDaTela caminho={pathname}>
+                  <Outlet />
+                </EntradaDaTela>
               </LimiteDeErro>
             </TrocaDeTela>
           </main>

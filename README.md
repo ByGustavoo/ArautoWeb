@@ -76,13 +76,13 @@
 
 * **Quem está na portaria:** o porteiro que entra assume a portaria. O síndico entra sem mudar o turno.
 
-* **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os blocos sobem. Ao trocar de passo, as peças deslizam até o lugar novo, e o tema se espalha a partir do botão. Ao entrar, os textos se recolhem na logo, que voa até o menu, enquanto as luzes do condomínio se apagam, ele se desmonta e o painel sai pela direita. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
+* **Entrada e saída animadas:** a logo se monta, o nome sai de dentro dela e os blocos sobem. Ao trocar de passo, as peças deslizam até o lugar novo, e o tema se espalha a partir do botão. Ao entrar, os textos se recolhem na logo, que voa até o menu, enquanto as luzes do condomínio se apagam, ele se desmonta e o painel sai pela direita. A primeira tela aparece em cinza e se revela de cima para baixo: na Portaria, os desenhos ganham vida, com a visita, a moto, o porteiro e o morador entrando em cena; no Dashboard, os ícones saltam, os números sobem e as barras crescem. No celular as telas só se dissolvem, e com movimento reduzido a troca é direta.
 
 * **Maquete viva:** um condomínio em perspectiva, feito em SVG, que se constrói na abertura, com lua e estrelas no tema escuro e sol e pássaros no claro. A cancela abre quando alguém entra. Um motoboy para na vaga dele e entrega encomenda ou comida ao porteiro. Com o mouse no lado direito, a maquete se inclina e a janela apontada mostra o apartamento.
 
 🔹 **Portaria**
 
-* **Quem está no portão:** campo de busca por nome ou placa, que leva à Consulta. O botão Registrar entrada do cabeçalho some só aqui, porque os atalhos já fazem isso.
+* **Quem está no portão:** campo de busca por nome ou placa, que leva à Consulta. Dá para começar a digitar sem clicar nele. O botão Registrar entrada do cabeçalho some só aqui, porque os atalhos já fazem isso.
 
 * **Atalhos:** falam do que aconteceu no portão: visitante chegou, entregador vai entrar, encomenda chegou e morador veio buscar. Cada um tem um desenho próprio da cena, que acompanha o tema claro e o escuro.
 
@@ -255,7 +255,7 @@
 
 🔹 **Carregamento**
 
-* **Todas as telas:** enquanto os dados não chegam, a tela já aparece com o formato dela. Títulos, filtros e campos ficam prontos, e só o que vem do sistema fica em cinza.
+* **Todas as telas:** enquanto os dados não chegam, a tela inteira aparece em cinza, com o formato dela; só o menu e o topo ficam prontos. Quando os dados chegam, ela se revela de cima para baixo. Se demorar mais de um segundo, títulos, busca e botões aparecem antes, e só o que vem do sistema continua em cinza.
 
 * **Troca de tela:** a tela antiga sai e a nova entra, com as linhas aparecendo uma depois da outra. Quem pede menos movimento no sistema não vê essas animações.
 

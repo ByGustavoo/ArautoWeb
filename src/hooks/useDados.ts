@@ -1,21 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { esperarChegada } from '@/utils/chegadaAoSistema';
-
-const MINIMO_DO_ESQUELETO_MS = 400;
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { segurarEsqueleto } from '@/utils/chegadaAoSistema';
+import { useEsqueletoDaTela } from './useEsqueletoDaTela';
 
 interface EstadoDosDados<T> {
   dados: T | null;
   falhou: boolean;
 }
 
-function segurarEsqueleto(): Promise<unknown> {
-  return Promise.all([esperarChegada(), new Promise((concluir) => setTimeout(concluir, MINIMO_DO_ESQUELETO_MS))]);
-}
-
 export function useDados<T>(buscar: () => Promise<T>, { comEsqueleto = false } = {}) {
   const [estado, setEstado] = useState<EstadoDosDados<T>>({ dados: null, falhou: false });
   const [tentativa, setTentativa] = useState(0);
   const jaMostrou = useRef(false);
+  const { registrar, liberar } = useEsqueletoDaTela();
+
+  useLayoutEffect(() => {
+    if (comEsqueleto) registrar();
+  }, [comEsqueleto, registrar]);
 
   useEffect(() => {
     let ativo = true;
@@ -23,6 +23,7 @@ export function useDados<T>(buscar: () => Promise<T>, { comEsqueleto = false } =
       if (!ativo) return;
       jaMostrou.current = true;
       setEstado(novo);
+      if (comEsqueleto) liberar();
     };
     const espera = comEsqueleto && !jaMostrou.current ? segurarEsqueleto() : null;
     setEstado({ dados: null, falhou: false });
@@ -39,7 +40,7 @@ export function useDados<T>(buscar: () => Promise<T>, { comEsqueleto = false } =
     return () => {
       ativo = false;
     };
-  }, [buscar, tentativa, comEsqueleto]);
+  }, [buscar, tentativa, comEsqueleto, liberar]);
 
   const tentarDeNovo = useCallback(() => setTentativa((atual) => atual + 1), []);
 

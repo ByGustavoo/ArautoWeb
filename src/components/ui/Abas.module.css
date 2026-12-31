@@ -28,6 +28,10 @@
   color: var(--text);
 }
 
+.aba[data-coberto] {
+  border-color: transparent;
+}
+
 .aba:focus-visible {
   outline-offset: -4px;
 }

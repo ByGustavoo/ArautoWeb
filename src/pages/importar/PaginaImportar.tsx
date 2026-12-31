@@ -3,6 +3,7 @@ import { PainelDaPlanilha } from '@/components/importacao/PainelDaPlanilha';
 import { PreviaDaPlanilha, PreviaVazia } from '@/components/importacao/PreviaDaPlanilha';
 import type { LinhaCorrigida } from '@/components/importacao/PreviaDaPlanilha';
 import { useEnvio } from '@/hooks/useEnvio';
+import { useEsqueletoAoAbrir } from '@/hooks/useEsqueletoAoAbrir';
 import { useSoltarArquivos } from '@/hooks/useSoltarArquivos';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useSessao } from '@/providers/ProvedorSessao';
@@ -30,6 +31,7 @@ const FALHA_NA_LEITURA: ProblemaDoArquivo = {
 
 export function PaginaImportar() {
   useTituloDaAba('Importar planilha');
+  useEsqueletoAoAbrir();
   const { usuario } = useSessao();
   const leitura = useEnvio();
   const gravacao = useEnvio();

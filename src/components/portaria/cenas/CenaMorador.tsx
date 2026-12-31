@@ -11,7 +11,7 @@ export function CenaMorador() {
     <Cena>
       <Estante deslocamento={-148} />
       <Luz x={160} y={70} largura={160} altura={118} />
-      <g className={styles.morador} transform="translate(-27.2 -11.2) scale(1.17)">
+      <g data-chega="baixo" className={styles.morador} transform="translate(-27.2 -11.2) scale(1.17)">
         <Morador />
         <path d="M136 150H184V156C172 160 148 160 136 156Z" fill="var(--roupa-escura)" opacity="0.6" />
         <path d="M130.5 113L120 135.5L132.5 148.5" stroke="var(--manga)" strokeWidth="12.4" />

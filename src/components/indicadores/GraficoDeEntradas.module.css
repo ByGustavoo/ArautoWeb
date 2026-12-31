@@ -29,6 +29,10 @@
   background-color: var(--chart-entregadores);
 }
 
+.legenda li[data-coberto]::before {
+  opacity: 0;
+}
+
 .area {
   container: grafico / inline-size;
   position: relative;

@@ -60,12 +60,6 @@
   --ease-menu: cubic-bezier(0.4, 0, 0.1, 1);
   --stagger-step: 32ms;
 
-  --brand-surface: #16181d;
-  --brand-ray: #ffffff;
-  --brand-ray-shade: #a9b3ca;
-  --brand-facet: #6e9dff;
-  --brand-facet-shade: #3f63c9;
-
   --z-header: 30;
   --z-sidebar: 40;
   --z-modal: 60;
@@ -120,6 +114,8 @@
   --warning: #8a6000;
   --warning-graphic: #ab7600;
   --warning-soft: #fbeed4;
+  --pending-dot: #ffc700;
+  --pending-text: var(--text);
   --neutral-soft: #eceef2;
   --osso: #e4e7ec;
   --osso-brilho: rgba(255, 255, 255, 0.82);
@@ -129,6 +125,11 @@
   --shadow-popover: 0 12px 28px -12px rgba(16, 17, 20, 0.2);
   --focus-ring: 0 0 0 3px rgba(43, 78, 230, 0.28);
   --shadow-accent: 0 4px 14px -8px rgba(43, 78, 230, 0.3);
+
+  --shortcut-surface: var(--surface);
+  --shortcut-border: #6480f1;
+  --shortcut-border-hover: var(--accent);
+  --shortcut-shadow: 0 4px 12px -4px rgba(43, 78, 230, 0.28);
 
   --chart-grid: #e6e8ec;
   --chart-visitantes: #2b4ee6;
@@ -152,10 +153,10 @@
   --text-subtle: #888b93;
   --text-inverted: #0e0e10;
 
-  --mark-ray: var(--brand-ray);
-  --mark-ray-shade: var(--brand-ray-shade);
-  --mark-facet: var(--brand-facet);
-  --mark-facet-shade: var(--brand-facet-shade);
+  --mark-ray: #ffffff;
+  --mark-ray-shade: #a9b3ca;
+  --mark-facet: #6e9dff;
+  --mark-facet-shade: #3f63c9;
 
   --accent: #7c9aff;
   --accent-soft: #1e2540;
@@ -172,6 +173,8 @@
   --warning: #e8b44a;
   --warning-graphic: #e8b44a;
   --warning-soft: #322612;
+  --pending-dot: var(--warning);
+  --pending-text: var(--warning);
   --neutral-soft: #26272c;
   --osso: #26272c;
   --osso-brilho: rgba(255, 255, 255, 0.11);
@@ -181,6 +184,11 @@
   --shadow-popover: 0 16px 32px -16px rgba(0, 0, 0, 0.68);
   --focus-ring: 0 0 0 3px rgba(124, 154, 255, 0.35);
   --shadow-accent: 0 4px 14px -8px rgba(124, 154, 255, 0.28);
+
+  --shortcut-surface: var(--surface-muted);
+  --shortcut-border: transparent;
+  --shortcut-border-hover: transparent;
+  --shortcut-shadow: none;
 
   --chart-grid: #2b2c31;
   --chart-visitantes: #5877f2;

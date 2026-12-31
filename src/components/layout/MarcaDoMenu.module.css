@@ -6,8 +6,6 @@
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  background-color: var(--brand-surface);
 }
 
 .texto {

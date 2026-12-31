@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
+import { FIXOS, REVELAVEIS } from '@/utils/pecasDaTela';
+import { useEsqueletoDaTela } from './useEsqueletoDaTela';
 
-const REVELAVEIS = 'li, tbody tr, [role="row"], [data-revela], [data-revela-dentro] > *';
-const FIXOS = '[role="radiogroup"], [role="tablist"], [data-fixo]';
 const PASSO_MS = 35;
 const MAXIMO_EM_ORDEM = 12;
 const DURACAO_MS = 380;
@@ -9,10 +9,11 @@ const CURVA = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 export function useRevelacao<Area extends HTMLElement>(pronto = true) {
   const area = useRef<Area>(null);
+  const { estaCoberta } = useEsqueletoDaTela();
 
   useLayoutEffect(() => {
     const raiz = area.current;
-    if (!pronto || !raiz || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!pronto || !raiz || estaCoberta() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ordens = new Map<Element, number>();
     const animacoes = [...raiz.querySelectorAll<HTMLElement>(REVELAVEIS)]
@@ -30,7 +31,7 @@ export function useRevelacao<Area extends HTMLElement>(pronto = true) {
         });
       });
     return () => animacoes.forEach((animacao) => animacao.cancel());
-  }, [pronto]);
+  }, [pronto, estaCoberta]);
 
   return area;
 }

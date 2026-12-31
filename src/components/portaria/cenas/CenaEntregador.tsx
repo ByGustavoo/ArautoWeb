@@ -33,14 +33,16 @@ export function CenaEntregador() {
       <Rua />
       <Cancela />
       <Facho />
-      <ellipse cx="146" cy="166" rx="96" ry="5" fill="var(--sombra)" opacity="0.6" />
-      <path d="M57 140a26 26 0 0 1 52 0z" fill="var(--grafite)" />
-      <Roda x={82} />
-      <Roda x={220} />
-      <g className={styles.entregador} transform="translate(-6 11) scale(1.1)">
-        <Moto />
-        <Bolsa />
-        <Piloto />
+      <g data-chega="rua">
+        <ellipse cx="146" cy="166" rx="96" ry="5" fill="var(--sombra)" opacity="0.6" />
+        <path d="M57 140a26 26 0 0 1 52 0z" fill="var(--grafite)" />
+        <Roda x={82} />
+        <Roda x={220} />
+        <g className={styles.entregador} transform="translate(-6 11) scale(1.1)">
+          <Moto />
+          <Bolsa />
+          <Piloto />
+        </g>
       </g>
     </Cena>
   );
@@ -142,9 +144,11 @@ function Roda({ x }: { x: number }) {
       <circle r="22" fill="var(--pneu)" />
       <circle r="14.5" fill="var(--aro)" />
       <circle r="11.5" fill="var(--grafite-claro)" />
-      {GIRO_DOS_RAIOS.map((giro) => (
-        <path key={giro} d="M-11 0H11" transform={`rotate(${giro})`} stroke="var(--aro)" strokeWidth="2.4" />
-      ))}
+      <g data-gira>
+        {GIRO_DOS_RAIOS.map((giro) => (
+          <path key={giro} d="M-11 0H11" transform={`rotate(${giro})`} stroke="var(--aro)" strokeWidth="2.4" />
+        ))}
+      </g>
       <circle r="4.4" fill="#f3f5fc" />
       <circle r="1.8" fill="var(--metal)" />
       <path d="M-15-12a19 19 0 0 1 9-6" stroke="var(--pneu-brilho)" strokeWidth="2" />

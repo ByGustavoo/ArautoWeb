@@ -18,7 +18,7 @@ export const MarcaDoMenu = forwardRef<HTMLSpanElement, MarcaDoMenuProps>(functio
   return (
     <>
       <span className={styles.simbolo}>
-        <SimboloMarca tamanho={25} emFundoEscuro className={recebeALogoDoLogin ? 'marca-em-transicao' : undefined} />
+        <SimboloMarca tamanho={34} className={recebeALogoDoLogin ? 'marca-em-transicao' : undefined} />
       </span>
       <span className={juntarClasses(styles.texto, classeDoTexto)}>
         <span className={styles.nome}>{NOME_APLICACAO}</span>

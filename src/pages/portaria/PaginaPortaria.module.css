@@ -64,6 +64,7 @@
 
 .lupa {
   flex-shrink: 0;
+  will-change: transform;
   color: var(--accent);
 }
 

@@ -50,7 +50,7 @@ interface MarcanteProps extends RotuloProps {
 function Rotulo({ icone: Icone, rotulo, tom }: RotuloProps) {
   return (
     <dt>
-      <Icone className={juntarClasses(styles.icone, tom)} strokeWidth={2.25} aria-hidden="true" />
+      <Icone data-salta className={juntarClasses(styles.icone, tom)} strokeWidth={2.25} aria-hidden="true" />
       {rotulo}
     </dt>
   );
@@ -58,7 +58,7 @@ function Rotulo({ icone: Icone, rotulo, tom }: RotuloProps) {
 
 function MarcanteCarregando({ largura, ...rotulo }: RotuloProps & { largura: number }) {
   return (
-    <div>
+    <div data-revela>
       <Rotulo {...rotulo} />
       <dd>
         <Osso largura={largura} altura={14} />
@@ -69,7 +69,11 @@ function MarcanteCarregando({ largura, ...rotulo }: RotuloProps & { largura: num
 
 function Marcante({ icone, rotulo, total, tom, dia, quando, aoDestacar }: MarcanteProps) {
   return (
-    <div onPointerEnter={() => aoDestacar?.(dia ?? null)} onPointerLeave={() => aoDestacar?.(null)}>
+    <div
+      data-revela
+      onPointerEnter={() => aoDestacar?.(dia ?? null)}
+      onPointerLeave={() => aoDestacar?.(null)}
+    >
       <Rotulo icone={icone} rotulo={rotulo} tom={tom} />
       <dd>
         <strong>

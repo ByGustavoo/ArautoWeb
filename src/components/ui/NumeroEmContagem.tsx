@@ -14,12 +14,12 @@ export function NumeroEmContagem({ valor, atraso = 0 }: NumeroEmContagemProps) {
   if (trecho.ate !== valor) setTrecho({ de: trecho.ate, ate: valor, contando: true });
 
   const texto = formatarNumero(valor);
-  if (!trecho.contando) return <span className={styles.janela}>{texto}</span>;
+  if (!trecho.contando) return <span data-bloco className={styles.janela}>{texto}</span>;
 
   const quadros = quadrosDaContagem(trecho.de, trecho.ate);
   const encurtando = formatarNumero(trecho.de).length > texto.length;
   return (
-    <span className={styles.janela} data-encurtando={encurtando || undefined}>
+    <span data-bloco className={styles.janela} data-encurtando={encurtando || undefined}>
       <span className="visually-hidden">{texto}</span>
       <span className={styles.lugar} aria-hidden="true">
         {texto}

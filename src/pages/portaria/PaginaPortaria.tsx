@@ -1,14 +1,15 @@
 import { useCallback } from 'react';
-import { Search } from 'lucide-react';
 import { AtalhosDaPortaria } from '@/components/portaria/AtalhosDaPortaria';
 import { AutorizadosCarregando, AutorizadosDeHoje } from '@/components/portaria/AutorizadosDeHoje';
 import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
+import { LupaDaBusca } from '@/components/portaria/LupaDaBusca';
 import { RecadoCarregando, RecadoDaPortaria } from '@/components/portaria/RecadoDaPortaria';
 import { UltimasEntradas } from '@/components/portaria/UltimasEntradas';
 import { Botao } from '@/components/ui/Botao';
 import { Cartao } from '@/components/ui/Cartao';
 import { useBuscaNoPortao } from '@/hooks/useBuscaNoPortao';
 import { useDados } from '@/hooks/useDados';
+import { useDigitarSemClicar } from '@/hooks/useDigitarSemClicar';
 import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useUsuario } from '@/providers/ProvedorSessao';
@@ -20,6 +21,7 @@ import styles from './PaginaPortaria.module.css';
 export function PaginaPortaria() {
   useTituloDaAba('Portaria');
   const { busca, setBusca, campo, enviar } = useBuscaNoPortao();
+  useDigitarSemClicar(campo);
   const { id: idUsuario } = useUsuario();
   const buscar = useCallback(() => buscarPainelDaPortaria(idUsuario), [idUsuario]);
   const { dados, falhou, tentarDeNovo } = useDados(buscar, { comEsqueleto: true });
@@ -34,14 +36,13 @@ export function PaginaPortaria() {
         </header>
 
         <form className={styles.busca} role="search" onSubmit={enviar}>
-          <Search className={styles.lupa} size={26} strokeWidth={2} aria-hidden="true" />
+          <LupaDaBusca className={styles.lupa} size={26} strokeWidth={2} aria-hidden="true" />
           <input
             ref={campo}
             value={busca}
             onChange={(evento) => setBusca(evento.target.value)}
             placeholder="Nome ou placa"
             aria-label="Nome ou placa de quem está no portão"
-            autoFocus
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"

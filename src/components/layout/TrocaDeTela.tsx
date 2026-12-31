@@ -21,7 +21,7 @@ interface Retrato {
 }
 
 function listarBlocos(copia: HTMLElement): Element[] {
-  let blocos: Element[] = [...copia.children];
+  let blocos: Element[] = [...copia.children].filter((bloco) => !bloco.matches('[data-camada]'));
   for (let nivel = 0; nivel < NIVEIS_DE_BLOCOS && blocos.length < BLOCOS_SUFICIENTES; nivel += 1) {
     blocos = blocos.flatMap((bloco) => (bloco.matches('div') && bloco.children.length > 0 ? [...bloco.children] : bloco));
   }
@@ -60,7 +60,7 @@ export class TrocaDeTela extends Component<TrocaDeTelaProps> {
     saida.className = styles.saida ?? '';
     saida.setAttribute('aria-hidden', 'true');
     saida.setAttribute('inert', '');
-    [copia, ...copia.querySelectorAll('[id]')].forEach((peca) => peca.removeAttribute('id'));
+    [copia, ...copia.querySelectorAll('[id]:not(svg [id])')].forEach((peca) => peca.removeAttribute('id'));
     copia.style.marginTop = `${-rolagem}px`;
     saida.append(copia);
     this.palco.current?.append(saida);

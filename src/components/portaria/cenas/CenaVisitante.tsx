@@ -92,7 +92,7 @@ function Planta() {
 
 function Visitante() {
   return (
-    <g className={styles.visitante} transform="translate(82 78) scale(1.22)">
+    <g data-chega="lado" className={styles.visitante} transform="translate(82 78) scale(1.22)">
       <path
         d="M-28 2C-31-28-16-36 0-36S31-28 28 2C27 20 31 34 37 46C28 56 14 54 9 48H-9C-14 54-28 56-37 46C-31 34-27 20-28 2Z"
         fill="var(--cabelo-sombra)"

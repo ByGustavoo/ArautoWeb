@@ -77,7 +77,7 @@ function Conteudo({ nome, valor, desenho, frase }: ConteudoProps) {
   return (
     <>
       <span className={styles.rotulo}>
-        <span className={juntarClasses(styles.icone, cor)}>
+        <span data-salta className={juntarClasses(styles.icone, cor)}>
           <Icone size={20} strokeWidth={2} aria-hidden="true" />
         </span>
         {rotulo}

@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { juntarClasses } from '@/utils/juntarClasses';
 import styles from './Esqueleto.module.css';
 
+export const CLASSE_DO_OSSO = styles.osso;
+
 const SEM_INTERACAO = { inert: '' } as object;
 
 interface EsqueletoProps {
@@ -35,6 +37,7 @@ interface OssoProps {
 export function Osso({ largura, altura, className }: OssoProps) {
   return (
     <span
+      data-osso
       className={juntarClasses(styles.osso, altura !== undefined && styles.bloco, className)}
       style={{ width: largura, height: altura }}
     />

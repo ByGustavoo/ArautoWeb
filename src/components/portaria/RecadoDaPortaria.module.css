@@ -75,7 +75,7 @@
 }
 
 .pendente .estado {
-  color: var(--warning);
+  color: var(--pending-text);
 }
 
 .resolvido .estado {
@@ -88,7 +88,7 @@
   height: 10px;
   flex-shrink: 0;
   border-radius: 50%;
-  background-color: currentColor;
+  background-color: var(--pending-dot);
   animation: piscar 1.4s ease-in-out infinite;
 }
 
@@ -97,7 +97,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background-color: currentColor;
+  background-color: var(--pending-dot);
   animation: espalhar 1.4s ease-out infinite;
 }
 

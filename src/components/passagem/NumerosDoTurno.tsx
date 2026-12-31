@@ -21,7 +21,7 @@ export function NumerosDoTurno({
     <ul className={styles.numeros} aria-label="Números do turno">
       {numeros.map(({ total, rotulo }) => (
         <li key={rotulo}>
-          <strong>{total}</strong> {rotulo}
+          <strong>{total}</strong> <span>{rotulo}</span>
         </li>
       ))}
     </ul>

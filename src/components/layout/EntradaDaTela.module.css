@@ -1,0 +1,20 @@
+.camada {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.osso {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+:global([data-coberto='texto']) {
+  color: transparent !important;
+}
+
+:global([data-coberto='bloco']) {
+  opacity: 0 !important;
+}

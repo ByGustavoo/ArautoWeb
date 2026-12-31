@@ -14,7 +14,7 @@ export function CenaEncomenda() {
     <Cena>
       <Estante />
       <Luminaria />
-      <g className={styles.porteiro}>
+      <g data-chega="baixo" className={styles.porteiro}>
         <Porteiro />
       </g>
       <Balcao />
