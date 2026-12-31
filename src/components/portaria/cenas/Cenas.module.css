@@ -95,17 +95,26 @@
 
 .dedos {
   stroke: var(--pele-clara);
-  stroke-width: 5;
+  stroke-width: 5.9;
+}
+
+.dobraDaMao {
+  stroke: #d99f75;
+  stroke-width: 1.2;
 }
 
 .braco {
   stroke: var(--pele-clara);
-  stroke-width: 12;
+  stroke-width: 9.6;
 }
 
-.mangaDaBlusa {
-  stroke: var(--coral);
-  stroke-width: 18;
+.barraDaManga {
+  fill: var(--coral-escuro);
+}
+
+.aceno {
+  stroke: var(--warning-graphic);
+  stroke-width: 2.4;
 }
 
 .alcaDaBolsa {

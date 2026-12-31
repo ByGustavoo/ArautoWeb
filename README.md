@@ -88,7 +88,7 @@
 
 * **Recado para você:** um recado por vez, em destaque, com uma bolinha que pisca enquanto falta resolver. Marcar como resolvido deixa o quadro verde, com a opção de desfazer, e o recado sai ao passar para o próximo. Quem resolveu e quando fica em Recados da portaria.
 
-* **Esperados hoje:** quem é esperado, a unidade e a validade da autorização. O quadro só aparece quando alguém ainda vai chegar.
+* **Esperados hoje:** quem é esperado, a unidade e a validade da autorização. O quadro só aparece quando alguém ainda vai chegar. A partir de 5 esperados, dá para procurar ali mesmo pelo nome ou pela unidade.
 
 * **Últimas entradas:** hora, nome, tipo, placa e unidade. Aparecem quando ninguém é esperado ou quando há no máximo dois esperados.
 
