@@ -64,7 +64,7 @@ export function FormularioDeRecado({ campo, rascunho, erros, aoMudar, aoValidar,
         <input
           ref={campo}
           aria-label="Recado novo"
-          placeholder="Escreva um recado novo"
+          placeholder="Ex.: A lâmpada do bloco C queimou. Peça a troca à manutenção."
           autoComplete="off"
           maxLength={TAMANHO_MAXIMO_DO_RECADO}
           aria-invalid={erros.texto ? true : undefined}

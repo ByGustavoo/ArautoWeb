@@ -52,7 +52,7 @@ export interface RecadoResponseDTO {
   id: number;
   categoria: CategoriaRecado;
   texto: string;
-  autor: string;
+  autor: string | null;
   dataHora: string;
   lido: boolean;
 }

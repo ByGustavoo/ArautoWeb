@@ -265,15 +265,19 @@ function acoesDoTurno({ recados, reaberturas, trocasDeTurno }: FontesDoRegistro)
     pessoas: semVazios([autor]),
   });
   return [
-    ...porId(recados).map(({ id, autor, dataHora }) =>
-      criar({
-        id: `recado-${id}`,
-        por: autor,
-        em: dataHora,
-        tipo: 'TURNO',
-        descricao: 'Deixou um recado para',
-        alvo: 'o próximo turno',
-      }),
+    ...porId(recados).flatMap(({ id, autor, dataHora }) =>
+      autor
+        ? [
+            criar({
+              id: `recado-${id}`,
+              por: autor,
+              em: dataHora,
+              tipo: 'TURNO',
+              descricao: 'Deixou um recado para',
+              alvo: 'o próximo turno',
+            }),
+          ]
+        : [],
     ),
     ...reaberturas.flatMap(({ idRecado, resolucao, por, em }, indice) => [
       criar({ ...noRecado(autorDo(idRecado), 'Resolveu'), ...resolucao, id: `resolucao-anterior-${indice}` }),

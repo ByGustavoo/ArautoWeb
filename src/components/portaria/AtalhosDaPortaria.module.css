@@ -34,14 +34,12 @@
   flex: 1;
   min-height: 92px;
   border-radius: 14px 14px 0 0;
-  background-color: color-mix(in srgb, var(--accent) 9%, var(--surface-muted));
   overflow: hidden;
 }
 
 .palco > svg {
   position: absolute;
-  inset: 14px 0 0;
-  height: calc(100% - 14px);
+  inset: 0;
   transform-origin: 50% 100%;
   transition: transform var(--duration-base) var(--ease-spring);
 }
@@ -61,11 +59,6 @@
 }
 
 @media (max-height: 800px) {
-  .palco > svg {
-    inset: 10px 0 0;
-    height: calc(100% - 10px);
-  }
-
   .titulo {
     padding: 11px 22px 14px;
   }

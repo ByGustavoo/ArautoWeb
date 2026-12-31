@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
 import { useSessao } from '@/providers/ProvedorSessao';
 import { ErroBloqueio, registrarEntrada, registrarEntradaNegada } from '@/services/consultaService';
 import type {
@@ -12,6 +13,7 @@ export type FalhaNoRegistro = { tipo: 'BLOQUEIO'; bloqueio: BloqueioResponseDTO 
 
 export function useRegistroNaPortaria(aoRegistrar: (visita: VisitaResponseDTO) => void) {
   const { usuario } = useSessao();
+  const { atualizar: atualizarResumo } = useEstadoDoResumo();
   const [enviando, setEnviando] = useState(false);
   const [falha, setFalha] = useState<FalhaNoRegistro | null>(null);
   const autor = usuario?.nome ?? '';
@@ -32,6 +34,10 @@ export function useRegistroNaPortaria(aoRegistrar: (visita: VisitaResponseDTO) =
     enviando,
     falha,
     registrar: (dados: RegistrarEntradaRequestDTO) => enviar(() => registrarEntrada(dados, autor)),
-    negar: (dados: RegistrarEntradaNegadaRequestDTO) => enviar(() => registrarEntradaNegada(dados, autor)),
+    negar: (dados: RegistrarEntradaNegadaRequestDTO) => enviar(async () => {
+        const visita = await registrarEntradaNegada(dados, autor);
+        void atualizarResumo();
+        return visita;
+      }),
   };
 }

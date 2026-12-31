@@ -1,6 +1,7 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { IDS_FICTICIOS } from '@/mocks/usuarios';
 import { REGISTROS_DA_SESSAO } from '@/mocks/registros';
+import { registrarEntradaNegada } from './consultaService';
 import {
   buscarPassagemDeTurno,
   escreverRecado,
@@ -74,4 +75,41 @@ it('quem assume recebe os recados em aberto e começa os números do zero', asyn
   expect(recebida.emAberto).toHaveLength(4);
   expect(recebida.emAberto.filter(({ lido }) => !lido)).toHaveLength(3);
   expect(recebida.numeros.entradas).toBe(0);
+});
+
+describe('aviso de pessoa bloqueada', () => {
+  const pessoa = { tipo: 'VISITANTE', empresa: null, placa: null, documento: null, unidade: null, motivo: null } as const;
+  const negar = (nome: string, placa: string | null = null) => registrarEntradaNegada({ ...pessoa, nome, placa }, 'Joana Melo');
+  const avisos = async () => (await buscarPassagemDeTurno(joana)).emAberto.filter(({ autor }) => autor === null);
+
+  it('atualiza o recado em aberto quando a mesma pessoa tenta de novo', async () => {
+    await negar('Edson Falcão');
+    expect(await avisos()).toMatchObject([
+      {
+        id: 6,
+        categoria: 'SEGURANCA',
+        texto: 'Edson Falcão tem bloqueio e tentou entrar 2 vezes, a última às 14:32. Se voltar, avise a síndica.',
+        dataHora: '2026-12-26T14:32',
+        lido: false,
+      },
+    ]);
+  });
+
+  it('cria outro recado depois que o anterior foi resolvido', async () => {
+    await resolverRecado(6, helena);
+    await negar('Edson Falcão');
+    const [novo, ...resto] = await avisos();
+    expect(resto).toEqual([]);
+    expect(novo).toMatchObject({ texto: 'Edson Falcão tem bloqueio e tentou entrar às 14:32. Se voltar, avise a síndica.' });
+    expect(novo?.id).not.toBe(6);
+  });
+
+  it('avisa sobre a placa bloqueada e não cria recado para quem não tem bloqueio', async () => {
+    await negar('Pessoa não identificada', 'kzp4410');
+    await negar('Leandro Pires');
+    expect((await avisos()).map(({ texto }) => texto)).toEqual([
+      'O veículo KZP-4410 tem bloqueio e tentou entrar às 14:32. Se voltar, avise a síndica.',
+      'Edson Falcão tem bloqueio e tentou entrar às 14:32. Se voltar, avise a síndica.',
+    ]);
+  });
 });

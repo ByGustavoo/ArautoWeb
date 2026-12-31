@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, CircleCheck, Undo2 } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
+import { AUTOR_DO_SISTEMA } from '@/constants/recados';
 import { useEnvio } from '@/hooks/useEnvio';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
@@ -104,7 +105,7 @@ export function RecadoDaPortaria({ recados }: { recados: RecadoResponseDTO[] }) 
             </p>
           ) : (
             <p className={styles.autor}>
-              {recado.autor}, {formatarMomento(recado.dataHora, AGORA_FICTICIO)}
+              {recado.autor ?? AUTOR_DO_SISTEMA}, {formatarMomento(recado.dataHora, AGORA_FICTICIO)}
             </p>
           )}
           <Botao

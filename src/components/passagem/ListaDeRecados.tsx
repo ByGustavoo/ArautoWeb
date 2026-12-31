@@ -2,7 +2,7 @@ import { Undo2 } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { CaixaDeMarcar } from '@/components/ui/CaixaDeMarcar';
 import { Osso } from '@/components/ui/Esqueleto';
-import { ROTULO_DA_CATEGORIA } from '@/constants/recados';
+import { AUTOR_DO_SISTEMA, ROTULO_DA_CATEGORIA } from '@/constants/recados';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import type { RecadoResolvidoResponseDTO } from '@/types/dto/passagemDeTurno';
 import type { RecadoResponseDTO } from '@/types/dto/portaria';
@@ -60,7 +60,7 @@ export function ListaDeRecados({
                     <span className={styles.categoria}>{ROTULO_DA_CATEGORIA[categoria]}</span>
                     {resolvido
                       ? `Resolvido por ${recado.resolucao.por}, ${formatarMomento(recado.resolucao.em, AGORA_FICTICIO)}`
-                      : `${autor}, ${formatarMomento(dataHora, AGORA_FICTICIO)}`}
+                      : `${autor ?? AUTOR_DO_SISTEMA}, ${formatarMomento(dataHora, AGORA_FICTICIO)}`}
                   </>
                 )}
               </p>

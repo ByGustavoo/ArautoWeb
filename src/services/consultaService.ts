@@ -26,6 +26,7 @@ import { mesmaPlaca, mesmoNome } from '@/utils/mesmaPessoa';
 import { normalizarTexto } from '@/utils/normalizarTexto';
 import { listarEncomendasPendentes } from './encomendasService';
 import { guardarNoMovimento, listarMovimento } from './entradasService';
+import { avisarTentativaDeBloqueado } from './passagemDeTurnoService';
 import { listarAutorizacoes, listarBloqueios } from './regrasDeAcessoService';
 
 const DEMORA_FICTICIA_MS = 150;
@@ -241,5 +242,7 @@ export async function registrarEntradaNegada(
   autor: string,
 ): Promise<VisitaResponseDTO> {
   await esperar();
+  const bloqueio = acharBloqueio(pessoa.nome, pessoa.placa);
+  if (bloqueio) avisarTentativaDeBloqueado(bloqueio, pessoa.nome);
   return guardarVisita(pessoa, autor, { situacao: 'NEGADA', liberadoPor: null, autorizacao: null, motivo });
 }

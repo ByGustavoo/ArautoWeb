@@ -10,7 +10,7 @@ it('traz os números combinados para o dia de exemplo', async () => {
   expect(painel.autorizacoesDeHoje.filter(({ entrouEm }) => entrouEm)).toHaveLength(2);
   expect(painel.recadosEmAberto.map(({ lido }) => lido)).toEqual([false, true, true]);
   expect(listarEncomendasPendentes().slice(0, 4).map(({ diasParada }) => diasParada)).toEqual([11, 9, 7, 4]);
-  expect(resumo).toMatchObject({ encomendasPendentes: 14, recadosEmAberto: 3, recadosNaoLidos: 1, recadoMaisNovo: '2026-12-26T11:40' });
+  expect(resumo).toMatchObject({ encomendasPendentes: 14, recadosEmAberto: 3, recadosNaoLidos: 1, recadoMaisNovo: '2026-12-26T11:36' });
   expect(resumo.encomendasParadas.map(({ ramal, diasParada }) => [ramal, diasParada])).toEqual([
     ['3604', 11],
     ['1306', 9],

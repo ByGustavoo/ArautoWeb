@@ -1,21 +1,89 @@
 .cena {
-  --parede: color-mix(in srgb, var(--accent) 15%, var(--surface-muted));
-  --prateleira: color-mix(in srgb, var(--accent) 27%, var(--surface-muted));
-  --coral: #ef6f5e;
-  --coral-escuro: #d95a4a;
-  --azul: #4f74f2;
+  --ceu-alto: #cfdcff;
+  --ceu-baixo: #f4f7ff;
+  --luz: #fff2c9;
+  --forca-da-luz: 0.36;
+  --astro: #ffd166;
+  --predio-longe: #c3d1fa;
+  --predio-perto: #aabdf5;
+  --janela: #e2e9ff;
+  --janela-acesa: #ffffff;
+  --tronco: #8a6a54;
+  --copa: #4fae86;
+  --copa-clara: #8bd3b1;
+  --copa-sombra: #3b9470;
+  --parede: #dfe7ff;
+  --rejunte: #cfdaff;
+  --calcada: #c9d3ee;
+  --meio-fio: #eef2ff;
+  --batente: #33427c;
+  --interior-alto: #ffeec2;
+  --interior: #ffdf9a;
+  --movel: #c08a55;
+  --movel-claro: #dba975;
+  --quadro: #ffffff;
+  --aparelho: #33427c;
+  --sombra: #26366f;
+  --rua: #7683ab;
+  --faixa-da-rua: #eef2ff;
+  --sala: #e6ecff;
+  --guardado-papelao: #e2b483;
+  --guardado-papelao-sombra: #cf9c67;
+  --guardado-azul: #8fa8f5;
+  --guardado-azul-sombra: #768fe3;
+  --guardado-claro: #fbfcff;
+  --guardado-claro-sombra: #d9e1f7;
+  --prateleira: #9fb2ea;
+  --balcao: #3f5cc4;
+  --balcao-painel: #4d6bd6;
+  --tampo: #6c89f0;
+  --tampo-brilho: #a5b8ff;
+  --ouro: #e39a12;
+
+  --azul: #5479f5;
   --azul-escuro: #3557cf;
+  --azul-claro: #8aa5ff;
+  --uniforme: #3b5fe0;
+  --uniforme-escuro: #2b4abc;
   --marinho: #22315f;
-  --grafite: #2c3350;
-  --ambar: #f2a93b;
-  --ouro: #ffd166;
-  --pele-clara: #f0bf98;
-  --pele-media: #e2a679;
-  --pele-morena: #c98a5e;
-  --pele-escura: #a86f48;
-  --cabelo-escuro: #3b2822;
-  --papelao: #dba268;
-  --papelao-escuro: #c0854c;
+  --marinho-claro: #31447d;
+  --aba: #151f42;
+  --visor: #8fb2ff;
+  --liberado: #2fd99a;
+  --alerta: #ef5a5f;
+  --ambar: #f5ad3c;
+  --ambar-escuro: #dd9225;
+  --ambar-claro: #ffc766;
+  --ambar-brilho: #ffe0a3;
+  --ambar-dobra: #c97e1a;
+  --fecho: #8a5a16;
+  --farol: #ffe9a8;
+  --lanterna: #ffd166;
+  --refletivo: #ffe9b8;
+  --metal: #8792b8;
+  --metal-claro: #c9d1e8;
+  --aro: #d5dcf0;
+  --pneu: #1f2540;
+  --pneu-brilho: #56618f;
+  --grafite: #262d4b;
+  --grafite-claro: #39426a;
+  --viseira: #2f3b69;
+  --reflexo: #a9bbf7;
+  --papelao: #dca469;
+  --papelao-claro: #f0c48e;
+  --papelao-escuro: #c78c52;
+  --papelao-dobra: #b97d45;
+  --papelao-tinta: #5b4330;
+  --fita: #f9e6c3;
+  --fita-clara: #fff0d2;
+  --folha: #3f9d76;
+  --folha-clara: #5fbf92;
+  --folha-sombra: #2f8362;
+  --vaso: #d17a53;
+  --vaso-claro: #e08e67;
+  --vaso-sombra: #b56040;
+  --olho: #2a2130;
+  --boca: #7c2f33;
 
   display: block;
   width: 100%;
@@ -23,278 +91,102 @@
   overflow: visible;
 }
 
-.fundo,
-.bordaDoSelo {
-  fill: var(--parede);
+:global([data-theme='dark']) .cena {
+  --ceu-alto: #131b40;
+  --ceu-baixo: #33448a;
+  --luz: #ffd98a;
+  --forca-da-luz: 0.42;
+  --astro: #fff3cf;
+  --predio-longe: #2a3872;
+  --predio-perto: #222e61;
+  --janela: #3b4b8c;
+  --janela-acesa: #ffd37a;
+  --tronco: #4a3c42;
+  --copa: #2b7a62;
+  --copa-clara: #4da283;
+  --copa-sombra: #1f5f4d;
+  --parede: #26315f;
+  --rejunte: #2e3b6f;
+  --calcada: #3a4678;
+  --meio-fio: #56659f;
+  --batente: #141b3b;
+  --interior-alto: #ffd98a;
+  --interior: #e9a64a;
+  --movel: #8a5a34;
+  --movel-claro: #a8713f;
+  --quadro: #fff3d6;
+  --aparelho: #141b3b;
+  --sombra: #070b1f;
+  --rua: #1c2444;
+  --faixa-da-rua: #6f7eb8;
+  --sala: #1f284e;
+  --guardado-papelao: #a47a52;
+  --guardado-papelao-sombra: #875f3b;
+  --guardado-azul: #4b61b4;
+  --guardado-azul-sombra: #3b4e9a;
+  --guardado-claro: #8d9bcb;
+  --guardado-claro-sombra: #7383b8;
+  --prateleira: #3f4f8f;
+  --balcao: #2a3a83;
+  --balcao-painel: #33459a;
+  --tampo: #5670d6;
+  --tampo-brilho: #8aa0f5;
+  --ouro: #ffd166;
 }
 
-.detalheDoFundo {
-  fill: var(--prateleira);
+.visitante {
+  --pele: #f3c39d;
+  --pele-sombra: #dda27a;
+  --pele-traco: #c98763;
+  --bochecha: #ee7f68;
+  --cabelo: #7b4530;
+  --cabelo-sombra: #643624;
+  --cabelo-brilho: #a8674a;
+  --sobrancelha: #5f3322;
+  --roupa: #ef6f5e;
+  --roupa-escura: #cf4f41;
+  --roupa-clara: #ff9a86;
+  --alca: #fbe3d2;
 }
 
-.vidro {
-  fill: color-mix(in srgb, var(--accent) 42%, var(--surface-muted));
+.entregador {
+  --pele: #c98a5e;
+  --pele-sombra: #ab6f46;
+  --pele-traco: #8f5835;
+  --bochecha: #c95f45;
+  --cabelo: #3a2620;
+  --sobrancelha: #3a2620;
+  --roupa: #ef6f5e;
+  --roupa-escura: #cf4f41;
+  --roupa-clara: #ff9a86;
 }
 
-.balcao {
-  fill: color-mix(in srgb, var(--accent) 38%, var(--surface-muted));
+.porteiro {
+  --pele: #e4a87c;
+  --pele-sombra: #c98a5e;
+  --pele-traco: #ae7048;
+  --bochecha: #dd6d55;
+  --cabelo: #40302c;
+  --sobrancelha: #40302c;
+  --roupa: #5479f5;
+  --roupa-escura: #3557cf;
+  --roupa-clara: #8aa5ff;
+  --manga: #4a6df0;
+  --gola: #7d9aff;
+  --gola-sombra: #6a8afa;
 }
 
-.tampoDoBalcao {
-  fill: color-mix(in srgb, var(--accent) 72%, var(--surface-muted));
-}
-
-.brilho {
-  fill: #fff;
-  opacity: 0.16;
-}
-
-.divisoria {
-  stroke: var(--parede);
-  stroke-width: 3;
-}
-
-.puxador {
-  stroke: #e9edf8;
-  stroke-width: 3.5;
-}
-
-.vaso {
-  fill: #c9744f;
-}
-
-.folha {
-  fill: #3f9d76;
-}
-
-.olho {
-  fill: #2a2233;
-}
-
-.boca {
-  stroke: #2a2233;
-  stroke-width: 2.2;
-}
-
-.bochecha {
-  fill: #e8705f;
-  opacity: 0.35;
-}
-
-.cabeloDaVisita {
-  fill: #7a4630;
-}
-
-.peleDaVisita {
-  fill: var(--pele-clara);
-}
-
-.pescocoDaVisita {
-  fill: #dba47b;
-}
-
-.dedos {
-  stroke: var(--pele-clara);
-  stroke-width: 5.9;
-}
-
-.dobraDaMao {
-  stroke: #d99f75;
-  stroke-width: 1.2;
-}
-
-.braco {
-  stroke: var(--pele-clara);
-  stroke-width: 9.6;
-}
-
-.barraDaManga {
-  fill: var(--coral-escuro);
-}
-
-.aceno {
-  stroke: var(--warning-graphic);
-  stroke-width: 2.4;
-}
-
-.alcaDaBolsa {
-  stroke: #fbe3d2;
-  stroke-width: 5;
-}
-
-.blusa,
-.jaqueta {
-  fill: var(--coral);
-}
-
-.vento {
-  stroke: var(--prateleira);
-  stroke-width: 5;
-}
-
-.pneu,
-.banco {
-  fill: var(--grafite);
-}
-
-.aro {
-  fill: #d5dcf0;
-}
-
-.moto,
-.camisa {
-  fill: var(--azul);
-}
-
-.carenagem,
-.quepe {
-  fill: var(--azul-escuro);
-}
-
-.metal {
-  stroke: #aab4d2;
-  stroke-width: 5;
-}
-
-.farol,
-.brasao {
-  fill: var(--ouro);
-}
-
-.luzDoFarol {
-  fill: var(--ouro);
-  opacity: 0.18;
-}
-
-.bau,
-.capacete {
-  fill: var(--ambar);
-}
-
-.tampaDoBau {
-  fill: #d98e22;
-}
-
-.simbolo {
-  fill: #fff6e3;
-}
-
-.calca {
-  stroke: #3a4468;
-  stroke-width: 16;
-}
-
-.sapato {
-  fill: #e9edf8;
-}
-
-.faixa {
-  fill: #ffe1cf;
-}
-
-.mangaDaJaqueta {
-  stroke: var(--coral-escuro);
-  stroke-width: 12;
-}
-
-.luva {
-  stroke: var(--grafite);
-  stroke-width: 11;
-}
-
-.rostoDoEntregador,
-.pescocoDoPorteiro {
-  fill: var(--pele-morena);
-}
-
-.viseira {
-  fill: #33406e;
-}
-
-.reflexo {
-  stroke: #9fb2f0;
-  stroke-width: 3;
-}
-
-.gravata,
-.abaDoQuepe {
-  fill: var(--marinho);
-}
-
-.rostoDoPorteiro {
-  fill: var(--pele-media);
-}
-
-.cabeloDoPorteiro {
-  fill: #4a3a36;
-}
-
-.mangaDaCamisa {
-  stroke: #3f63e0;
-  stroke-width: 15;
-}
-
-.maoDoPorteiro {
-  stroke: var(--pele-media);
-  stroke-width: 11;
-}
-
-.caixa {
-  fill: var(--papelao);
-}
-
-.caixaEscura {
-  fill: var(--papelao-escuro);
-}
-
-.fita {
-  fill: #f7e2bd;
-}
-
-.etiqueta {
-  fill: #fff8ea;
-}
-
-.linhaDaEtiqueta {
-  stroke: #a98055;
-  stroke-width: 1.8;
-}
-
-.malha {
-  fill: #2f9e8f;
-}
-
-.mangaDaMalha {
-  stroke: #26867a;
-  stroke-width: 15;
-}
-
-.rostoDoMorador {
-  fill: var(--pele-escura);
-}
-
-.pescocoDoMorador {
-  fill: #8d5937;
-}
-
-.cabeloDoMorador {
-  fill: var(--cabelo-escuro);
-}
-
-.maosDoMorador {
-  stroke: var(--pele-escura);
-  stroke-width: 10;
-}
-
-.sorriso {
-  fill: #fff;
-}
-
-.selo {
-  fill: #1fa971;
-}
-
-.certo {
-  stroke: #fff;
-  stroke-width: 4.5;
+.morador {
+  --pele: #a56d47;
+  --pele-sombra: #875433;
+  --pele-traco: #6d4126;
+  --bochecha: #b5533a;
+  --cabelo: #33221d;
+  --cabelo-brilho: #5d4238;
+  --sobrancelha: #33221d;
+  --roupa: #31a895;
+  --roupa-escura: #1f7f70;
+  --roupa-clara: #6fd3c1;
+  --manga: #279080;
+  --gola: #237f71;
 }

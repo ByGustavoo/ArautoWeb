@@ -1,9 +1,11 @@
 import { REGISTROS_DA_SESSAO, guardarCadastro } from '@/mocks/registros';
 import type { RecadoFicticio } from '@/mocks/recados';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
+import { escreverAvisoDeBloqueio } from '@/regras/avisoDeBloqueio';
 import { estaParada } from '@/regras/encomendas';
 import { apareceNosResolvidos, ordenarRecados } from '@/regras/passagemDeTurno';
 import { valeEm } from '@/regras/statusDaConsulta';
+import type { BloqueioResponseDTO } from '@/types/dto/consulta';
 import type {
   EscreverRecadoRequestDTO,
   PassagemDeTurnoResponseDTO,
@@ -82,21 +84,41 @@ export async function buscarPassagemDeTurno({ id }: UsuarioResponseDTO): Promise
   };
 }
 
+function proximoIdDeRecado(): number {
+  return Math.max(0, ...REGISTROS_DA_SESSAO.recados.map(({ id }) => id)) + 1;
+}
+
+export function avisarTentativaDeBloqueado(bloqueio: BloqueioResponseDTO, nome: string): void {
+  const sessao = REGISTROS_DA_SESSAO;
+  const emAberto = sessao.recados.find(({ aviso, resolucao }) => aviso?.idBloqueio === bloqueio.id && !resolucao);
+  const tentativas = (emAberto?.aviso?.tentativas ?? 0) + 1;
+  const recado: RecadoFicticio = {
+    id: emAberto?.id ?? proximoIdDeRecado(),
+    categoria: 'SEGURANCA',
+    texto: escreverAvisoDeBloqueio({ bloqueio, nome, tentativas, em: AGORA_FICTICIO }),
+    autor: null,
+    dataHora: AGORA_FICTICIO,
+    lidoPor: [],
+    resolucao: null,
+    aviso: { idBloqueio: bloqueio.id, tentativas },
+  };
+  sessao.recados = [...sessao.recados.filter((outro) => outro !== emAberto), recado];
+}
+
 export async function escreverRecado(
   dados: EscreverRecadoRequestDTO,
   { id, nome }: UsuarioResponseDTO,
 ): Promise<RecadoResponseDTO> {
   await esperar();
-  const { recados } = REGISTROS_DA_SESSAO;
   const recado: RecadoFicticio = {
     ...dados,
-    id: Math.max(0, ...recados.map((anterior) => anterior.id)) + 1,
+    id: proximoIdDeRecado(),
     autor: nome,
     dataHora: AGORA_FICTICIO,
     lidoPor: [id],
     resolucao: null,
   };
-  recados.push(recado);
+  REGISTROS_DA_SESSAO.recados.push(recado);
   return paraResposta(recado, id);
 }
 
