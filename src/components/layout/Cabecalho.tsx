@@ -1,10 +1,10 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Menu, Moon, Plus, Search, Sun } from 'lucide-react';
+import { Menu, Plus, Search } from 'lucide-react';
+import { BotaoTema } from '@/components/comum/BotaoTema';
 import { Botao } from '@/components/ui/Botao';
 import { useAgora } from '@/hooks/useAgora';
 import { useBuscaNoPortao } from '@/hooks/useBuscaNoPortao';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
-import { useTema } from '@/providers/ProvedorTema';
 import { caminhos } from '@/routes/caminhos';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import { formatarDiaCurto, formatarDiaPorExtenso, formatarHora } from '@/utils/datas';
@@ -19,12 +19,10 @@ interface CabecalhoProps {
 }
 
 export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
-  const { tema, alternarTema } = useTema();
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const agora = useAgora();
-  const temBusca = pathname !== caminhos.portaria;
-  const IconeDoTema = tema === 'dark' ? Sun : Moon;
+  const naPortaria = pathname === caminhos.portaria;
 
   return (
     <header className={styles.header}>
@@ -33,37 +31,34 @@ export function Cabecalho({ usuario, aoAbrirMenu }: CabecalhoProps) {
           <Menu size={20} strokeWidth={2} />
         </button>
 
-        <time className={juntarClasses(styles.agora, temBusca && styles.agoraComBusca)} dateTime={agora}>
+        <time className={juntarClasses(styles.agora, !naPortaria && styles.agoraComBusca)} dateTime={agora}>
           <strong>{formatarHora(agora)}</strong>
           <span className={styles.dia}>{formatarDiaPorExtenso(agora)}</span>
           <span className={styles.diaCurto}>{formatarDiaCurto(agora)}</span>
         </time>
 
-        {temBusca ? <BuscaDoCabecalho key={pathname} /> : null}
+        {naPortaria ? null : <BuscaDoCabecalho key={pathname} />}
 
         <div className={styles.actions}>
-          <Botao
-            className={styles.botaoDeEntrada}
-            tamanho="sm"
-            icone={Plus}
-            aria-label="Registrar entrada"
-            onClick={() => navegar(caminhos.registrarEntrada)}
-          >
-            <span className={styles.rotuloDoBotao}>Registrar entrada</span>
-          </Botao>
+          {naPortaria ? null : (
+            <>
+              <Botao
+                className={styles.botaoDeEntrada}
+                tamanho="sm"
+                icone={Plus}
+                aria-label="Registrar entrada"
+                onClick={() => navegar(caminhos.registrarEntrada)}
+              >
+                <span className={styles.rotuloDoBotao}>Registrar entrada</span>
+              </Botao>
 
-          <span className={styles.divisoria} aria-hidden="true" />
+              <span className={styles.divisoria} aria-hidden="true" />
+            </>
+          )}
 
           <SinoDeAvisos />
 
-          <button
-            type="button"
-            className={styles.iconButton}
-            onClick={alternarTema}
-            aria-label={tema === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
-          >
-            <IconeDoTema size={18} strokeWidth={2} />
-          </button>
+          <BotaoTema compacto />
 
           <MenuDoUsuario usuario={usuario} />
         </div>

@@ -3,7 +3,7 @@
   grid-template-areas: 'sidebar main';
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100dvh;
-  transition: grid-template-columns var(--duration-base) var(--ease-out);
+  transition: grid-template-columns var(--duration-menu) var(--ease-menu);
 }
 
 .shellCollapsed {

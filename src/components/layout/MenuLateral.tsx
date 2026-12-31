@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { PanelLeftClose, X } from 'lucide-react';
 import { CHAVE_GRUPOS_DO_MENU } from '@/constants/aplicacao';
 import { navegacaoDoPerfil } from '@/constants/navegacao';
 import { useArmazenamentoLocal } from '@/hooks/useArmazenamentoLocal';
 import { useNomeDoCondominio } from '@/providers/ProvedorCondominio';
+import { ordenarCascata } from '@/regras/gruposDoMenu';
 import type { GruposAbertos } from '@/regras/gruposDoMenu';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import { manterTabDentro } from '@/utils/foco';
@@ -32,7 +34,8 @@ export function MenuLateral({
   const menu = useRef<HTMLElement>(null);
   const botaoFechar = useRef<HTMLButtonElement>(null);
   const [grupos, setGrupos] = useArmazenamentoLocal<GruposAbertos>(`${CHAVE_GRUPOS_DO_MENU}:${usuario.id}`, {});
-  const IconeDeRecolher = recolhido ? PanelLeftOpen : PanelLeftClose;
+  const secoes = navegacaoDoPerfil(usuario.perfil);
+  const { inicios, ultima } = ordenarCascata(secoes);
 
   const guardarGrupo = useCallback(
     (rotulo: string, aberto: boolean) => setGrupos({ ...grupos, [rotulo]: aberto }),
@@ -67,6 +70,7 @@ export function MenuLateral({
       <aside
         ref={menu}
         className={juntarClasses(styles.sidebar, recolhido && styles.collapsed, abertoNoMobile && styles.mobileOpen)}
+        style={{ '--ultima': ultima } as CSSProperties}
         aria-label="Menu principal"
       >
         <div className={styles.brand}>
@@ -83,18 +87,21 @@ export function MenuLateral({
         </div>
 
         <nav className={styles.nav}>
-          {navegacaoDoPerfil(usuario.perfil).map(({ grupo, itens }) => (
+          {secoes.map(({ grupo, itens }, secao) => (
             <div className={styles.section} key={grupo?.rotulo ?? itens[0]?.destino}>
               {grupo ? (
                 <GrupoDoMenu
                   grupo={grupo}
                   itens={itens}
+                  ordem={inicios[secao] ?? 0}
                   recolhido={recolhido}
                   guardados={grupos}
                   aoGuardar={guardarGrupo}
                 />
               ) : (
-                itens.map((item) => <ItemDoMenu key={item.destino} item={item} />)
+                itens.map((item, posicao) => (
+                  <ItemDoMenu key={item.destino} item={item} ordem={(inicios[secao] ?? 0) + posicao} />
+                ))
               )}
             </div>
           ))}
@@ -107,7 +114,7 @@ export function MenuLateral({
             onClick={aoAlternarRecolhido}
             aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}
           >
-            <IconeDeRecolher size={18} strokeWidth={2} />
+            <PanelLeftClose size={18} strokeWidth={2} />
           </button>
         </div>
       </aside>

@@ -56,33 +56,6 @@
   background-color: var(--border);
 }
 
-.iconButton {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--tap-size);
-  height: var(--tap-size);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .iconButton:hover {
-    background-color: var(--surface-muted);
-    color: var(--text);
-  }
-}
-
-@media (hover: none) {
-  .iconButton:active {
-    background-color: var(--surface-muted);
-    color: var(--text);
-  }
-}
-
 .agora {
   display: flex;
   align-items: center;

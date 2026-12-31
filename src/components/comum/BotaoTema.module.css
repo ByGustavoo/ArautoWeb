@@ -6,11 +6,41 @@
   padding: 0;
   border-radius: var(--radius-sm);
   color: var(--text);
-  transition: background-color var(--duration-fast) var(--ease-out);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.compacto {
+  width: var(--tap-size);
+  height: var(--tap-size);
+  color: var(--text-muted);
+}
+
+.compacto:active {
+  background-color: var(--surface-muted);
+  color: var(--text);
+}
+
+:global(.trocando-tema) .botao svg {
+  animation: girar-tema 520ms var(--ease-spring);
+}
+
+@keyframes girar-tema {
+  from {
+    opacity: 0;
+    rotate: -120deg;
+    scale: 0.3;
+  }
 }
 
 @media (hover: hover) {
   .botao:hover {
     background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+
+  .compacto:hover {
+    background-color: var(--surface-muted);
+    color: var(--text);
   }
 }

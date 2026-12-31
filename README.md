@@ -82,15 +82,15 @@
 
 🔹 **Portaria**
 
-* **Quem está no portão:** campo de busca por nome ou placa, que leva à Consulta.
+* **Quem está no portão:** campo de busca por nome ou placa, que leva à Consulta. O botão Registrar entrada do cabeçalho some só aqui, porque os atalhos já fazem isso.
 
 * **Atalhos:** falam do que aconteceu no portão: visitante chegou, entregador vai entrar, encomenda chegou e morador veio buscar.
 
-* **Pendências:** os recados para resolver e as encomendas que esperam há mais tempo, com o ramal da unidade.
+* **Recado para você:** um recado por vez, em destaque, com uma bolinha que pisca enquanto falta resolver. Marcar como resolvido deixa o quadro verde, com a opção de desfazer, e o recado sai ao passar para o próximo. Quem resolveu e quando fica em Recados da portaria.
 
-* **Esperados hoje:** quem é esperado, a unidade e a validade da autorização.
+* **Esperados hoje:** quem é esperado, a unidade e a validade da autorização. O quadro só aparece quando alguém ainda vai chegar.
 
-* **Últimas entradas:** hora, nome, tipo, placa e unidade.
+* **Últimas entradas:** hora, nome, tipo, placa e unidade. Aparecem quando ninguém é esperado ou quando há no máximo dois esperados.
 
 🔹 **Consulta**
 
@@ -138,7 +138,7 @@
 
 * **Retiradas:** lista por dia com quem retirou, e ao lado o ciclo completo da encomenda, com o morador que buscou marcado.
 
-* **Contadores:** o menu, o sino e a Portaria acompanham cada chegada e cada retirada.
+* **Contadores:** o menu, o sino e o menu do usuário acompanham cada chegada e cada retirada.
 
 🔹 **Autorizações e bloqueios**
 
@@ -261,13 +261,17 @@
 
 * **Hora e data:** sempre à vista no topo, com o nome do condomínio no menu.
 
-* **Sino de avisos:** encomendas paradas há 7 dias ou mais, com o ramal para interfonar.
+* **Sino de avisos:** encomendas paradas há 7 dias ou mais, com o ramal para interfonar. Enquanto houver aviso, o sino balança de tempos em tempos, e toca na hora quando chega mais um.
 
 * **Menu do usuário:** desde quando a pessoa está na portaria, pendências, passar o turno e sair.
 
 * **Menu por perfil:** as telas de gestão só aparecem e só abrem para o síndico.
 
 * **Grupos do menu:** Dia a dia e Só do síndico abrem e fecham, e o sistema lembra a escolha de cada pessoa. Fechado, o grupo mostra a soma dos avisos das telas de dentro; com o menu recolhido, o ícone abre a lista ao lado.
+
+* **Recolher o menu:** os nomes entram e saem um depois do outro, e os ícones não saem do lugar.
+
+* **Troca de tema:** o tema novo cresce em círculo a partir do botão, igual em todas as telas.
 
 <br>
 
@@ -384,7 +388,7 @@ src
 │   ├── layout        # Menu lateral, cabeçalho, sino de avisos e menu do usuário
 │   ├── login         # Primeira vez, quem está entrando e maquete animada
 │   ├── passagem      # Números do turno, recados e escolha de quem assume
-│   ├── portaria      # Atalhos, pendências, autorizados e últimas entradas
+│   ├── portaria      # Atalhos, recado, autorizados e últimas entradas
 │   ├── registro      # Uma pergunta por vez: quem é, para onde vai e se pode entrar
 │   ├── registroDeAcoes # Tabela de ações, período, usuário e mudanças da importação
 │   ├── unidades      # Cartões, cadastro da unidade, moradores, veículos e movimento

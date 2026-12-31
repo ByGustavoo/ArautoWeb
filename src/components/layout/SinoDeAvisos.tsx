@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -19,20 +19,27 @@ export function SinoDeAvisos() {
   const idDoTitulo = useId();
   const paradas = dados?.encomendasParadas ?? [];
   const total = paradas.length;
+  const badalada = useBadalada(total);
+
   return (
     <div ref={area} className={styles.area} onBlur={aoSairDoFoco}>
       <button
         ref={botao}
         type="button"
         className={styles.sino}
+        data-com-avisos={total > 0 || undefined}
         onClick={alternar}
         aria-haspopup="dialog"
         aria-expanded={aberto}
         aria-label={dados ? `Avisos: ${descreverAvisos(total).toLowerCase()}` : 'Avisos'}
       >
-        <Bell size={18} strokeWidth={2} />
+        <Bell key={badalada} className={styles.icone} size={18} strokeWidth={2} aria-hidden="true" />
         {total > 0 ? (
-          <span className={styles.badgeCount} style={{ '--badge-chars': String(total).length } as CSSProperties}>
+          <span
+            key={total}
+            className={styles.badgeCount}
+            style={{ '--badge-chars': String(total).length } as CSSProperties}
+          >
             {total}
           </span>
         ) : null}
@@ -64,6 +71,18 @@ export function SinoDeAvisos() {
       ) : null}
     </div>
   );
+}
+
+function useBadalada(total: number): number {
+  const [badalada, setBadalada] = useState(0);
+  const anterior = useRef(total);
+
+  useEffect(() => {
+    if (total > anterior.current) setBadalada((atual) => atual + 1);
+    anterior.current = total;
+  }, [total]);
+
+  return badalada;
 }
 
 function Aviso({ encomenda }: { encomenda: EncomendaPendenteResponseDTO }) {

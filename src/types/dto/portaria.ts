@@ -67,7 +67,6 @@ export interface PainelPortariaResponseDTO {
   autorizacoesDeHoje: AutorizacaoResponseDTO[];
   entradasDeHoje: EntradaResponseDTO[];
   recadosEmAberto: RecadoResponseDTO[];
-  encomendasPendentes: EncomendaPendenteResponseDTO[];
 }
 
 export interface ResumoPortariaResponseDTO {
@@ -75,5 +74,6 @@ export interface ResumoPortariaResponseDTO {
   encomendasParadas: EncomendaPendenteResponseDTO[];
   recadosEmAberto: number;
   recadosNaoLidos: number;
+  recadoMaisNovo: string | null;
   turnoAtual: TurnoResponseDTO | null;
 }

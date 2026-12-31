@@ -2,7 +2,7 @@ import { DoorOpen } from 'lucide-react';
 import { expect, it } from 'vitest';
 import type { ItemNavegacao } from '@/constants/navegacao';
 import type { ResumoPortariaResponseDTO } from '@/types/dto/portaria';
-import { contarAvisos, grupoEstaAberto } from './gruposDoMenu';
+import { contarAvisos, grupoEstaAberto, ordenarCascata } from './gruposDoMenu';
 
 const item = (contagem?: ItemNavegacao['contagem']): ItemNavegacao => ({
   rotulo: 'Tela',
@@ -37,4 +37,12 @@ it('respeita o que a pessoa deixou aberto ou fechado', () => {
   const movimento = { rotulo: 'Movimento', icone: DoorOpen, comecaAberto: true };
   expect(grupoEstaAberto(movimento, { Movimento: false }, true)).toBe(false);
   expect(grupoEstaAberto({ ...movimento, comecaAberto: false }, { Movimento: true }, false)).toBe(true);
+});
+
+it('numera a cascata do menu de cima para baixo, contando o título de cada grupo', () => {
+  const dia = { rotulo: 'Dia a dia', icone: DoorOpen, comecaAberto: true };
+  expect(ordenarCascata([{ itens: [item()] }, { grupo: dia, itens: [item(), item()] }, { itens: [item()] }])).toEqual({
+    inicios: [1, 2, 5],
+    ultima: 5,
+  });
 });

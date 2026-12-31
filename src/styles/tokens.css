@@ -38,7 +38,7 @@
   --scrollbar-size: 10px;
 
   --sidebar-width: 264px;
-  --sidebar-width-collapsed: 76px;
+  --sidebar-width-collapsed: 66px;
   --header-height: 68px;
   --content-max: 1440px;
   --content-padding-top: var(--space-8);
@@ -56,6 +56,8 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 420ms;
+  --duration-menu: 460ms;
+  --ease-menu: cubic-bezier(0.4, 0, 0.1, 1);
   --stagger-step: 32ms;
 
   --brand-surface: #16181d;

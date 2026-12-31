@@ -10,12 +10,21 @@
   padding: 0 var(--space-3) var(--space-4);
   background-color: var(--surface);
   border-right: 1px solid var(--border);
-  transition: width var(--duration-base) var(--ease-out);
+  transition: width var(--duration-menu) var(--ease-menu);
 }
 
-.collapsed {
-  width: var(--sidebar-width-collapsed);
-  align-items: stretch;
+.brandText,
+.item,
+.child {
+  --espera: calc(110ms + var(--ordem, 0) * var(--stagger-step));
+  --some-em: 160ms;
+  --desliza-em: 300ms;
+}
+
+.brandText {
+  transition:
+    opacity var(--some-em) var(--ease-out) var(--espera),
+    translate var(--desliza-em) var(--ease-out) var(--espera);
 }
 
 .brand {
@@ -25,17 +34,8 @@
   flex-shrink: 0;
   height: calc(var(--header-height) + 1px);
   margin-inline: calc(var(--space-3) * -1);
-  padding-inline: calc(var(--space-2) + var(--space-3));
+  padding-inline: var(--space-4);
   border-bottom: 1px solid var(--border);
-}
-
-.collapsed .brandText {
-  display: none;
-}
-
-.collapsed .brand {
-  justify-content: center;
-  padding-inline: 0;
 }
 
 .closeMobile {
@@ -121,12 +121,8 @@
   display: none;
 }
 
-.collapsed .contagem {
-  position: absolute;
-  top: 1px;
-  right: 6px;
-  padding: 0 5px;
-  font-size: var(--fs-2xs);
+.somaNoIcone {
+  display: none;
 }
 
 .itemActive {
@@ -162,35 +158,51 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: transform var(--duration-base) var(--ease-spring);
-}
-
-.collapsed .itemLabel {
-  display: none;
-}
-
-.collapsed .item {
-  justify-content: center;
-  padding-inline: 0;
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    opacity var(--some-em) var(--ease-out) var(--espera),
+    translate var(--desliza-em) var(--ease-out) var(--espera);
 }
 
 .chevron {
   flex-shrink: 0;
   color: var(--text-subtle);
-  transition: transform var(--duration-base) var(--ease-out);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    opacity var(--some-em) var(--ease-out) var(--espera);
 }
 
 .item[aria-expanded='true'] .chevron {
   transform: rotate(180deg);
 }
 
+.dobra {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 320ms var(--ease-menu),
+    visibility 0s linear 320ms;
+}
+
+.dobraAberta {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 320ms var(--ease-menu);
+}
+
+.dentroDaDobra {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .children {
   display: flex;
   flex-direction: column;
+  width: calc(var(--sidebar-width) - var(--space-3) * 3 - 9px);
   margin: var(--space-1) 0 var(--space-2) calc(var(--space-3) + 9px);
   padding-left: var(--space-4);
   border-left: 1px solid var(--border);
-  animation: descer var(--duration-base) var(--ease-out);
 }
 
 .child {
@@ -202,7 +214,10 @@
   border-radius: var(--radius-xs);
   color: var(--text-muted);
   font-size: var(--fs-sm);
-  transition: color var(--duration-fast) var(--ease-out);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    opacity var(--some-em) var(--ease-out) var(--espera),
+    translate var(--desliza-em) var(--ease-out) var(--espera);
 }
 
 .childLabel {
@@ -246,19 +261,6 @@
   color: var(--text-subtle);
 }
 
-.collapsed .child .contagem {
-  position: static;
-  padding: 1px var(--space-2);
-  font-size: var(--fs-xs);
-}
-
-@keyframes descer {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
 @keyframes sair-do-icone {
   from {
     opacity: 0;
@@ -282,6 +284,7 @@
   width: var(--tap-size);
   height: var(--tap-size);
   flex-shrink: 0;
+  margin-left: var(--space-1);
   border-radius: var(--radius-sm);
   color: var(--text-subtle);
   transition: color var(--duration-fast) var(--ease-out);
@@ -291,8 +294,9 @@
   transition: transform var(--duration-base) var(--ease-spring);
 }
 
-.collapsed .footer {
-  flex-direction: column;
+.collapseButton svg path:last-child {
+  transform-origin: 14.5px 12px;
+  transition: rotate 320ms var(--ease-spring);
 }
 
 @media (hover: hover) {
@@ -409,25 +413,6 @@
       visibility 0s;
   }
 
-  .collapsed {
-    width: var(--sidebar-width);
-  }
-
-  .collapsed .brandText,
-  .collapsed .itemLabel {
-    display: flex;
-  }
-
-  .collapsed .brand {
-    justify-content: flex-start;
-    padding-inline: calc(var(--space-2) + var(--space-3));
-  }
-
-  .collapsed .item {
-    justify-content: flex-start;
-    padding-inline: var(--space-3);
-  }
-
   .closeMobile {
     display: grid;
   }
@@ -453,12 +438,6 @@
   }
 }
 
-@media (max-width: 1099px) and (hover: hover) {
-  .collapsed .item:hover .itemIcon {
-    transform: translateX(2px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mobileOpen,
   .mobileOpen * {
@@ -481,6 +460,69 @@
 }
 
 @media (min-width: 1100px) {
+  .collapsed {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .collapsed .brandText,
+  .collapsed .item,
+  .collapsed .children .child {
+    --espera: calc((var(--ultima, 0) - var(--ordem, 0)) * 14ms);
+    --some-em: 110ms;
+    --desliza-em: 160ms;
+  }
+
+  .collapsed .brandText,
+  .collapsed .itemLabel,
+  .collapsed .children .child {
+    opacity: 0;
+    translate: -14px 0;
+  }
+
+  .collapsed .itemLabel,
+  .collapsed .chevron {
+    pointer-events: none;
+  }
+
+  .collapsed .chevron {
+    opacity: 0;
+  }
+
+  .collapsed .item > .contagem {
+    display: none;
+  }
+
+  .collapsed .collapseButton svg path:last-child {
+    rotate: 180deg;
+  }
+
+  .somaNoIcone {
+    position: absolute;
+    top: 1px;
+    left: 25px;
+    display: block;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-soft);
+    font-family: var(--font-figure);
+    font-size: var(--fs-2xs);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  .collapsed .somaNoIcone {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 160ms var(--ease-out) 240ms,
+      scale 300ms var(--ease-spring) 240ms;
+  }
+
   .collapsed .nav {
     overflow: visible;
   }
@@ -510,13 +552,5 @@
   .collapsed .item:focus-visible .dica {
     opacity: 1;
     transform: translate(0, -50%);
-  }
-}
-
-@media (max-width: 1099px) {
-  .collapsed .contagem {
-    position: static;
-    padding: 1px var(--space-2);
-    font-size: var(--fs-xs);
   }
 }

@@ -1,5 +1,29 @@
+.cartao {
+  --altura-da-linha: 70px;
+  --recuo-da-lista: 30px;
+}
+
+.cartao > header {
+  padding: 22px var(--recuo-da-lista) 16px;
+}
+
+.cartao > header h2 {
+  font-size: 1.375rem;
+}
+
+.cartao > header > :last-child {
+  font-size: var(--fs-base);
+}
+
+.esticado {
+  flex: 1;
+}
+
 .autorizados {
-  max-height: 290px;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: calc(var(--linhas) * var(--altura-da-linha));
   overflow-y: auto;
 }
 
@@ -15,17 +39,17 @@
   flex: 1 1 0;
   flex-flow: column wrap;
   height: 0;
-  min-height: 174px;
+  min-height: calc(2 * var(--altura-da-linha));
   overflow: hidden;
 }
 
 .linha {
   display: flex;
   align-items: center;
+  flex: 1 0 var(--altura-da-linha);
   gap: 14px;
   width: 100%;
-  height: 58px;
-  padding-inline: 20px;
+  padding-inline: var(--recuo-da-lista);
   border-top: 1px solid var(--border);
 }
 
@@ -45,13 +69,18 @@
 }
 
 .nome {
-  font-size: var(--fs-base);
+  font-size: 1.125rem;
   font-weight: 500;
 }
 
 .detalhe {
-  font-size: var(--fs-sm);
   color: var(--text-muted);
+}
+
+.linha .chegou {
+  height: 44px;
+  padding-inline: 18px;
+  border-radius: 10px;
 }
 
 .destino {
@@ -62,7 +91,7 @@
 
 .hora {
   flex-shrink: 0;
-  width: 44px;
+  width: 52px;
   font-family: var(--font-figure);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
@@ -120,11 +149,30 @@
   }
 }
 
+@media (min-width: 1240px) and (max-height: 800px) {
+  .cartao {
+    --altura-da-linha: 62px;
+    --recuo-da-lista: 28px;
+  }
+
+  .cartao > header {
+    padding-block: 14px 10px;
+  }
+}
+
 @media (max-width: 1239px) {
+  .autorizados {
+    max-height: calc(6 * var(--altura-da-linha));
+  }
+
   .entradas {
     display: block;
     flex: none;
     height: auto;
+  }
+
+  .entradas .linha {
+    min-height: var(--altura-da-linha);
   }
 
   .entradas > :nth-child(n + 8) {
@@ -132,12 +180,16 @@
   }
 }
 
+@media (max-width: 599px) {
+  .cartao {
+    --recuo-da-lista: 20px;
+  }
+}
+
 @media (max-width: 479px) {
   .linha {
     gap: 10px;
-    height: auto;
-    min-height: 58px;
-    padding: 6px var(--space-4);
+    padding-block: 6px;
   }
 
   .nome,

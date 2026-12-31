@@ -17,3 +17,13 @@ export function grupoEstaAberto(
 ): boolean {
   return guardados[rotulo] ?? (comecaAberto || comTelaAtual);
 }
+
+export function ordenarCascata(secoes: SecaoNavegacao[]): { inicios: number[]; ultima: number } {
+  let proxima = 1;
+  const inicios = secoes.map(({ grupo, itens }) => {
+    const inicio = proxima;
+    proxima += itens.length + (grupo ? 1 : 0);
+    return inicio;
+  });
+  return { inicios, ultima: proxima - 1 };
+}

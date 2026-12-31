@@ -22,7 +22,6 @@ export function buscarPainelDaPortaria(idUsuario: string): Promise<PainelPortari
     autorizacoesDeHoje: listarAutorizacoes().filter(({ validade }) => valeEm(validade, AGORA_FICTICIO)),
     entradasDeHoje,
     recadosEmAberto: listarRecadosEmAberto(idUsuario).sort((a, b) => Number(a.lido) - Number(b.lido)),
-    encomendasPendentes: listarEncomendasPendentes(),
   });
 }
 
@@ -34,6 +33,7 @@ export function buscarResumoDaPortaria(idUsuario: string): Promise<ResumoPortari
     encomendasParadas: pendentes.filter(({ chegada }) => estaParada(chegada, AGORA_FICTICIO)),
     recadosEmAberto: recados.length,
     recadosNaoLidos: recados.filter(({ lido }) => !lido).length,
+    recadoMaisNovo: recados.map(({ dataHora }) => dataHora).sort().at(-1) ?? null,
     turnoAtual: REGISTROS_DA_SESSAO.turno,
   });
 }

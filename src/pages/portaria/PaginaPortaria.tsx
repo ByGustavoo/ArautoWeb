@@ -1,19 +1,20 @@
 import { useCallback } from 'react';
 import { Search } from 'lucide-react';
 import { AtalhosDaPortaria } from '@/components/portaria/AtalhosDaPortaria';
-import { AutorizadosDeHoje } from '@/components/portaria/AutorizadosDeHoje';
+import { AutorizadosCarregando, AutorizadosDeHoje } from '@/components/portaria/AutorizadosDeHoje';
 import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
-import { PendenciasCarregando, PendenciasDaPortaria } from '@/components/portaria/PendenciasDaPortaria';
+import { RecadoCarregando, RecadoDaPortaria } from '@/components/portaria/RecadoDaPortaria';
 import { UltimasEntradas } from '@/components/portaria/UltimasEntradas';
 import { Botao } from '@/components/ui/Botao';
 import { Cartao } from '@/components/ui/Cartao';
 import { useBuscaNoPortao } from '@/hooks/useBuscaNoPortao';
-import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
 import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
 import { useUsuario } from '@/providers/ProvedorSessao';
+import { cabemAsUltimasEntradas } from '@/regras/ladoDaPortaria';
 import { buscarPainelDaPortaria } from '@/services/portariaService';
+import type { PainelPortariaResponseDTO } from '@/types/dto/portaria';
 import styles from './PaginaPortaria.module.css';
 
 export function PaginaPortaria() {
@@ -23,7 +24,6 @@ export function PaginaPortaria() {
   const buscar = useCallback(() => buscarPainelDaPortaria(idUsuario), [idUsuario]);
   const { dados, falhou, tentarDeNovo } = useDados(buscar, { comEsqueleto: true });
   const tela = useRevelacao<HTMLDivElement>(dados !== null);
-  const ehEstreito = useConsultaMidia('(max-width: 599px)');
 
   return (
     <div ref={tela} className={styles.tela}>
@@ -39,7 +39,7 @@ export function PaginaPortaria() {
             ref={campo}
             value={busca}
             onChange={(evento) => setBusca(evento.target.value)}
-            placeholder={ehEstreito ? 'Nome ou placa' : 'Nome ou placa de quem está no portão'}
+            placeholder="Nome ou placa"
             aria-label="Nome ou placa de quem está no portão"
             autoFocus
             autoComplete="off"
@@ -49,19 +49,15 @@ export function PaginaPortaria() {
         </form>
 
         <AtalhosDaPortaria />
-
-        {dados ? (
-          <PendenciasDaPortaria recados={dados.recadosEmAberto} encomendas={dados.encomendasPendentes} />
-        ) : falhou ? null : (
-          <PendenciasCarregando />
-        )}
       </section>
 
-      <div className={styles.listas}>
-        {falhou ? (
-          <Cartao titulo="Entradas de hoje">
+      <div className={styles.saber}>
+        {dados ? (
+          <OQueSaber painel={dados} />
+        ) : falhou ? (
+          <Cartao titulo="Recados e entradas">
             <AvisoDaLista
-              titulo="Não foi possível carregar as entradas"
+              titulo="Não foi possível carregar os recados e as entradas"
               texto="A busca e os atalhos continuam funcionando."
               acao={
                 <Botao variante="secondary" tamanho="sm" onClick={tentarDeNovo}>
@@ -72,11 +68,31 @@ export function PaginaPortaria() {
           </Cartao>
         ) : (
           <>
-            <AutorizadosDeHoje autorizacoes={dados?.autorizacoesDeHoje} />
-            <UltimasEntradas className={styles.entradas} entradas={dados?.entradasDeHoje} />
+            <RecadoCarregando />
+            <AutorizadosCarregando />
           </>
         )}
       </div>
     </div>
+  );
+}
+
+function OQueSaber({ painel }: { painel: PainelPortariaResponseDTO }) {
+  const { recadosEmAberto, autorizacoesDeHoje, entradasDeHoje } = painel;
+  const aguardando = autorizacoesDeHoje.filter(({ entrouEm }) => !entrouEm);
+  const sobraEspaco = cabemAsUltimasEntradas(aguardando.length);
+
+  return (
+    <>
+      <RecadoDaPortaria recados={recadosEmAberto} />
+      {aguardando.length ? (
+        <AutorizadosDeHoje
+          aguardando={aguardando}
+          entraram={autorizacoesDeHoje.length - aguardando.length}
+          justo={sobraEspaco}
+        />
+      ) : null}
+      {sobraEspaco ? <UltimasEntradas entradas={entradasDeHoje} /> : null}
+    </>
   );
 }

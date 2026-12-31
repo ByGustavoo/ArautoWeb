@@ -4,7 +4,6 @@ import { MaqueteCondominio } from '@/components/login/MaqueteCondominio';
 import type { RespostaNoPortao } from '@/components/login/MaqueteCondominio';
 import { PrimeiraVez } from '@/components/login/PrimeiraVez';
 import { QuemEstaEntrando } from '@/components/login/QuemEstaEntrando';
-import { espalharTema } from '@/components/login/transicaoDoTema';
 import { useMomentoDoLogin } from '@/hooks/useMomentoDoLogin';
 import { usePecasQueDeslizam } from '@/hooks/usePecasQueDeslizam';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
@@ -28,7 +27,7 @@ export function PaginaLogin() {
         {preparado ? <QuemEstaEntrando aoAbrir={despedir} /> : <PrimeiraVez />}
       </main>
       <MaqueteCondominio className={styles.cena} resposta={resposta} />
-      <BotaoTema className={styles.tema} aoTrocar={espalharTema} />
+      <BotaoTema className={styles.tema} />
     </div>
   );
 }

@@ -2,9 +2,15 @@ import { flushSync } from 'react-dom';
 
 const CLASSE = 'trocando-tema';
 
-interface DocumentoComTransicao {
-  startViewTransition?: (atualizar: () => void) => { finished: Promise<void> };
+interface TransicaoDeVisao {
+  finished: Promise<void>;
 }
+
+interface DocumentoComTransicao {
+  startViewTransition?: (atualizar: () => void) => TransicaoDeVisao;
+}
+
+let emAndamento: TransicaoDeVisao | null = null;
 
 export function espalharTema(botao: HTMLElement, trocar: () => void): void {
   const documento = document as unknown as DocumentoComTransicao;
@@ -21,7 +27,16 @@ export function espalharTema(botao: HTMLElement, trocar: () => void): void {
   raiz.style.setProperty('--tema-x', `${x}px`);
   raiz.style.setProperty('--tema-y', `${y}px`);
   raiz.style.setProperty('--tema-raio', `${raio}px`);
-  raiz.classList.add(CLASSE);
-  const encerrar = () => raiz.classList.remove(CLASSE);
-  documento.startViewTransition(() => flushSync(trocar)).finished.then(encerrar, encerrar);
+
+  const transicao = documento.startViewTransition(() => {
+    raiz.classList.add(CLASSE);
+    flushSync(trocar);
+  });
+  emAndamento = transicao;
+  const encerrar = () => {
+    if (emAndamento !== transicao) return;
+    emAndamento = null;
+    raiz.classList.remove(CLASSE);
+  };
+  transicao.finished.then(encerrar, encerrar);
 }
