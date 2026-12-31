@@ -10,12 +10,7 @@
 .atalho {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
   min-width: 0;
-  min-height: 132px;
-  padding: 26px;
   border-radius: 14px;
   background-color: var(--surface-muted);
   font-size: 1.375rem;
@@ -34,10 +29,25 @@
   background-color: var(--accent-soft);
 }
 
-.icone {
-  flex-shrink: 0;
-  color: var(--accent);
+.palco {
+  position: relative;
+  flex: 1;
+  min-height: 92px;
+  border-radius: 14px 14px 0 0;
+  background-color: color-mix(in srgb, var(--accent) 9%, var(--surface-muted));
+  overflow: hidden;
+}
+
+.palco > svg {
+  position: absolute;
+  inset: 14px 0 0;
+  height: calc(100% - 14px);
+  transform-origin: 50% 100%;
   transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.titulo {
+  padding: 16px 24px 20px;
 }
 
 @media (hover: hover) {
@@ -45,8 +55,40 @@
     background-color: var(--accent-soft);
   }
 
-  .atalho:hover .icone {
-    transform: scale(1.08);
+  .atalho:hover .palco > svg {
+    transform: scale(1.05);
+  }
+}
+
+@media (max-height: 800px) {
+  .palco > svg {
+    inset: 10px 0 0;
+    height: calc(100% - 10px);
+  }
+
+  .titulo {
+    padding: 11px 22px 14px;
+  }
+}
+
+@media (min-width: 1240px) and (max-width: 1399px) {
+  .atalho {
+    font-size: 1.0625rem;
+  }
+
+  .palco {
+    min-height: 84px;
+  }
+
+  .titulo {
+    padding: 11px 12px 13px;
+  }
+}
+
+@media (max-width: 1239px) {
+  .palco {
+    flex: none;
+    aspect-ratio: 9 / 5;
   }
 }
 
@@ -57,13 +99,14 @@
   }
 
   .atalho {
-    min-height: 116px;
-    padding: var(--space-4);
     font-size: var(--fs-md);
   }
 
-  .icone {
-    width: 34px;
-    height: 34px;
+  .palco {
+    min-height: 0;
+  }
+
+  .titulo {
+    padding: 12px 14px 14px;
   }
 }

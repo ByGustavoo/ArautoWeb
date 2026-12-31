@@ -84,7 +84,7 @@
 
 * **Quem está no portão:** campo de busca por nome ou placa, que leva à Consulta. O botão Registrar entrada do cabeçalho some só aqui, porque os atalhos já fazem isso.
 
-* **Atalhos:** falam do que aconteceu no portão: visitante chegou, entregador vai entrar, encomenda chegou e morador veio buscar.
+* **Atalhos:** falam do que aconteceu no portão: visitante chegou, entregador vai entrar, encomenda chegou e morador veio buscar. Cada um tem um desenho próprio da cena, que acompanha o tema claro e o escuro.
 
 * **Recado para você:** um recado por vez, em destaque, com uma bolinha que pisca enquanto falta resolver. Marcar como resolvido deixa o quadro verde, com a opção de desfazer, e o recado sai ao passar para o próximo. Quem resolveu e quando fica em Recados da portaria.
 
