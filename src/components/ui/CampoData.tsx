@@ -64,7 +64,7 @@ export function CampoData({
             primeiroDia={primeiroDia}
             ultimoDia={ultimoDia}
             hoje={hoje}
-            aEsquerda={calendarioAEsquerda}
+            lado={calendarioAEsquerda ? 'esquerda' : 'direita'}
             aoEscolher={(dia) => {
               aoMudar(dia);
               fechar();

@@ -1,6 +1,10 @@
 .dias {
+  --largura-da-seta: 46px;
+  --folga-do-calendario: var(--largura-da-seta);
+
   position: relative;
   display: flex;
+  width: var(--coluna-do-detalhe);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background-color: var(--surface);
@@ -19,7 +23,8 @@
 
 .seta {
   justify-content: center;
-  width: 46px;
+  flex-shrink: 0;
+  width: var(--largura-da-seta);
 }
 
 .seta:first-child {
@@ -40,8 +45,9 @@
 }
 
 .dia {
+  flex: 1;
   gap: 10px;
-  min-width: 334px;
+  min-width: 0;
   padding-inline: var(--space-4);
   border-inline: 1px solid var(--border);
   white-space: nowrap;
@@ -56,15 +62,18 @@
 }
 
 .dia svg:last-child {
-  margin-left: auto;
   color: var(--text-muted);
 }
 
-.dia strong {
+.data {
+  margin-inline: auto;
+}
+
+.data strong {
   font-weight: 600;
 }
 
-.dia span {
+.data span {
   color: var(--text-muted);
 }
 
@@ -83,19 +92,26 @@
   }
 }
 
-@media (max-width: 599px) {
+@media (min-width: 1240px) and (max-width: 1599px), (max-width: 599px) {
   .dias {
-    width: 100%;
+    --largura-da-seta: 42px;
   }
 
   .dia {
-    flex: 1;
-    min-width: 0;
-    padding-inline: var(--space-3);
+    gap: 4px;
+    padding-inline: 9px;
   }
 
-  .dia .semana {
+  .data .semana {
     display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .dias {
+    --largura-da-seta: max(42px, var(--tap-size));
+
+    width: 100%;
   }
 }
 

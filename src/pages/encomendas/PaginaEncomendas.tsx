@@ -10,12 +10,13 @@ import { AvisoDaLista } from '@/components/portaria/EstadosDaLista';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
 import { CampoBusca } from '@/components/ui/CampoBusca';
-import { FichasDeFiltro } from '@/components/ui/FichasDeFiltro';
 import tela from '@/components/ui/TelaComDetalhe.module.css';
+import { TrilhoDeFiltros } from '@/components/ui/TrilhoDeFiltros';
 import { useConsultaMidia } from '@/hooks/useConsultaMidia';
 import { useDados } from '@/hooks/useDados';
 import { useRevelacao } from '@/hooks/useRevelacao';
 import { useTituloDaAba } from '@/hooks/useTituloDaAba';
+import { useTrocaDeOpcao } from '@/hooks/useTrocaDeOpcao';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useEstadoDoResumo } from '@/providers/ProvedorResumo';
 import {
@@ -102,6 +103,11 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
   const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
 
   const emRetiradas = aba === 'RETIRADAS';
+  const posicaoDaOpcao = emRetiradas
+    ? FILTROS_DE_PENDENTES.length + FILTROS_DE_RETIRADAS.findIndex(({ valor }) => valor === filtroDeRetiradas)
+    : FILTROS_DE_PENDENTES.findIndex(({ valor }) => valor === filtroDePendentes);
+  useTrocaDeOpcao(area, posicaoDaOpcao, !chegando);
+
   const pendentesVisiveis = pendentes.filter(
     (encomenda) =>
       ['TODAS', grupoDaEspera(encomenda.diasParada)].includes(filtroDePendentes) && encomendaCombina(encomenda, busca),
@@ -239,15 +245,16 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
       <div ref={area} className={tela.colunas}>
         <section className={tela.cartao} aria-label={emRetiradas ? 'Encomendas já retiradas' : 'Encomendas para retirar'}>
           <div className={tela.filtros}>
+            <CampoBusca className={tela.busca} rotulo={BUSCA_DAS_ENCOMENDAS} valor={busca} limpavel aoMudar={setBusca} />
             {emRetiradas ? (
-              <FichasDeFiltro
+              <TrilhoDeFiltros
                 opcoes={FILTROS_DE_RETIRADAS}
                 filtro={filtroDeRetiradas}
                 contar={(valor) => retiradas.filter((item) => retiradaNoFiltro(item, valor, AGORA_FICTICIO)).length}
                 aoMudar={setFiltroDeRetiradas}
               />
             ) : (
-              <FichasDeFiltro
+              <TrilhoDeFiltros
                 opcoes={FILTROS_DE_PENDENTES}
                 filtro={filtroDePendentes}
                 contar={(valor) =>
@@ -256,9 +263,8 @@ function Encomendas({ pendentes, retiradas, unidades, aoAtualizar }: EncomendasP
                 aoMudar={setFiltroDePendentes}
               />
             )}
-            <CampoBusca className={tela.busca} rotulo={BUSCA_DAS_ENCOMENDAS} valor={busca} limpavel aoMudar={setBusca} />
           </div>
-          <div key={aba} className={tela.rolagem}>
+          <div key={aba} className={tela.rolagem} data-lista>
             {(emRetiradas ? retiradasVisiveis : pendentesVisiveis).length === 0 ? (
               <ListaVazia busca={busca.trim()} emRetiradas={emRetiradas} />
             ) : emRetiradas ? (

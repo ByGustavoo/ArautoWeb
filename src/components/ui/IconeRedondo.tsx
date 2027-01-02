@@ -11,7 +11,7 @@ interface IconeRedondoProps {
 
 export function IconeRedondo({ icone: Icone, tom, grande = false, className }: IconeRedondoProps) {
   return (
-    <span className={juntarClasses(styles.icone, tom, grande && styles.grande, className)} aria-hidden="true">
+    <span className={juntarClasses(styles.icone, tom, grande && styles.grande, className)} data-retrato={grande || undefined} aria-hidden="true">
       <Icone size={grande ? 40 : 18} strokeWidth={2} />
     </span>
   );

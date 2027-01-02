@@ -9,7 +9,6 @@
   --tom-suave: var(--warning-soft);
   --tom-do-cracha: var(--badge-waiting);
   --texto-do-cracha: var(--badge-waiting-text);
-  --tom-do-ponto: var(--waiting-dot);
 }
 
 .recente {

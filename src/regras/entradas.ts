@@ -1,6 +1,8 @@
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import type { UsuarioResponseDTO } from '@/types/dto/usuario';
 import { diasEntre, formatarDiaMes, formatarDiaPorExtenso, formatarHora, minutosEntre } from '@/utils/datas';
+import { descreverValidade } from '@/utils/descreverValidade';
+import { formatarUnidade } from '@/utils/formatarUnidade';
 import { nomeCombina, placaCombina } from './buscaDePessoas';
 
 export const MINUTOS_PARA_ANULAR = 10;
@@ -39,9 +41,59 @@ export function resumirEntradas(entradas: RegistroDeEntradaResponseDTO[]): strin
   ]);
 }
 
-export function descreverTipo({ tipo, empresa }: Pick<RegistroDeEntradaResponseDTO, 'tipo' | 'empresa'>): string {
-  if (tipo === 'VISITANTE') return 'Visitante';
-  return empresa ? `Entregador, ${empresa}` : 'Entregador';
+type TipoDaEntrada = Pick<RegistroDeEntradaResponseDTO, 'tipo' | 'empresa'>;
+
+export function separarTipo({ tipo, empresa }: TipoDaEntrada) {
+  return tipo === 'VISITANTE' ? { papel: 'Visitante', empresa: null } : { papel: 'Entregador', empresa: empresa || null };
+}
+
+export function descreverTipo(entrada: TipoDaEntrada): string {
+  const { papel, empresa } = separarTipo(entrada);
+  return empresa ? `${papel}, ${empresa}` : papel;
+}
+
+export function descreverAutorizacao(
+  { autorizacao }: Pick<RegistroDeEntradaResponseDTO, 'autorizacao'>,
+  agora: string,
+): string {
+  if (!autorizacao) return 'Sem autorização';
+  const validade = descreverValidade(autorizacao.validade, agora);
+  return validade.charAt(0).toUpperCase() + validade.slice(1);
+}
+
+export type NomeDoCampo = 'motivo' | 'unidade' | 'autorizacao' | 'liberou' | 'porteiro' | 'anulou';
+
+export interface CampoDoRegistro {
+  campo: NomeDoCampo;
+  rotulo: string;
+  valor: string;
+}
+
+export function listarCamposDoRegistro(entrada: RegistroDeEntradaResponseDTO, agora: string): CampoDoRegistro[] {
+  const { situacao, motivo, unidade, liberadoPor, porteiro, anulacao } = entrada;
+  const campoUnidade: CampoDoRegistro = {
+    campo: 'unidade',
+    rotulo: 'Unidade',
+    valor: unidade ? formatarUnidade(unidade) : 'Não informada',
+  };
+  const campoPorteiro: CampoDoRegistro = { campo: 'porteiro', rotulo: 'Porteiro que registrou', valor: porteiro };
+  if (situacao === 'REGISTRADA') {
+    return [
+      campoUnidade,
+      { campo: 'autorizacao', rotulo: 'Autorização', valor: descreverAutorizacao(entrada, agora) },
+      { campo: 'liberou', rotulo: 'Quem deixou entrar', valor: liberadoPor ?? 'Não informado' },
+      campoPorteiro,
+    ];
+  }
+  return [
+    {
+      campo: 'motivo',
+      rotulo: 'Motivo',
+      valor: situacao === 'ANULADA' ? 'Registrada por engano' : motivo || 'Não informado',
+    },
+    campoUnidade,
+    anulacao ? { campo: 'anulou', rotulo: 'Quem anulou', valor: anulacao.por } : campoPorteiro,
+  ];
 }
 
 export type TomDaEntrada = 'visitante' | 'entregador' | 'negada' | 'anulada';

@@ -1,6 +1,12 @@
+import { Building2, CalendarCheck, MessageSquareText, ShieldCheck, Undo2, UserRoundCheck } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Osso } from '@/components/ui/Esqueleto';
 import trilha from '@/components/ui/Trilha.module.css';
-import { agruparPorHora, descreverTipo } from '@/regras/entradas';
+import { AGORA_FICTICIO } from '@/mocks/relogio';
+import { escolherFormatoDoCartao } from '@/regras/cartoesDaLista';
+import type { ColunasDoCartao, TamanhoDaArea } from '@/regras/cartoesDaLista';
+import { agruparPorHora, descreverTipo, listarCamposDoRegistro } from '@/regras/entradas';
+import type { NomeDoCampo } from '@/regras/entradas';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import { formatarHora } from '@/utils/datas';
 import { formatarUnidade } from '@/utils/formatarUnidade';
@@ -13,17 +19,50 @@ import styles from './LinhaDoTempo.module.css';
 
 const HORAS_CARREGANDO = [2, 3, 3, 2];
 
+const COLUNAS: Record<ColunasDoCartao, string | undefined> = {
+  1: styles.umaColuna,
+  2: styles.duasColunas,
+  3: styles.tresColunas,
+  4: styles.quatroColunas,
+};
+
+const CLASSES_DOS_CAMPOS: Partial<Record<NomeDoCampo, string>> = {
+  motivo: styles.largo,
+  autorizacao: styles.autorizacao,
+};
+
+const ICONES_DOS_CAMPOS: Record<NomeDoCampo, LucideIcon> = {
+  motivo: MessageSquareText,
+  unidade: Building2,
+  autorizacao: CalendarCheck,
+  liberou: UserRoundCheck,
+  porteiro: ShieldCheck,
+  anulou: Undo2,
+};
+
 interface LinhaDoTempoProps {
   entradas: RegistroDeEntradaResponseDTO[];
   idEscolhida: number | null;
+  areaParaEncher: TamanhoDaArea | null;
   aoEscolher: (id: number) => void;
 }
 
-export function LinhaDoTempo({ entradas, idEscolhida, aoEscolher }: LinhaDoTempoProps) {
+export function LinhaDoTempo({ entradas, idEscolhida, areaParaEncher, aoEscolher }: LinhaDoTempoProps) {
+  const horas = agruparPorHora(entradas);
+  const formato = areaParaEncher ? escolherFormatoDoCartao(areaParaEncher, entradas.length, horas.length) : null;
+
   return (
-    <div className={trilha.trilha}>
-      {agruparPorHora(entradas).map(({ hora, entradas: daHora }) => (
-        <section key={hora} className={trilha.grupo}>
+    <div
+      className={juntarClasses(
+        trilha.trilha,
+        areaParaEncher && styles.cheia,
+        formato && styles.emCartoes,
+        formato?.folgado && styles.folgado,
+        formato && COLUNAS[formato.colunas],
+      )}
+    >
+      {horas.map(({ hora, entradas: daHora }) => (
+        <section key={hora} className={trilha.grupo} style={areaParaEncher ? { flexGrow: daHora.length } : undefined}>
           <header className={trilha.marca} data-revela>
             <h2>{hora}</h2>
             <p>
@@ -36,6 +75,7 @@ export function LinhaDoTempo({ entradas, idEscolhida, aoEscolher }: LinhaDoTempo
                 key={entrada.id}
                 entrada={entrada}
                 escolhida={entrada.id === idEscolhida}
+                comCampos={formato !== null}
                 aoEscolher={() => aoEscolher(entrada.id)}
               />
             ))}
@@ -49,12 +89,12 @@ export function LinhaDoTempo({ entradas, idEscolhida, aoEscolher }: LinhaDoTempo
 interface RegistroProps {
   entrada: RegistroDeEntradaResponseDTO;
   escolhida: boolean;
+  comCampos: boolean;
   aoEscolher: () => void;
 }
 
-function Registro({ entrada, escolhida, aoEscolher }: RegistroProps) {
-  const { nome, dataHora, placa, unidade, liberadoPor, situacao } = entrada;
-  const entrou = situacao === 'REGISTRADA';
+function Registro({ entrada, escolhida, comCampos, aoEscolher }: RegistroProps) {
+  const { nome, dataHora, placa, situacao } = entrada;
 
   return (
     <li
@@ -77,26 +117,53 @@ function Registro({ entrada, escolhida, aoEscolher }: RegistroProps) {
               <PlacaDaEntrada>{placa}</PlacaDaEntrada>
             </div>
           ) : null}
-          {entrou ? null : (
+          {situacao === 'REGISTRADA' || comCampos ? null : (
             <div className={styles.seloJunto}>
               <SeloDaEntrada situacao={situacao} />
             </div>
           )}
         </div>
         <div className={styles.placa}>{placa ? <PlacaDaEntrada>{placa}</PlacaDaEntrada> : null}</div>
-        <div className={styles.liberou}>
-          {!entrou ? (
-            <SeloDaEntrada situacao={situacao} />
-          ) : liberadoPor ? (
-            <>
-              <span className="visually-hidden">Quem deixou entrar: </span>
-              {liberadoPor}
-            </>
-          ) : null}
-        </div>
-        <strong className={styles.unidade}>{unidade ? formatarUnidade(unidade) : null}</strong>
+        {comCampos ? <CamposDoRegistro entrada={entrada} /> : <FimDaLinha entrada={entrada} />}
       </article>
     </li>
+  );
+}
+
+function FimDaLinha({ entrada }: { entrada: RegistroDeEntradaResponseDTO }) {
+  const { unidade, liberadoPor, situacao } = entrada;
+
+  return (
+    <>
+      <div className={styles.liberou}>
+        {situacao !== 'REGISTRADA' ? (
+          <SeloDaEntrada situacao={situacao} />
+        ) : liberadoPor ? (
+          <>
+            <span className="visually-hidden">Quem deixou entrar: </span>
+            {liberadoPor}
+          </>
+        ) : null}
+      </div>
+      <strong className={styles.unidade}>{unidade ? formatarUnidade(unidade) : null}</strong>
+    </>
+  );
+}
+
+function CamposDoRegistro({ entrada }: { entrada: RegistroDeEntradaResponseDTO }) {
+  return (
+    <dl className={styles.campos}>
+      {listarCamposDoRegistro(entrada, AGORA_FICTICIO).map(({ campo, rotulo, valor }) => {
+        const Icone = ICONES_DOS_CAMPOS[campo];
+        return (
+          <div key={campo} className={CLASSES_DOS_CAMPOS[campo]}>
+            <Icone size={26} strokeWidth={1.8} aria-hidden="true" />
+            <dt>{rotulo}</dt>
+            <dd>{valor}</dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 

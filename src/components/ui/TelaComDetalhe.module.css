@@ -1,4 +1,6 @@
 .tela {
+  --coluna-do-detalhe: var(--largura-do-detalhe, 400px);
+
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -13,17 +15,10 @@
   gap: var(--space-3) var(--space-4);
 }
 
-.topo > div > p {
-  min-height: 1lh;
-  margin-top: 4px;
-  font-size: var(--fs-base);
-  color: var(--text-muted);
-}
-
 .colunas {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) var(--largura-do-detalhe, 400px);
+  grid-template-columns: minmax(0, 1fr) var(--coluna-do-detalhe);
   gap: var(--space-4);
 }
 
@@ -44,21 +39,25 @@
 .filtros {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
-  padding: 14px 20px;
+  padding: 14px 22px;
   border-bottom: 1px solid var(--border);
+  container: filtros / inline-size;
 }
 
 .filtros .busca {
-  flex: 0 1 var(--largura-da-busca, 300px);
-  height: max(42px, var(--tap-size));
-  border-radius: 10px;
-  background-color: var(--surface-muted);
+  flex: 1 1 200px;
+  max-width: var(--largura-da-busca, 330px);
+  height: max(48px, var(--tap-size));
+  border-radius: var(--radius-md);
 }
 
-.filtros .busca:not(:focus-within) {
-  border-color: transparent;
+@container filtros (max-width: 789px) {
+  .filtros .busca {
+    flex-basis: 100%;
+    max-width: none;
+  }
 }
 
 .filtros .busca > svg {
@@ -71,7 +70,7 @@
   flex-direction: column;
   height: 0;
   min-height: 330px;
-  overflow-y: auto;
+  overflow: hidden auto;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
@@ -92,8 +91,8 @@
 }
 
 @media (max-width: 1599px) {
-  .colunas {
-    grid-template-columns: minmax(0, 1fr) var(--largura-do-detalhe-menor, 340px);
+  .tela {
+    --coluna-do-detalhe: var(--largura-do-detalhe-menor, 340px);
   }
 
   .detalhe {
@@ -101,18 +100,10 @@
   }
 }
 
-@media (max-width: 1719px) {
-  .filtros {
-    flex-wrap: wrap;
-  }
-
-  .filtros .busca {
-    flex: 1 0 var(--menor-busca, 250px);
-  }
-}
-
 @media (max-width: 1239px) {
   .tela {
+    --coluna-do-detalhe: var(--largura-do-detalhe, 400px);
+
     min-height: 0;
   }
 
@@ -127,15 +118,8 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   .filtros {
-    flex-direction: column;
-    align-items: stretch;
     padding-inline: var(--space-4);
-  }
-
-  .filtros .busca {
-    flex: none;
-    min-width: 0;
   }
 }

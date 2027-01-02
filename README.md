@@ -124,17 +124,19 @@
 
 * **Linha do tempo do dia:** as entradas separadas por hora, com quantos registros houve em cada uma. Cada registro mostra hora, nome, tipo, placa, quem deixou entrar e unidade, com ícone e cor próprios para visitante, entregador, quem não entrou e o que foi por engano.
 
-* **Escolha do dia:** um botão com o dia por extenso, setas para o anterior e o seguinte e um calendário para abrir qualquer um dos últimos 30 dias.
+* **Poucos registros:** quando a lista não enche a altura da tela, os registros crescem até preencher o espaço, em qualquer opção ou busca. Com um a quatro, cada um vira um cartão com unidade, autorização, quem deixou entrar e porteiro, ou com o motivo para quem não entrou; com mais, as linhas só ficam mais altas. Em telas em que o crachá fica embaixo da lista, as linhas mantêm o tamanho comum.
 
-* **Filtros e busca:** todas, visitantes, entregadores e quem não entrou, que reúne as pessoas barradas e as entradas registradas por engano, mais a busca por nome ou placa.
+* **Escolha do dia:** um botão com o dia por extenso, setas para o anterior e o seguinte e um calendário para abrir qualquer um dos últimos 30 dias. O seletor tem a largura do crachá, e o calendário abre centralizado nele.
 
-* **Crachá da entrada:** quem é, quando entrou e a placa, com unidade, autorização, quem deixou entrar e porteiro que registrou, nessa ordem. A faixa tem a cor do tipo. Ao abrir a tela, ninguém fica marcado na lista e o crachá mostra a última entrada do dia. A de quem não entrou mostra o motivo, e a anulada, quem anulou e quando.
+* **Filtros e busca:** todas, visitantes, entregadores e quem não entrou, que reúne as pessoas barradas e as entradas registradas por engano, mais a busca por nome ou placa. A busca fica à esquerda e as opções à direita, com a contagem. Ao trocar de opção, a marca desliza até ela, a lista entra pelo mesmo lado e o crachá troca junto.
+
+* **Crachá da entrada:** quem é, quando entrou e a placa, com unidade, autorização, quem deixou entrar e porteiro que registrou, nessa ordem. A faixa tem a cor do tipo e, para entregador, mostra a empresa em destaque. Ao abrir a tela, ninguém fica marcado na lista e o crachá mostra a última entrada do dia. A de quem não entrou mostra o motivo, e a anulada, quem anulou e quando.
 
 * **Anular:** o porteiro tem 10 minutos para anular a própria entrada; depois, só o síndico. A anulada continua na lista, riscada, e sai dos totais.
 
 🔹 **Encomendas**
 
-* **Para retirar:** linha do tempo em três grupos, paradas há 7 dias ou mais, últimos dias e hoje, cada um com a sua cor e a contagem. Cada encomenda mostra unidade, nome, o que é, quando chegou e há quantos dias espera, com o ícone do volume. Há filtro por grupo e busca por unidade, nome ou loja.
+* **Para retirar:** linha do tempo em três grupos, paradas há 7 dias ou mais, últimos dias e hoje, cada um com a sua cor e a contagem. Cada encomenda mostra unidade, nome, o que é, quando chegou e há quantos dias espera, com o ícone do volume. Há busca por unidade, nome ou loja e opções por grupo, com o mesmo desenho e a mesma animação de Entradas.
 
 * **Etiqueta da encomenda:** a unidade, há quanto tempo está parada, o nome e o ramal, o que é, quando chegou e a marcação de quem está retirando, obrigatória para confirmar. Ao abrir a tela, ninguém fica marcado na lista e a etiqueta mostra a que espera há mais tempo.
 

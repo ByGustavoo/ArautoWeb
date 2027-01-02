@@ -145,7 +145,6 @@
   --badge-waiting: #f6bb42;
   --badge-waiting-text: #2a1c00;
   --badge-done: #007a45;
-  --waiting-dot: #e39a12;
 }
 
 [data-theme='dark'] {

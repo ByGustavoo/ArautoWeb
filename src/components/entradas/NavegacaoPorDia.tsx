@@ -41,19 +41,21 @@ export function NavegacaoPorDia({ dia, hoje, primeiroDia, aoMudar }: NavegacaoPo
         onClick={alternar}
       >
         <CalendarDays size={18} strokeWidth={2} aria-hidden="true" />
-        {relativo ? (
-          <>
-            <strong>{relativo}</strong>{' '}
-            <span>
-              <span className={styles.semana}>{semana}, </span>
-              {data}
-            </span>
-          </>
-        ) : (
-          <strong>
-            {semana}, {data}
-          </strong>
-        )}
+        <span className={styles.data}>
+          {relativo ? (
+            <>
+              <strong>{relativo}</strong>{' '}
+              <span>
+                <span className={styles.semana}>{semana}, </span>
+                {data}
+              </span>
+            </>
+          ) : (
+            <strong>
+              {semana}, {data}
+            </strong>
+          )}
+        </span>
         <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
       </button>
       <button
@@ -68,6 +70,7 @@ export function NavegacaoPorDia({ dia, hoje, primeiroDia, aoMudar }: NavegacaoPo
       {aberto ? (
         <Calendario
           painel={painel}
+          lado="centro"
           dia={dia}
           primeiroDia={primeiroDia}
           ultimoDia={hoje}

@@ -20,6 +20,14 @@ function posicaoNoPeriodo(data: string, { inicio, fim }: PeriodoMarcado): string
   return fim && data > inicio && data < fim ? 'dentro' : undefined;
 }
 
+type LadoDoCalendario = 'direita' | 'esquerda' | 'centro';
+
+const LADOS: Record<LadoDoCalendario, string | undefined> = {
+  direita: undefined,
+  esquerda: styles.aEsquerda,
+  centro: styles.noCentro,
+};
+
 interface CalendarioProps {
   painel: RefObject<HTMLDivElement>;
   dia: string | null;
@@ -31,7 +39,7 @@ interface CalendarioProps {
   topo?: ReactNode;
   rodape?: ReactNode;
   rotulo?: string;
-  aEsquerda?: boolean;
+  lado?: LadoDoCalendario;
   aoEscolher: (dia: string) => void;
 }
 
@@ -46,7 +54,7 @@ export function Calendario({
   topo,
   rodape,
   rotulo = 'Escolher o dia',
-  aEsquerda = false,
+  lado = 'direita',
   aoEscolher,
 }: CalendarioProps) {
   const [emFoco, setEmFoco] = useState(() => limitarDia(dia ?? hoje, primeiroDia, ultimoDia));
@@ -67,7 +75,7 @@ export function Calendario({
   return (
     <div
       ref={painel}
-      className={juntarClasses(styles.painel, aEsquerda && styles.aEsquerda)}
+      className={juntarClasses(styles.painel, LADOS[lado])}
       role="dialog"
       aria-label={rotulo}
       tabIndex={-1}

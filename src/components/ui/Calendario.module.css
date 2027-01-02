@@ -20,6 +20,13 @@
   transform-origin: 120px 0;
 }
 
+.noCentro {
+  left: 0;
+  width: max(100% - var(--folga-do-calendario, 0px) * 2, min(290px, 100%));
+  margin-inline: auto;
+  transform-origin: 50% 0;
+}
+
 .painel:focus-visible {
   border-radius: 14px;
   outline: none;

@@ -5,9 +5,11 @@ import {
   descreverQuandoAnulou,
   descreverSemEscolha,
   filtrarEntradas,
+  listarCamposDoRegistro,
   nomearEntradasDoDia,
   resumirEntradas,
   separarDiaDasEntradas,
+  separarTipo,
   situacaoDaAnulacao,
   tomDaEntrada,
 } from './entradas';
@@ -55,6 +57,15 @@ it('nomeia o dia escolhido', () => {
     { relativo: 'Ontem', semana: 'sexta', data: '25 de dezembro' },
     { relativo: null, semana: 'Quinta', data: '24 de dezembro' },
   ]);
+});
+
+it('separa o papel da empresa para o crachá', () => {
+  expect(separarTipo({ tipo: 'ENTREGADOR', empresa: 'Mercado Livre' })).toEqual({
+    papel: 'Entregador',
+    empresa: 'Mercado Livre',
+  });
+  expect(separarTipo({ tipo: 'ENTREGADOR', empresa: '' })).toEqual({ papel: 'Entregador', empresa: null });
+  expect(separarTipo({ tipo: 'VISITANTE', empresa: null })).toEqual({ papel: 'Visitante', empresa: null });
 });
 
 it('junta as entradas da mesma hora, na ordem da lista', () => {
@@ -112,4 +123,33 @@ it('diz no título de que dia é a lista', () => {
   expect(nomearEntradasDoDia('2026-12-26', '2026-12-26')).toBe('Entradas de hoje');
   expect(nomearEntradasDoDia('2026-12-25', '2026-12-26')).toBe('Entradas de ontem');
   expect(nomearEntradasDoDia('2026-12-20', '2026-12-26')).toBe('Entradas de 20/12');
+});
+
+it('lista os campos do registro conforme o que aconteceu', () => {
+  const unidade = { bloco: 'B', apartamento: '304' };
+  const listar = (dados: Partial<RegistroDeEntradaResponseDTO>) =>
+    listarCamposDoRegistro(criar({ unidade, liberadoPor: null, autorizacao: null, motivo: null, anulacao: null, ...dados }), AGORA).map(
+      ({ rotulo, valor }) => `${rotulo}: ${valor}`,
+    );
+  expect(listar({ liberadoPor: 'Renata Dias' })).toEqual([
+    'Unidade: B — 304',
+    'Autorização: Sem autorização',
+    'Quem deixou entrar: Renata Dias',
+    'Porteiro que registrou: Marcos Ribeiro',
+  ]);
+  expect(listar({ situacao: 'NEGADA' })).toEqual([
+    'Motivo: Não informado',
+    'Unidade: B — 304',
+    'Porteiro que registrou: Marcos Ribeiro',
+  ]);
+  expect(listar({ situacao: 'NEGADA', motivo: 'Ninguém atendeu o interfone', unidade: null })).toEqual([
+    'Motivo: Ninguém atendeu o interfone',
+    'Unidade: Não informada',
+    'Porteiro que registrou: Marcos Ribeiro',
+  ]);
+  expect(listar({ situacao: 'ANULADA', anulacao: { por: 'Gustavo Correa', em: AGORA } })).toEqual([
+    'Motivo: Registrada por engano',
+    'Unidade: B — 304',
+    'Quem anulou: Gustavo Correa',
+  ]);
 });

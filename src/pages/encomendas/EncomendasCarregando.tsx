@@ -3,8 +3,8 @@ import { PainelEntregarCarregando } from '@/components/encomendas/PainelEntregar
 import { PendentesCarregando } from '@/components/encomendas/ListaDePendentes';
 import { CampoBusca } from '@/components/ui/CampoBusca';
 import { Esqueleto, Osso } from '@/components/ui/Esqueleto';
-import { FichasDeFiltro } from '@/components/ui/FichasDeFiltro';
 import tela from '@/components/ui/TelaComDetalhe.module.css';
+import { TrilhoDeFiltros } from '@/components/ui/TrilhoDeFiltros';
 import { juntarClasses } from '@/utils/juntarClasses';
 import { BUSCA_DAS_ENCOMENDAS, FILTROS_DE_PENDENTES } from './filtros';
 import styles from './PaginaEncomendas.module.css';
@@ -16,7 +16,6 @@ export function EncomendasCarregando({ chegando }: { chegando: boolean }) {
   return (
     <Esqueleto className={juntarClasses(tela.tela, styles.tela)}>
       <TopoDasEncomendas
-        resumo={<Osso largura={290} />}
         total={<Osso largura={18} />}
         aba="PENDENTES"
         chegando={chegando}
@@ -26,13 +25,13 @@ export function EncomendasCarregando({ chegando }: { chegando: boolean }) {
       <div className={tela.colunas}>
         <section className={tela.cartao}>
           <div className={tela.filtros}>
-            <FichasDeFiltro
+            <CampoBusca className={tela.busca} rotulo={BUSCA_DAS_ENCOMENDAS} valor="" aoMudar={naoMudar} />
+            <TrilhoDeFiltros
               opcoes={FILTROS_DE_PENDENTES}
               filtro="TODAS"
               contar={() => <Osso largura="1.8ch" />}
               aoMudar={naoMudar}
             />
-            <CampoBusca className={tela.busca} rotulo={BUSCA_DAS_ENCOMENDAS} valor="" aoMudar={naoMudar} />
           </div>
           <div className={tela.rolagem}>
             <PendentesCarregando />

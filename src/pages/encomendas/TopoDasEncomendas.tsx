@@ -10,7 +10,7 @@ import styles from './PaginaEncomendas.module.css';
 export type AbaDaLista = 'PENDENTES' | 'RETIRADAS';
 
 interface TopoDasEncomendasProps {
-  resumo: ReactNode;
+  resumo?: string;
   total: ReactNode;
   aba: AbaDaLista;
   chegando: boolean;
@@ -24,10 +24,10 @@ export const TopoDasEncomendas = forwardRef<HTMLButtonElement, TopoDasEncomendas
 ) {
   return (
     <header className={tela.topo}>
-      <div>
-        <h1>Encomendas</h1>
-        <p aria-live="polite">{resumo}</p>
-      </div>
+      <h1>Encomendas</h1>
+      <p className="visually-hidden" aria-live="polite">
+        {resumo}
+      </p>
       <div className={styles.acoes}>
         <Alternador
           rotulo="Situação das encomendas"

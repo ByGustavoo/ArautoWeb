@@ -65,3 +65,194 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+
+.cheia {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.cheia > section {
+  flex: 1 0 12px;
+}
+
+.cheia ul {
+  display: flex;
+  flex-direction: column;
+}
+
+.cheia li {
+  flex: 1 0 0;
+}
+
+.cheia .caixa {
+  height: 100%;
+}
+
+.emCartoes {
+  padding-bottom: 4px;
+}
+
+.emCartoes > section {
+  flex-basis: 0;
+}
+
+.emCartoes ul {
+  padding-bottom: 0;
+}
+
+.emCartoes li {
+  padding-bottom: 16px;
+}
+
+.emCartoes li:last-child::before {
+  bottom: 0;
+}
+
+.emCartoes .caixa {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px 20px;
+  padding: 12px 20px;
+}
+
+.emCartoes .placa {
+  display: block;
+}
+
+.emCartoes .placa > span {
+  font-size: 1.125rem;
+}
+
+.emCartoes .placaJunto {
+  display: none;
+}
+
+.emCartoes time {
+  font-size: 1.375rem;
+}
+
+.emCartoes .caixa button {
+  font-size: var(--fs-lg);
+}
+
+.campos {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  align-self: stretch;
+  margin: 0;
+}
+
+.campos > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-muted);
+}
+
+.caixa:has([aria-current]) .campos > div {
+  background-color: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.campos svg {
+  display: none;
+}
+
+.campos dt {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.campos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.duasColunas .campos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.quatroColunas .campos {
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+}
+
+.tresColunas .campos {
+  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.08fr) minmax(0, 1.24fr);
+}
+
+.tresColunas .campos:has(.largo) {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.68fr) minmax(0, 1.3fr);
+}
+
+.tresColunas .autorizacao {
+  display: none;
+}
+
+.duasColunas .largo,
+.quatroColunas .largo {
+  grid-column: span 2;
+}
+
+.folgado .caixa {
+  gap: 22px 24px;
+  padding: 22px 26px;
+}
+
+.folgado time,
+.folgado .caixa button {
+  font-size: 1.5rem;
+}
+
+.folgado .campos {
+  gap: 10px;
+}
+
+.folgado .campos > div {
+  padding-inline: 16px;
+  border-radius: 10px;
+}
+
+.umaColuna time,
+.umaColuna .caixa button {
+  font-size: 1.75rem;
+}
+
+.umaColuna .caixa p {
+  font-size: var(--fs-md);
+}
+
+.umaColuna .campos > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 20px;
+  padding-inline: 24px;
+}
+
+.umaColuna .campos svg {
+  display: block;
+  grid-row: span 2;
+  align-self: center;
+  color: var(--accent);
+}
+
+.umaColuna .campos dt {
+  font-size: var(--fs-base);
+}
+
+.umaColuna .campos dd {
+  font-size: 1.375rem;
+}
+
+@container (max-width: 599px) {
+  .cheia > section {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}

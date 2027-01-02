@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Ban, Building2, CalendarCheck, History, Package, ShieldCheck, Undo2, UserRound, UserRoundCheck } from 'lucide-react';
+import { Ban, Building2, CalendarCheck, History, ShieldCheck, Undo2, UserRoundCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Aviso } from '@/components/ui/Aviso';
 import { Botao } from '@/components/ui/Botao';
@@ -8,12 +8,17 @@ import type { CampoDoDetalhe } from '@/components/ui/CamposDoDetalhe';
 import { Osso } from '@/components/ui/Esqueleto';
 import { AGORA_FICTICIO } from '@/mocks/relogio';
 import { useSessao } from '@/providers/ProvedorSessao';
-import { descreverQuandoAnulou, descreverTipo, situacaoDaAnulacao, tomDaEntrada } from '@/regras/entradas';
+import {
+  descreverAutorizacao,
+  descreverQuandoAnulou,
+  separarTipo,
+  situacaoDaAnulacao,
+  tomDaEntrada,
+} from '@/regras/entradas';
 import { caminhoDaConsulta } from '@/routes/caminhos';
 import { anularEntrada } from '@/services/entradasService';
 import type { RegistroDeEntradaResponseDTO } from '@/types/dto/entradas';
 import { escreverMomento } from '@/utils/datas';
-import { descreverValidade } from '@/utils/descreverValidade';
 import { formatarUnidade } from '@/utils/formatarUnidade';
 import { juntarClasses } from '@/utils/juntarClasses';
 import { AnularEntrada } from './AnularEntrada';
@@ -29,12 +34,6 @@ function descreverMomento({ dataHora, situacao }: RegistroDeEntradaResponseDTO):
   return `${verbo} ${escreverMomento(dataHora, AGORA_FICTICIO)}`;
 }
 
-function descreverAutorizacao({ autorizacao }: RegistroDeEntradaResponseDTO): string {
-  if (!autorizacao) return 'Sem autorização';
-  const validade = descreverValidade(autorizacao.validade, AGORA_FICTICIO);
-  return validade.charAt(0).toUpperCase() + validade.slice(1);
-}
-
 interface DetalheDaEntradaProps {
   entrada: RegistroDeEntradaResponseDTO;
   aviso: string | null;
@@ -48,9 +47,9 @@ export function DetalheDaEntrada({ entrada, aviso, aoEscolher, aoAnular }: Detal
   const avisoDeAnulada = useRef<HTMLDivElement>(null);
   const { id, nome, placa, unidade, liberadoPor, porteiro, situacao, motivo, anulacao } = entrada;
   const negada = situacao === 'NEGADA';
-  const IconeDoTipo = entrada.tipo === 'VISITANTE' ? UserRound : Package;
+  const { papel, empresa } = separarTipo(entrada);
   const quemLiberou: CampoDoDetalhe[] = [
-    { icone: CalendarCheck, rotulo: 'Autorização', valor: descreverAutorizacao(entrada) },
+    { icone: CalendarCheck, rotulo: 'Autorização', valor: descreverAutorizacao(entrada, AGORA_FICTICIO) },
     { icone: UserRoundCheck, rotulo: 'Quem deixou entrar', valor: liberadoPor ?? 'Não informado' },
   ];
   const campos: CampoDoDetalhe[] = [
@@ -72,10 +71,10 @@ export function DetalheDaEntrada({ entrada, aviso, aoEscolher, aoAnular }: Detal
   return (
     <>
       <header className={styles.cracha}>
-        <p className={juntarClasses(styles.faixa, tons[tomDaEntrada(entrada)])}>
+        <p className={juntarClasses(styles.faixa, tons[tomDaEntrada(entrada)])} data-faixa>
           <span>
-            <IconeDoTipo size={17} strokeWidth={2} aria-hidden="true" />
-            {descreverTipo(entrada)}
+            {empresa ? <span className={styles.papel}>{papel}</span> : null}
+            <strong className={styles.titulo}>{empresa ?? papel}</strong>
           </span>
         </p>
         <IconeDaEntrada entrada={entrada} grande className={styles.retrato} />

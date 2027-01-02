@@ -31,7 +31,7 @@ export function Etiqueta({
 }: EtiquetaProps) {
   return (
     <header className={juntarClasses(styles.etiqueta, tons[tom], baixa && styles.baixa)}>
-      <span className={styles.faixa} aria-hidden="true" />
+      <span className={styles.faixa} data-faixa aria-hidden="true" />
       <IconeRedondo icone={icone} grande className={styles.retrato} />
       <h2>{titulo}</h2>
       <p className={styles.aviso}>
